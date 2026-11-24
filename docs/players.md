@@ -21,6 +21,14 @@ Every name from the game goes through one function, `Store.NormalizeName`,
 and players are stored as "Name" on your realm, else "Name-Realm" (spaces and
 hyphens taken out of the realm, like Ambiguate(..., "none") for chat names).
 
+Your own realm comes from `ns.OwnRealm()` (Core/Realm.lua). Since WoW Forever
+build 71037, `GetRealmName()` answers "" (#93). An empty answer counts as no
+answer, never as a realm, and the realm falls back to the one this character
+was last seen on, then to the realm of the server ID in the character's GUID
+("Player-<server>-<id>"), learned from any of your characters or from grouped
+players of other realms. These are kept in `StevioUIRealms`. If none of these is
+known, the realm stays unknown and names are kept as they come.
+
 The cause of the doubled players ("Linadilar-Sakuranbo" with sessions and
 rating, "Linadilar Sakuranbo" without): WoW Forever names characters
 "First Last" (#42), and each source spells that differently. The group roster
