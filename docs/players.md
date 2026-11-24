@@ -21,8 +21,8 @@ Every name from the game goes through one function, `Store.NormalizeName`,
 and players are stored as "Name" on your realm, else "Name-Realm" (spaces and
 hyphens taken out of the realm, like Ambiguate(..., "none") for chat names).
 
-Your own realm comes from `ns.OwnRealm()` (Core/Realm.lua). Since WoW Forever
-build 71037, `GetRealmName()` answers "" (#93). An empty answer counts as no
+Your own realm comes from `ns.OwnRealm()` (Core/Realm.lua). Since build 71037,
+`GetRealmName()` answers "" (#93). An empty answer counts as no
 answer, never as a realm, and the realm falls back to the one this character
 was last seen on, then to the realm of the server ID in the character's GUID
 ("Player-<server>-<id>"), learned from any of your characters or from grouped

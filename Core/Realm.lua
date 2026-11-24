@@ -1,9 +1,9 @@
 local _, ns = ...
 
--- The realm you play on. Since WoW Forever build 71037 GetRealmName() answers
--- "" (#93), and the normalized name with it; taken as a realm, every player of
--- your own realm would be stored and whispered as someone else. So an empty
--- answer counts as none, and the realm comes from what was seen before:
+-- The realm you play on. Since build 71037 GetRealmName() answers "" (#93);
+-- GetNormalizedRealmName() is read first and may break the same way. Taken as
+-- a realm, "" would make every player of your own realm someone else. So an
+-- empty answer counts as none, and the realm comes from what was seen before:
 --   1. the realm this character was last seen on,
 --   2. the realm of the server in the character's GUID ("Player-<server>-<id>"),
 --      learned from any character on it, yours or another player's.

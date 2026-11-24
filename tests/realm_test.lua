@@ -1,6 +1,6 @@
 -- Run with: lua tests/realm_test.lua  (from the repo root)
 -- Core/Realm.lua: the own realm when the client answers GetRealmName() with
--- "" (#93, WoW Forever build 71037).
+-- "" (#93, since build 71037).
 local check, loadAddonFile = dofile("tests/helpers.lua")
 
 local SECRET = {}
@@ -25,7 +25,7 @@ check(ns.ServerID("Creature-0-1-2-3-4") == nil and ns.ServerID(nil) == nil, "no 
 check(ns.ServerID(SECRET) == nil, "secret GUID")
 check(ns.NormalizeRealm(" Die Aldor ") == "DieAldor" and ns.NormalizeRealm("") == nil, "normalized")
 
--- A working client answers and is remembered.
+-- Before build 71037 the client answers, and that is remembered.
 check(ns.OwnRealm() == "DieAldor", "realm from the client")
 check(StevioUIRealms.characters["Player-1234-0ABC"] == "DieAldor", "character remembered")
 check(StevioUIRealms.servers["1234"] == "DieAldor", "server remembered")
