@@ -20,6 +20,7 @@ globals = {
 	"StevioUINotes",
 	"StevioUIPlayers",
 	"StevioUIRollHistory",
+	"StevioUIRealms",
 	-- Reached from Bindings.xml
 	"StevioUI",
 	-- Read by other addons placing minimap buttons
