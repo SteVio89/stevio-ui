@@ -31,8 +31,7 @@ local function Key(fullName)
 	local store = Players.store
 	if not store.ownRealm then
 		-- Not known yet at login on a slow start.
-		local realm = GetNormalizedRealmName()
-		store.ownRealm = not issecretvalue(realm) and realm ~= "" and realm or nil
+		store.ownRealm = ns.OwnRealm()
 	end
 	return store:Key(fullName)
 end
@@ -45,6 +44,8 @@ local function UnitKey(unit)
 	end
 	if realm and realm ~= "" then
 		name = name .. "-" .. realm
+		-- Teaches which realm their server is, for when your own realm is unknown (#93).
+		ns.LearnRealm(UnitGUID(unit), realm)
 	end
 	return Key(name)
 end
@@ -505,11 +506,7 @@ end
 
 function Players:OnEnable()
 	TakeOverNotes()
-	local ownRealm = GetNormalizedRealmName()
-	if issecretvalue(ownRealm) or ownRealm == "" then
-		ownRealm = nil
-	end
-	self.store = Store.New(StevioUIPlayers, { rejoinGrace = config.rejoinGrace, ownRealm = ownRealm })
+	self.store = Store.New(StevioUIPlayers, { rejoinGrace = config.rejoinGrace, ownRealm = ns.OwnRealm() })
 	StevioUIPlayers = self.store.db
 	if self.store.upgradedFrom and self.store.upgradedFrom < 2 then
 		FillWinChoices(self.store)

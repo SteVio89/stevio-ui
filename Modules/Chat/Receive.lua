@@ -130,7 +130,7 @@ local function Read(event, now, text, sender, ...)
 	-- Character names are clickable (see C.FormatEntry); Battle.net names, our
 	-- own and Discord users' in guild chat (no character to whisper; Blizzard
 	-- links those as Discord users) aren't.
-	local full = not issecretvalue(sender) and sender and History.FullName(sender, GetNormalizedRealmName())
+	local full = not issecretvalue(sender) and sender and History.FullName(sender, ns.OwnRealm())
 	local player = not secret
 		and not C.IsFromDiscord(select(16, ...))
 		and not def.format

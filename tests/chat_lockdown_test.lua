@@ -24,6 +24,9 @@ end
 _G.GetNormalizedRealmName = function()
 	return "Realm"
 end
+_G.UnitGUID = function()
+	return "Player-1-0000000A"
+end
 _G.UnitName = function()
 	return "Me"
 end
@@ -66,6 +69,7 @@ local ns = {
 	},
 	ChatInternal = { state = {}, hidden = true },
 }
+loadAddonFile("Core/Realm.lua", ns)
 loadAddonFile("Modules/Chat/History.lua", ns)
 loadAddonFile("Modules/Chat/Receive.lua", ns)
 local C, History = ns.ChatInternal, ns.ChatHistory
