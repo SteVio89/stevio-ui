@@ -44,7 +44,7 @@ end
 -- Ambiguate(..., "none") gives chat names. Takes "Name-Realm", "Name Realm",
 -- "Name - Realm Name", "Name (Realm)" and "Name": character names have no
 -- spaces or hyphens, so whatever follows them is the realm. `ownRealm` is
--- GetNormalizedRealmName() (nil: unknown, the realm is kept).
+-- ns.OwnRealm() (nil: unknown, the realm is kept).
 -- WoW Forever names characters "First Last" (#42): the group roster gives
 -- them as "First-Last", the loot history as "First Last" and chat events as
 -- "First Last-OwnRealm". All three end up as "First-Last". Nil for no name.

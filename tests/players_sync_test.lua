@@ -19,6 +19,9 @@ end
 _G.GetNormalizedRealmName = function()
 	return "Home"
 end
+_G.UnitGUID = function(unit)
+	return "Player-1-" .. unit
+end
 _G.UNKNOWNOBJECT = "Unknown"
 _G.StaticPopupDialogs = {}
 _G.YES, _G.NO = "Yes", "No"
@@ -105,6 +108,7 @@ local ns = {
 		end,
 	},
 }
+loadAddonFile("Core/Realm.lua", ns)
 loadAddonFile("Modules/Players/Config.lua", ns)
 loadAddonFile("Modules/Players/Store.lua", ns)
 loadAddonFile("Modules/Rolls/Logic.lua", ns)
