@@ -65,6 +65,16 @@ ns.config.units = {
 		spacing = 2,
 	},
 
+	-- All buffs on the target (players and NPCs alike), in rows of `iconsPerRow`
+	-- above the own debuffs, growing upwards.
+	targetBuffs = {
+		filter = "HELPFUL",
+		max = 16,
+		iconsPerRow = 8,
+		size = 18,
+		spacing = 2,
+	},
+
 	classPower = {
 		height = 5,
 		gap = 4,

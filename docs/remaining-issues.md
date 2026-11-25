@@ -113,6 +113,15 @@ input line; our own input is gone.
   mailbox while some mail is still unread. If the icon still goes away right
   after closing the mailbox, that is Blizzard's own rule, not the hiding.
 
+### Target buffs (#96)
+- Target another player (and an NPC): all of their buffs show right of the
+  group grid, above the row of your own debuffs, in rows of eight growing
+  upwards; also in combat, and they change with the target.
+- Unverified: whether Blizzard's `AnchorUtil.FlowDirection` has `Up` here.
+  Without it the buffs stay in one row of eight (no wrapping over the
+  debuffs), so more than eight buffs are cut off. Also check that the rows
+  don't reach the minimap on narrow screens.
+
 ### Mark toolbar (#52)
 - The toolbar sits on top of the minimap, right aligned (#56); on narrow
   screens, where the map is less wide than the toolbar, it reaches past the

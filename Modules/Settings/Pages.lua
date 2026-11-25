@@ -50,9 +50,16 @@ Pages.MODULES = {
 				"Your DoTs in a row above the target",
 				"Deine DoTs in einer Reihe über dem Ziel"
 			),
+			S(
+				"targetBuffs",
+				"Buffs on the target",
+				"Buffs am Ziel",
+				"Every buff, also another player's, above your debuffs",
+				"Alle Buffs, auch die anderer Spieler, über deinen Debuffs"
+			),
 			POSITION,
 		},
-		layout = { "player", "target", "focus", "targetAuras" },
+		layout = { "player", "target", "focus", "targetAuras", "targetBuffs" },
 	},
 	{
 		"group",

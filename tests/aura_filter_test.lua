@@ -63,6 +63,7 @@ local shipped = {
 	config.group.dispellableFilter,
 	config.group.otherFilter,
 	config.units.targetAuras.filter,
+	config.units.targetBuffs.filter,
 }
 for i, filter in ipairs(shipped) do
 	check(ns.IsValidAuraFilter(filter), ("shipped filter %d: %s"):format(i, tostring(filter)))

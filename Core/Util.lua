@@ -616,11 +616,11 @@ function ns.IsValidAuraFilter(filter)
 end
 
 -- Blizzard's secure aura container with one aura group, growing in
--- `options.growth` and then down. Its calls stay in one fixed order, as the
+-- `options.growth` and then in `options.wrap` (default down). Its calls stay in one fixed order, as the
 -- template may depend on it: `options.place(container)` sizes and anchors it
 -- right after creation, then the setup, the group, the unit (if given) and
--- enabling last. `options`: place, flowAnchor, growth, key, filter, max,
--- spacing, initializeFrame, unit, and noMouse for display-only icons.
+-- enabling last. `options`: place, flowAnchor, growth, wrap, key, filter,
+-- max, spacing, initializeFrame, unit, and noMouse for display-only icons.
 function ns.CreateAuraContainer(parent, options)
 	local container = CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")
 	options.place(container)
@@ -629,7 +629,7 @@ function ns.CreateAuraContainer(parent, options)
 		container:EnableMouse(false)
 	end
 	container:SetFlowLayoutAnchorPoint(options.flowAnchor)
-	container:SetFlowLayoutGrowthDirection(options.growth, AnchorUtil.FlowDirection.Down)
+	container:SetFlowLayoutGrowthDirection(options.growth, options.wrap or AnchorUtil.FlowDirection.Down)
 	-- Filters can be edited in the options panel. Blizzard's container asserts
 	-- on an invalid one, which would break the whole cell or frame; with the
 	-- same check first, only this group stays empty and the typo is reported.
