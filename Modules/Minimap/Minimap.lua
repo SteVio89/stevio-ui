@@ -36,6 +36,7 @@ end
 -- zone name and clock.
 local function AdoptIndicators()
 	AttachToMap(MinimapCluster.IndicatorFrame, "BOTTOMRIGHT", -2, 2)
+	ns.MinimapMail.Keep(MinimapCluster.IndicatorFrame.MailFrame)
 
 	local tracking = MinimapCluster.Tracking
 	ns.KillTexture(tracking.Background)

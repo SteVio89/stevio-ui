@@ -48,6 +48,7 @@ Modules\KeyboardHealing\KeyboardHealing.lua
 
 Modules\Minimap\Config.lua
 Modules\Minimap\Geometry.lua
+Modules\Minimap\Mail.lua
 Modules\Minimap\Minimap.lua
 
 Modules\Tooltip\Config.lua
