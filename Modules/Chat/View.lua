@@ -11,13 +11,44 @@ local function DayLine(entry)
 	return C.GREY .. "——  " .. C.Day(entry.time) .. "  ——|r"
 end
 
+-- A line kept during the chat lockdown, with its hidden text shown live
+-- (#94, see Receive.lua): "time [channel] sender: text". The text and sender
+-- can only be joined to the rest, not read; should the client refuse even
+-- that, the text shows on its own. Returns nil for other lines.
+local function LiveLine(channel, entry)
+	local live = entry.pending and C.LiveLine(entry.pending)
+	if not live then
+		return nil
+	end
+	local r, g, b = 1, 1, 1
+	if live.colorType then
+		r, g, b = C.TypeColor(live.colorType)
+	end
+	local ok, line = pcall(function()
+		local text = C.GREY .. C.Time(entry.time) .. "|r"
+		if entry.source then
+			local color = C.ColorCode(C.TypeColor(entry.sourceType or channel.chatType))
+			text = text .. " [" .. color .. entry.source .. "|r]"
+		end
+		if live.sender then
+			local color = C.ColorCode(C.TypeColor(entry.sourceType or channel.chatType))
+			text = text .. " " .. color .. live.sender .. "|r:"
+		end
+		return text .. " " .. live.text
+	end)
+	return ok and line or live.text, r, g, b
+end
+
 -- Adds `entry` to the message frame, after a date line when it starts a new
 -- day; `previous` is the last message shown before it.
 function C.ShowEntry(channel, previous, entry)
 	if ns.ChatHistory.StartsDay(previous, entry, C.Day) then
 		C.ui.messages:AddMessage(DayLine(entry))
 	end
-	local line, r, g, b = C.FormatEntry(channel, entry, C.TypeColor)
+	local line, r, g, b = LiveLine(channel, entry)
+	if not line then
+		line, r, g, b = C.FormatEntry(channel, entry, C.TypeColor)
+	end
 	C.ui.messages:AddMessage(line, r or 1, g or 1, b or 1)
 	if entry.time then
 		C.ui.lastTimed = entry

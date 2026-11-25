@@ -450,6 +450,12 @@ local labels = {
 		"Leisten (Bar2 bis Bar8), deren Aktionen in jedem Aktionsleisten-Set gleich bleiben, z. B. Emotes und Verbrauchsgüter.",
 	},
 	settings = { "Profile", "Profil" },
+	logLockdown = {
+		"Note the chat lockdown",
+		"Chat-Sperre melden",
+		"A line in System when the chat lockdown of boss fights and PvP starts and ends.",
+		"Eine Zeile in System, wenn die Chat-Sperre in Bosskämpfen und PvP beginnt und endet.",
+	},
 	showBlizzardChat = {
 		"Show Blizzard chat",
 		"Blizzard-Chat zeigen",

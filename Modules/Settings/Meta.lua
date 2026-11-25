@@ -226,6 +226,7 @@ M["chat.rowHeight"] = ADVANCED
 M["chat.headerHeight"] = ADVANCED
 M["chat.inputClipGap"] = ADVANCED
 M["chat.showBlizzardChat"] = ADVANCED
+M["chat.logLockdown"] = ADVANCED
 M["chat.blizzardChatGap"] = ADVANCED
 M["chat.alertHeight"] = ADVANCED
 M["chat.print"] = ADVANCED
