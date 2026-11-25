@@ -125,12 +125,16 @@ until it is needed, and as much as possible can be done from the keyboard.
     or opens the chat. These four are read-only and coloured like Blizzard's chat.
 
   The boxed input line at the bottom of the channel view writes to the shown
-  channel; while empty it says where to ("Write to Bob ..."), and while typing
-  its border takes that channel's colour. Click it, or use the chat input key,
-  to type there; Enter still opens Blizzard's own input box below the view.
-  Clicking a player's name in a message opens the whisper channel with them
-  and starts typing into it; right click opens a menu to whisper or invite
-  them.
+  channel; while empty it says where to ("Write to Bob ..."). Typing (Enter,
+  a click on the line, or the chat input key) happens in Blizzard's own input
+  box, which sits on that line, so everything is sent by Blizzard's code: chat,
+  whispers, emotes and every slash command. When typing starts the box is set
+  to the shown channel ("Guild:" in front of the text, the border in its
+  colour) and keeps it until the line is sent, also when you switch channels
+  meanwhile; `/p`, `/w Name` etc. still change it. `R` answers the last
+  whisper. Clicking a player's name in a message opens the whisper channel
+  with them and starts typing into it; right click opens a menu to whisper or
+  invite them.
   The channel list has headings: chat channels come grouped by name ("General"
   with one row per zone, other channels under "Channels"), the read-only
   channels under "Log". A click on a heading shows the lines of all channels
@@ -157,17 +161,17 @@ until it is needed, and as much as possible can be done from the keyboard.
   well when you want it. The chat starts on Main and otherwise reopens on the channel
   last shown. Raid warnings and officer chat are marked `[RW]` and
   `[O]`. During boss fights and PvP matches the game hides chat
-  from addons: those messages show as "… (readable after the fight)" and
-  are filled in once it is over; whispers from then arrive afterwards. The mouse wheel scrolls (`scrollStep`), and the Copy button in the
-  header shows the channel as plain text to copy. Chat commands, emotes and addon
-  commands typed into the channel view's own input run there (`/w Bob hi`,
-  `/p hi`, `/dance`, `/sui`, ...); Blizzard's other commands (`/cast`,
-  `/target`, `/roll`, `/who`, ...), which only work safely from its own input,
-  are handed to that input pre-filled, and Enter runs them.
-  Blizzard's chat stays hidden; only its
-  input box (Enter, slash commands) is used, shown right under the channel view
-  only while it is typed into. Blizzard's chat toasts (e.g. a Battle.net friend
-  coming online) pop up right under that input box.
+  from addons (the chat lockdown; a line in System says when it starts and
+  ends, `logLockdown`): those messages still show in the open chat, but
+  without clickable names or links and not in the preview lines, and they are
+  only saved once the lockdown is over (until then the history holds
+  "… (readable after the fight)"). Whispers from then show in Main and move
+  into their whisper channel afterwards. During the lockdown the input box
+  isn't set to the shown channel: write with `/p`, `/g`, `/w Name` or `R`.
+  The mouse wheel scrolls (`scrollStep`), and the Copy button in the header
+  shows the channel as plain text to copy. Blizzard's chat windows stay
+  hidden; its chat toasts (e.g. a Battle.net friend coming online) pop up
+  right under the channel view.
 - **Loot ticker** – your own last 24 looted items, currencies and gold above
   the bags, with icon, name in quality colour and count; gold is shown with
   coin icons on one line. Other players' loot and group loot rolls are not
@@ -254,7 +258,8 @@ first login.
 | --- | --- |
 | Arrow keys | Move the group grid cursor (sets your target) |
 | `.` | Toggle chat |
-| *(unbound)* | Chat: write message, next / previous channel (`Tab` / `Shift-Tab` in the input) |
+| `R` | Answer the last whisper (`Shift-R`: whisper the last one you wrote to) |
+| *(unbound)* | Chat: write message, next / previous channel |
 | `-` | Toggle objective tracker |
 | `,` | Toggle the lower right corner (minimap, mark toolbar, micro menu) |
 | `F12` | Game console (`consoleKey` in the settings options) |
