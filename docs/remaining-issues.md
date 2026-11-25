@@ -103,6 +103,16 @@ input line; our own input is gone.
   square. Unverified: the exact name `CVAR_UPDATE` passes for the CVar, and
   whether 0.2 s after the change is late enough for the mask.
 
+### Minimap mail icon (#95)
+- With unread mail, the mail icon stays at the map's lower right after
+  hiding and showing the corner with `,`, after Alt-Z twice and after a
+  cinematic. Blizzard's mail frame cleared its icon whenever the map was
+  hidden and only set it again on the next mail event; it is now set again
+  as soon as the map shows. Also check: corner hidden at login, then shown.
+- Unverified: whether `HasNewMail()` itself turns false after visiting the
+  mailbox while some mail is still unread. If the icon still goes away right
+  after closing the mailbox, that is Blizzard's own rule, not the hiding.
+
 ### Mark toolbar (#52)
 - The toolbar sits on top of the minimap, right aligned (#56); on narrow
   screens, where the map is less wide than the toolbar, it reaches past the
