@@ -31,6 +31,8 @@ ns.config.settings.profile = {
 		["PAGEUP"] = "CHATPAGEUP",
 		["PAGEDOWN"] = "CHATPAGEDOWN",
 		["SHIFT-PAGEDOWN"] = "CHATBOTTOM",
+		-- R answers the last whisper (#94); it was the fourth button of bar 2.
+		["R"] = "REPLY",
 		["SHIFT-R"] = "REPLY2",
 		["CTRL-PAGEUP"] = "COMBATLOGPAGEUP",
 		["CTRL-PAGEDOWN"] = "COMBATLOGPAGEDOWN",
@@ -82,7 +84,6 @@ ns.config.settings.profile = {
 		["^"] = "MULTIACTIONBAR1BUTTON1",
 		["Q"] = "MULTIACTIONBAR1BUTTON2",
 		["E"] = "MULTIACTIONBAR1BUTTON3",
-		["R"] = "MULTIACTIONBAR1BUTTON4",
 		["META-Q"] = "MULTIACTIONBAR1BUTTON5",
 		["META-E"] = "MULTIACTIONBAR1BUTTON6",
 		["META-1"] = "MULTIACTIONBAR1BUTTON7",

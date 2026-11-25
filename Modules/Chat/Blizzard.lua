@@ -18,10 +18,10 @@ local applyingMouse = false
 local appliedHidden, appliedBlizzard, appliedActive
 
 -- Blizzard's chat windows are never shown: the channel view replaces them.
--- Only their input box is still used (Enter / slash commands) while typing;
--- it sits right under the channel view and shows only while it is typed into:
--- with chat style "im" Blizzard keeps it shown when idle, and the empty box
--- under the open chat read as a second input line (#88).
+-- Only their input box is still used: all typing goes into it (#94, see
+-- Input.lua). It sits on the channel view's input line and shows only while
+-- it is typed into: with chat style "im" Blizzard keeps it shown when idle,
+-- which read as a second input line (#88); the idle input line is ours.
 -- While the channel view is being built, `showBlizzardChat` keeps them visible
 -- next to it for comparison.
 local function IsSuppressed(frame)
@@ -78,25 +78,47 @@ end
 
 -- Blizzard anchors the input box to its own (invisible) chat window and
 -- re-anchors it now and then (docking, chat style), so the anchor is restored
--- whenever Blizzard moves it (ns.PinFrame).
+-- whenever Blizzard moves it (ns.PinFrame). It covers the input line.
 local function PlaceEditBox(editBox)
 	editBox:ClearAllPoints()
-	editBox:SetPoint("TOPLEFT", C.ui.frame, "BOTTOMLEFT", 0, -config.editBoxGap)
-	editBox:SetPoint("TOPRIGHT", C.ui.frame, "BOTTOMRIGHT", 0, -config.editBoxGap)
+	editBox:SetAllPoints(C.ui.input)
+end
+
+-- The input box takes the look of the input line under it: its own frame
+-- textures are see-through (Blizzard only shows, hides and tints them), its
+-- text and the target in front of it ("Guild:") use the chat's font. Only
+-- looks are changed, never its scripts or what it sends.
+local function StyleEditBox(editBox)
+	local name = editBox:GetName()
+	for _, region in ipairs({
+		name and _G[name .. "Left"],
+		name and _G[name .. "Mid"],
+		name and _G[name .. "Right"],
+		editBox.focusLeft,
+		editBox.focusMid,
+		editBox.focusRight,
+	}) do
+		region:SetAlpha(0)
+	end
+	C.ApplyFont(editBox)
+	for _, text in ipairs({ editBox.header, editBox.headerSuffix, editBox.languageHeader, editBox.prompt }) do
+		C.ApplyFont(text)
+	end
 end
 
 -- Blizzard stacks its chat toasts (Battle.net friend online, ...) upwards from
 -- ChatAlertFrame, which sits above its own chat window. That window is at the
 -- top of the screen, so the toasts ended up in the top left corner; they go
--- right under the input box instead, which stays where it is.
+-- right under the channel view instead, which stays where it is (also while
+-- the chat is hidden).
 local function PlaceAlerts(alerts)
 	alerts:ClearAllPoints()
-	alerts:SetPoint("TOPLEFT", DEFAULT_CHAT_FRAME.editBox, "BOTTOMLEFT", 0, -config.alertGap)
+	alerts:SetPoint("TOPLEFT", C.ui.frame, "BOTTOMLEFT", 0, -config.alertGap)
 	alerts:SetHeight(config.alertHeight)
 end
 
 local function ManageAlerts()
-	if not ChatAlertFrame or not DEFAULT_CHAT_FRAME.editBox then
+	if not ChatAlertFrame then
 		return
 	end
 	ns.PinFrame(ChatAlertFrame, PlaceAlerts)
@@ -126,6 +148,7 @@ local function ManageChatFrame(frame)
 		editBoxes[editBox] = true
 		GuardAlpha(editBox)
 		GuardMouse(editBox, "EnableMouse")
+		StyleEditBox(editBox)
 		ns.PinFrame(editBox, PlaceEditBox)
 	end
 end
@@ -192,19 +215,29 @@ function C.SizeSettings(Setting, width, height)
 	}
 end
 
--- Typing in Blizzard's input box (Enter, a slash command) opens the chat by
--- hand: it stays open after the line is sent (see C.Pin).
-local function HookChatActivation(name, typing)
-	hooksecurefunc(ChatFrameUtil, name, function()
-		C.state.typing = typing
-		if typing then
-			C.Pin()
-		end
-		C.Update()
-	end)
+-- Typing in Blizzard's input box (Enter, a click into the input line, R, a
+-- slash command) opens the chat by hand: it stays open after the line is sent
+-- (see C.Pin). Starting to type sets where the box writes (Input.lua); a
+-- channel tag picked in Main only counts until the line is sent.
+local function OnActivate(editBox)
+	local started = not C.state.typing
+	C.state.typing = true
+	C.Pin()
+	if started then
+		C.OnTypingStarted(editBox)
+	end
+	C.Update()
+	C.RefreshInput()
 end
 
--- Needs the channel view (C.ui.frame) to exist, since the input box hangs under it.
+local function OnDeactivate()
+	C.state.typing = false
+	C.state.mainTarget = nil
+	C.Update()
+	C.RefreshInput()
+end
+
+-- Needs the channel view (C.ui.input) to exist, since the input box covers its input line.
 function C.SetupBlizzardChat()
 	ns.SetEditModeSystem(
 		Enum.EditModeSystem.ChatFrame,
@@ -224,6 +257,6 @@ function C.SetupBlizzardChat()
 		C.ApplyBlizzardVisibility(true)
 	end)
 
-	HookChatActivation("ActivateChat", true)
-	HookChatActivation("DeactivateChat", false)
+	hooksecurefunc(ChatFrameUtil, "ActivateChat", OnActivate)
+	hooksecurefunc(ChatFrameUtil, "DeactivateChat", OnDeactivate)
 end

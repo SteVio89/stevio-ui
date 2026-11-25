@@ -96,7 +96,7 @@ do
 	C.MarkRead("say")
 	check(C.store:Get("say").unread == 0, "mark read")
 
-	-- The input line's placeholder names where it writes to.
+	-- The input line's placeholder names where typing writes to (#94).
 	local hint, target = C.InputHint(C.store:Get("say"))
 	check(hint == "Write to Say ..." and target.key == "say", "hint names the channel: " .. hint)
 	C.store:Ensure("whisper:Bob-Realm", { kind = "whisper", chatType = "WHISPER", label = "Bob" })
@@ -105,7 +105,9 @@ do
 	hint, target = C.InputHint(C.store:Get(main.key))
 	check(hint == "Write to " .. C.MainTarget().label .. " ..." and target == C.MainTarget(), "Main names its target")
 	hint, target = C.InputHint({ key = "system", label = "System", readOnly = true })
-	check(hint == "Only /commands here" and target == nil, "read-only channels only take commands")
+	check(hint == "Write with /p, /g, /w Name ..." and target == nil, "read-only channels: pick a target")
+	hint, target = C.InputHint(C.store:Get("say"), true)
+	check(hint == "In fight: write with /p, /g, /w Name or R" and target == nil, "lockdown: pick a target")
 	check(C.InputHint(nil) == "", "no channel, no hint")
 end
 print("main ok")
@@ -219,12 +221,9 @@ do
 end
 print("size ok")
 
--- Group tags before sending and raid icons on receiving, through Blizzard's helpers.
+-- Raid icons and group tags on receiving, through Blizzard's helpers.
 do
 	_G.ChatFrameUtil = {
-		SubstituteChatMessageBeforeSend = function(text)
-			return (text:gsub("{Heiler}", "{healer}"))
-		end,
 		GetChatCategory = function(chatType)
 			return chatType == "RAID_LEADER" and "RAID" or chatType
 		end,
@@ -232,7 +231,6 @@ do
 			return group == "RAID"
 		end,
 	}
-	check(C.SubstituteTags("{Heiler} bitte") == "{healer} bitte", "localized tag made language-independent")
 
 	local calls = {}
 	_G.C_ChatInfo = {

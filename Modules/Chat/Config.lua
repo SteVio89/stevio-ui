@@ -103,10 +103,12 @@ ns.config.chat = {
 	-- (gap in pixels) to compare which messages arrive.
 	showBlizzardChat = false,
 	blizzardChatGap = 8,
-	-- Gap (pixels) between the channel view and Blizzard's input box below it.
-	editBoxGap = 2,
+	-- A line in System when the chat lockdown (boss fights, PvP, ...) starts
+	-- and ends: messages then show without names or links, and only Blizzard's
+	-- own targets (/p, /g, /w Name, R) can be written to (#94).
+	logLockdown = true,
 	-- Blizzard's chat toasts (Battle.net friend online, ...) appear under the
-	-- input box: gap in pixels, and the height they are bottom-aligned in
+	-- channel view: gap in pixels, and the height they are bottom-aligned in
 	-- (the Battle.net toast is 50 or 63 high).
 	alertGap = 4,
 	alertHeight = 63,

@@ -26,7 +26,7 @@ local lookups = {
 -- What a message of `def` arriving in channel `key` does. `mainKey` is Main's
 -- key when the channel is merged into it (else false), `selected` the open
 -- channel, `attended` and `hidden` the chat's state and `hasFocus()` whether
--- the input line is being typed into. Returns whether the message counts as
+-- the player is typing. Returns whether the message counts as
 -- unread, the channel it shows in (Main for merged channels) and what it does
 -- besides: "open" that channel in the chat, "preview" it while the chat is
 -- hidden, or nothing.
@@ -55,8 +55,8 @@ function C.Delivery(def, key, mainKey, selected, attended, hidden, hasFocus)
 	return markUnread, show
 end
 
-local function InputHasFocus()
-	return C.ui.input:HasFocus()
+local function Typing()
+	return C.state.typing
 end
 
 -- Stores a message (`entry`, nil when its contents are secret) in channel `key`
@@ -69,8 +69,7 @@ function C.Receive(def, key, opts, entry)
 	if group and group.labels[key] then
 		viewed = key
 	end
-	local markUnread, show, action =
-		C.Delivery(def, key, main and main.key, viewed, C.Attended(), C.hidden, InputHasFocus)
+	local markUnread, show, action = C.Delivery(def, key, main and main.key, viewed, C.Attended(), C.hidden, Typing)
 	-- The line as it shows in `show`, for the preview.
 	local shownChannel, shownEntry
 	if not entry then
@@ -180,6 +179,43 @@ local function UnreadableText()
 	return ns.T("(could not be read)", "(nicht lesbar)")
 end
 
+-- The hidden text of those lines, shown live while the lockdown lasts (#94):
+-- addon code can't read, compare or save it, but the message frame can show
+-- it. By chat line id: { text, sender, colorType } (secret values; `sender`
+-- nil where the text names the sender, `colorType` the chat type whose color
+-- the whole line takes, nil for white text). Never saved: the placeholder in
+-- the history gets the real line once the lockdown is over.
+local live = {}
+
+function C.LiveLine(lineID)
+	return live[lineID]
+end
+
+local function KeepLive(def, event, lineID, text, sender)
+	local named = def.format or def.textEmote
+	live[lineID] = {
+		text = text,
+		sender = not named and sender or nil,
+		colorType = def.textEmote and "EMOTE" or def.format and event:sub(10) or nil,
+	}
+end
+
+-- A line whose channel can't be told while it is secret (a whisper: who sent
+-- it is hidden) shows live in Main until it can be read and goes to its
+-- channel (see C.ReadPending). It doesn't count as unread before.
+local function ShowInMain(def, line)
+	if not C.IsMerged(def) then
+		return
+	end
+	local main = config.main
+	local label = def.kind == "whisper" and ns.T("Whisper", "Flüstern") or ns.T("Channel", "Kanal")
+	local copy = History.Mirror(History.Placeholder(line.time, line.lineID, PendingText()), nil, label, def.chatType)
+	local channel = C.store:Add(main.key, main, copy, false)
+	C.AppendEntry(channel, copy)
+	line.mainKey, line.mainOnly = main.key, true
+	C.Update()
+end
+
 -- Whether a secret line of `def` with chat line id `lineID` can be read
 -- later. Battle.net whispers can't: their account id stays secret, so they
 -- can't be told apart. Neither can outgoing whispers, whose line names us
@@ -233,16 +269,19 @@ function C.OnChatMessage(event, text, sender, ...)
 	if not issecretvalue(hideSenderInLetterbox) and hideSenderInLetterbox then
 		return
 	end
-	if event == "CHAT_MSG_WHISPER_INFORM" or event == "CHAT_MSG_BN_WHISPER_INFORM" then
-		C.WhisperEchoed()
-	end
 	local now = time()
 	local lineID = select(9, ...)
 	local line = (issecretvalue(text) or issecretvalue(sender))
 		and CanReadLater(config.events[event], lineID)
 		and Remember(event, now, lineID, ...)
+	if line then
+		KeepLive(config.events[event], event, lineID, text, sender)
+	end
 	local def, key, opts, entry = Read(event, now, text, sender, ...)
 	if not def then
+		if line then
+			ShowInMain(config.events[event], line)
+		end
 		return
 	end
 	if line and not entry then
@@ -280,6 +319,7 @@ function C.ReadPending()
 	local lines = pending
 	pending = {}
 	for _, line in ipairs(lines) do
+		live[line.lineID] = nil
 		local text = C_ChatInfo.GetChatLineText(line.lineID)
 		local sender = C_ChatInfo.GetChatLineSenderName(line.lineID)
 		local readable = not issecretvalue(text) and not issecretvalue(sender) and text ~= nil and sender ~= nil
@@ -297,6 +337,13 @@ function C.ReadPending()
 				entry = { text = UnreadableText() }
 			end
 			Fill(line, entry)
+		elseif line.mainOnly then
+			-- Shown in Main during the lockdown: now in its channel (and Main) as usual.
+			C.store:Fill(line.mainKey, line.lineID, not entry and { text = UnreadableText() } or nil)
+			if entry then
+				C.Receive(def, key, opts, entry)
+				WarnAfterWhisper(line.event, sender, def, key, opts, line.time)
+			end
 		elseif entry then
 			C.Receive(def, key, opts, entry)
 			WarnAfterWhisper(line.event, sender, def, key, opts, line.time)
@@ -306,17 +353,43 @@ function C.ReadPending()
 	C.Update()
 end
 
--- The chat lockdown comes with the addon restrictions (combat, encounter, PvP).
+-- A line in System when the chat lockdown starts or ends (`logLockdown`), to
+-- see when it is on: in instances, but not in every fight there (#94).
+local lockedDown = false
+
+local function NoteLockdown()
+	local now = C_ChatInfo.InChatMessagingLockdown()
+	if now == lockedDown then
+		return
+	end
+	lockedDown = now
+	if config.logLockdown then
+		local text = now
+				and ns.T(
+					"Chat lockdown: messages show without names or links until it ends; write with /p, /g, /w Name or R.",
+					"Chat-Sperre: Nachrichten erscheinen bis zu ihrem Ende ohne Namen und Links; schreibe mit /p, /g, /w Name oder R."
+				)
+			or ns.T("Chat lockdown over.", "Chat-Sperre vorbei.")
+		C.ReceiveLine(config.notices.system, text, "SYSTEM")
+	end
+	C.RefreshInput()
+end
+
+-- The chat lockdown comes with the addon restrictions (boss encounters, PvP, ...).
 function C.SetupLockdown()
 	C.store:ForgetPending(UnreadableText())
+	lockedDown = C_ChatInfo.InChatMessagingLockdown()
 	-- A frame later: the lockdown may only be lifted once the event is through.
-	local function ReadSoon()
-		if #pending > 0 then
-			C_Timer.After(0, C.ReadPending)
-		end
+	local function Changed()
+		C_Timer.After(0, function()
+			NoteLockdown()
+			if #pending > 0 then
+				C.ReadPending()
+			end
+		end)
 	end
-	ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", ReadSoon)
-	ns.RegisterEvent("PLAYER_REGEN_ENABLED", ReadSoon)
+	ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", Changed)
+	ns.RegisterEvent("PLAYER_REGEN_ENABLED", Changed)
 end
 
 -- Addon output (print()) normally lands in Blizzard's chat, which is never

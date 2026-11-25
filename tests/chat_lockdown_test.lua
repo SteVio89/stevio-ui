@@ -77,13 +77,7 @@ local config = ns.config.chat
 
 C.store = History.New({}, 10, true)
 C.store:Ensure("main", config.main)
-C.ui = {
-	input = {
-		HasFocus = function()
-			return false
-		end,
-	},
-}
+C.ui = {}
 local rendered = 0
 C.IsMerged = function(def)
 	return def.merge ~= nil and config.main.channels[def.merge] == true
@@ -137,7 +131,14 @@ Event("CHAT_MSG_BN_WHISPER", SECRET, SECRET, 15) -- its account id stays secret:
 lines[15] = { text = "lost", sender = "Cid" }
 check(#Messages("party") == 2 and Messages("party")[1].pending == 11, "placeholder in the party channel")
 check(Messages("party")[1].text:find("readable after the fight", 1, true), "placeholder says when")
-check(#Messages("main") == 2 and Messages("main")[1].pending == 11, "placeholder mirrored in Main")
+check(#Messages("main") == 3 and Messages("main")[1].pending == 11, "placeholder mirrored in Main")
+-- Shown live while it lasts (#94): the hidden text, never stored.
+local liveLine = C.LiveLine(11)
+check(liveLine and liveLine.text == SECRET and liveLine.sender == SECRET, "party line shown live")
+check(C.LiveLine(15) == nil, "Battle.net whisper not kept")
+local inMain = Messages("main")[3]
+check(inMain.pending == 13 and inMain.source == "Whisper" and not inMain.sourceKey, "whisper shown live in Main")
+check(C.LiveLine(13).text == SECRET, "with its hidden text")
 check(C.store:Get("party").unread == 2, "placeholders count as unread")
 check(C.store:Get("whisper:Ann-Other") == nil, "whisper partner unknown during the lockdown")
 check(
@@ -167,6 +168,12 @@ check(whisper.messages[2].text:find("Ann is marked", 1, true) and whisper.messag
 check(whisper.unread == 2, "unread, with the warning")
 check(rendered == 1, "the open channel is drawn again")
 check(#C.store:Sorted({}) == 4, "no channel for the Battle.net whisper") -- main, party, guild, Ann
+check(C.LiveLine(11) == nil and C.LiveLine(13) == nil, "live text dropped once read")
+local mainLines = Messages("main")
+for _, entry in ipairs(mainLines) do
+	check(not entry.pending, "no placeholder left in Main")
+end
+check(mainLines[3].text == "psst" and mainLines[3].sourceKey == "whisper:Ann-Other", "whisper now in Main as usual")
 
 C.ReadPending()
 check(rendered == 1, "nothing left to read")
@@ -222,5 +229,49 @@ Guild("hi from game", "Bob-Realm", 20, false, { userID = 0 })
 check(guildLines[#guildLines].player == "Bob-Realm", "character in guild chat linked")
 check(not C.IsFromDiscord(nil) and not C.IsFromDiscord({ userID = SECRET }), "no or secret Discord info")
 print("letterbox and Discord ok")
+
+-- A line in System when the lockdown starts and ends (#94).
+do
+	local handlers, timers = {}, {}
+	ns.RegisterEvent = function(event, handler)
+		handlers[event] = handler
+	end
+	_G.C_Timer = {
+		After = function(_, callback)
+			timers[#timers + 1] = callback
+		end,
+	}
+	local function Fire(event)
+		handlers[event](event)
+		local due = timers
+		timers = {}
+		for _, callback in ipairs(due) do
+			callback()
+		end
+	end
+	local refreshed = 0
+	C.RefreshInput = function()
+		refreshed = refreshed + 1
+	end
+	config.notices = { system = { kind = "system", key = "system", chatType = "SYSTEM", readOnly = true } }
+	config.logLockdown = true
+	C.SetupLockdown()
+	lockdown = true
+	Fire("ADDON_RESTRICTION_STATE_CHANGED")
+	local system = Messages("system")
+	check(#system == 1 and system[1].text:find("Chat lockdown:", 1, true), "start noted")
+	check(refreshed == 1, "input hint refreshed")
+	Fire("PLAYER_REGEN_ENABLED")
+	check(#system == 1, "no change, no line")
+	lockdown = false
+	Fire("ADDON_RESTRICTION_STATE_CHANGED")
+	check(#system == 2 and system[2].text == "Chat lockdown over.", "end noted")
+	config.logLockdown = false
+	lockdown = true
+	Fire("ADDON_RESTRICTION_STATE_CHANGED")
+	check(#system == 2 and refreshed == 3, "switched off: no line, hint still refreshed")
+	lockdown = false
+end
+print("lockdown notes ok")
 
 print("chat lockdown tests passed")

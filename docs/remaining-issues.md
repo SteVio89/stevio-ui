@@ -21,29 +21,54 @@ need a check in game.
   `label` are dropped, since those options no longer exist.
 
 ### Chat
-- `/who`, `/roll` etc. typed into the channel view open Blizzard's input box
-  pre-filled. Afterwards `/dump issecurevariable(hash_SlashCmdList, "/WHO")`
-  should be `true`. `/p hi`, `/w Name hi`, `/dance` and `/sui` still run
-  directly.
-- `/w Firstname Lastname hi` (a Battle.net friend's name) and `/w Name hi`
-  typed into the channel view send the whisper, also after Blizzard's own
-  input box was used once; `/p hi` speaks in the party.
-- A whisper that doesn't go out (#41) gets a grey line in its channel after
-  three seconds: `Whisper to Name-Realm was not sent (...)`, naming any error,
-  a blocked call (`blocked by the client: ...`), the chat lockdown or a realm
-  that restricts addon chat. With none of them it says `no answer from the
-  server`. A whisper that does go out adds no such line.
 - Whispers (#42) go to "First Last" without the realm: writing in a whisper
-  channel (opened by a received whisper or a click on a name), `/w First Last
-  hi` for someone with a whisper channel, `/r hi`, and Invite in the name's
-  right-click menu. `/w` with a name that has no whisper channel yet still
-  takes only the first word as the name.
+  channel (opened by a received whisper or a click on a name) and Invite in
+  the name's right-click menu.
 - Blizzard's hidden chat windows, tabs and input box don't catch clicks or the
   mouse wheel, also after opening a temporary window (pet battle log, popped-out
   whisper). Blizzard's chat is now re-hidden only when the visibility changes,
   with hooks on `EnableMouse` / `EnableMouseWheel` keeping it so in between.
 - A Battle.net whisper from someone without account info lands in a channel
   labelled "Battle.net".
+
+### Chat during fights (#94)
+Typing now always happens in Blizzard's input box, which sits on the chat's
+input line; our own input is gone.
+- Enter in Guild, Party, a whisper channel, a chat channel (Trade, a zone's
+  General) and a community: the box shows "Guild:", "Tell First Last:", ...
+  in front of the text, the border takes that colour, and the line arrives
+  there. In Main it writes to the channel of the latest line, or to the one
+  whose tag was clicked.
+- Start a line in a whisper channel, switch to Guild in the sidebar before
+  pressing Enter: the line still goes to the whisper (the bug from #94).
+- A click on the input line, the chat input key and a click on a name open the
+  box too; a click on a name while typing switches the box to that whisper.
+- `R` answers the last whisper, also while Guild is open (the box must say
+  "Tell ...", not "Guild:"). `/w First Last hi`, `/p hi`, `/dance`, `/roll`,
+  `/cast`, `/sui` typed into the box work as in Blizzard's chat.
+- In System and other read-only channels the line says "Write with /p, /g,
+  /w Name ..." and Enter keeps the box's last target.
+- The box's own frame is invisible, its text is in the chat's font and it
+  covers the input line exactly; Battle.net toasts pop up under the chat.
+- Boss fight (chat lockdown): System says "Chat lockdown: ..." when it starts
+  and "Chat lockdown over." when it ends. Check when it is on: only in boss
+  encounters, or also in other fights in instances?
+- During the lockdown, party/raid/guild lines show with time, name and text in
+  the open chat (and in Main), not as "… (readable after the fight)". Switch
+  channels and back: they still show. The preview lines (chat hidden) still
+  say "… (readable after the fight)". If a line shows only its text without
+  time and name, the client refused to join hidden text with ours; tell me.
+- A whisper during the lockdown shows in Main tagged "Whisper"; after the
+  fight it moves into the whisper channel (and to the end of Main).
+- During the lockdown the input line says "In fight: write with /p, /g,
+  /w Name or R". Most important: `/p hi`, `/g hi`, `/w First Last hi` and `R`
+  then Enter must send in a boss fight. Also try a plain line after Enter
+  without a slash command: it goes to the box's last target. If the game
+  refuses a line, System says "The game didn't send that line during the
+  fight (...)" — then tell me which line and what the box showed in front of
+  the text.
+- After `/reload` during a fight, the lines of that fight say "(could not be
+  read)".
 
 ### Units and group
 - Target auras and the focus frame sit where they did at the default spacing,
