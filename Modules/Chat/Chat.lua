@@ -8,11 +8,11 @@ local Chat = ns.RegisterModule("chat", {})
 
 -- Chat organised in channels like Slack/Teams. This file holds the visibility
 -- state, channel switching and the setup; incoming messages are handled in
--- Receive.lua and outgoing ones in Send.lua. The frames live in View.lua,
--- Copy.lua, Preview.lua and Badge.lua, the handling of Blizzard's own chat in Blizzard.lua,
--- the wording of finished lines in Format.lua, lines without a chat event in
--- Notices.lua, typed slash commands in Commands.lua and the channel store in
--- History.lua.
+-- Receive.lua; writing goes through Blizzard's input box (Input.lua). The
+-- frames live in View.lua, Copy.lua, Preview.lua and Badge.lua, the handling
+-- of Blizzard's own chat in Blizzard.lua, the wording of finished lines in
+-- Format.lua, lines without a chat event in Notices.lua and the channel store
+-- in History.lua.
 
 -- Picking a channel in the open chat is opening it by hand.
 function C.Select(key)
@@ -114,7 +114,7 @@ local function StartAutoTimer(duration)
 	end
 	state.autoTimer = C_Timer.NewTimer(duration, function()
 		-- Hiding the chat under the cursor would yank away what's being read.
-		if IsMouseOverChat() or C.ui.input:HasFocus() or C.ui.copy:IsShown() then
+		if IsMouseOverChat() or state.typing or C.ui.copy:IsShown() then
 			StartAutoTimer(1)
 			return
 		end
@@ -151,6 +151,8 @@ function C.OpenWhisper(fullName)
 	-- Opened first: opening a hidden chat moves on from an empty channel.
 	ns.FocusChatInput()
 	C.Select(key)
+	-- Already typing: the line now goes to the whisper (see C.StartTyping).
+	C.StartTyping()
 end
 
 -- A right click on a player's name in the chat: a menu of what to do with
@@ -217,12 +219,12 @@ function ns.ToggleChat()
 			state.autoTimer:Cancel()
 			state.autoTimer = nil
 		end
-		C.ui.input:ClearFocus()
 	end
 	C.Update()
 end
 
--- Opens the chat and starts typing into the selected channel.
+-- Opens the chat and starts typing into the selected channel (in
+-- Blizzard's input box, see Input.lua).
 function ns.FocusChatInput()
 	if not C.ui.input then
 		return
@@ -231,7 +233,7 @@ function ns.FocusChatInput()
 		C.Pin()
 		C.Update()
 	end
-	C.ui.input:SetFocus()
+	C.StartTyping()
 end
 
 function ns.NextChatChannel()
@@ -284,13 +286,11 @@ function Chat:OnEnable()
 	for event in pairs(config.events) do
 		ns.RegisterEvent(event, C.OnChatMessage)
 	end
-	-- Whispers the client refuses to send are named in their channel (see Send.lua).
-	ns.RegisterEvent("ADDON_ACTION_BLOCKED", C.OnActionBlocked)
-	ns.RegisterEvent("ADDON_ACTION_FORBIDDEN", C.OnActionBlocked)
 	ns.RegisterSlashCommand("chat", PrintChannels)
 	hooksecurefunc("print", C.OnPrint)
 
 	C.SetupBlizzardChat()
+	C.SetupInput()
 	C.SetupNotices()
 	C.SetupLockdown()
 

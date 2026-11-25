@@ -1,8 +1,8 @@
 local _, ns = ...
 
 -- Shared state and helpers of the chat files (Blizzard.lua, View.lua,
--- Copy.lua, Badge.lua, Format.lua, Notices.lua, Commands.lua, Receive.lua,
--- Send.lua, Chat.lua).
+-- Copy.lua, Badge.lua, Format.lua, Notices.lua, Receive.lua, Input.lua,
+-- Chat.lua).
 -- Private to the chat module. Files may call C.* functions defined in files
 -- loaded after them (see stevio-ui.toc), but only at runtime, never while loading.
 
@@ -184,11 +184,15 @@ function C.MainTarget()
 	return C.store:ReplyChannel(config.main.key)
 end
 
--- The placeholder of the empty input line: where Enter sends what is typed
--- there, so the line reads as an input and not as part of the history.
--- Returns the text and the channel written to (nil when only slash commands
--- work, e.g. in System or a Main without a line to answer).
-function C.InputHint(channel)
+-- The placeholder of the empty input line: where typing writes, so the line
+-- reads as an input and not as part of the history. Returns the text and the
+-- channel written to. Without one (System, a Main without a line to answer)
+-- and during the chat lockdown (`lockdown`), Blizzard's input box keeps the
+-- target it last wrote to, which a slash command changes (see Input.lua).
+function C.InputHint(channel, lockdown)
+	if lockdown then
+		return ns.T("In fight: write with /p, /g, /w Name or R", "Im Kampf: mit /p, /g, /w Name oder R schreiben")
+	end
 	if not channel then
 		return ""
 	end
@@ -197,7 +201,7 @@ function C.InputHint(channel)
 		target = C.MainTarget()
 	end
 	if not target or target.readOnly then
-		return ns.T("Only /commands here", "Hier nur /Befehle")
+		return ns.T("Write with /p, /g, /w Name ...", "Mit /p, /g, /w Name schreiben ...")
 	end
 	return ns.T("Write to %s ...", "An %s schreiben ..."):format(C.Label(target)), target
 end
@@ -421,13 +425,6 @@ function C.ScrollToRow(offset, viewHeight, top, height)
 end
 
 -- Group tags and raid icons, as Blizzard's chat handles them ---------------
-
--- Before sending: localized group tags ({Heiler}) become language-independent
--- ones, so readers on other client languages get them too
--- (ChatFrameUtil.SubstituteChatMessageBeforeSend, as Blizzard's input box does).
-function C.SubstituteTags(text)
-	return ChatFrameUtil.SubstituteChatMessageBeforeSend(text)
-end
 
 -- On receiving: {star}, {rt1}, ... become raid icons, and group tags expand
 -- where Blizzard's chat expands them (raids). `noIconReplacement` is the

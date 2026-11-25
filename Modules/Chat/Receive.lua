@@ -26,7 +26,7 @@ local lookups = {
 -- What a message of `def` arriving in channel `key` does. `mainKey` is Main's
 -- key when the channel is merged into it (else false), `selected` the open
 -- channel, `attended` and `hidden` the chat's state and `hasFocus()` whether
--- the input line is being typed into. Returns whether the message counts as
+-- the player is typing. Returns whether the message counts as
 -- unread, the channel it shows in (Main for merged channels) and what it does
 -- besides: "open" that channel in the chat, "preview" it while the chat is
 -- hidden, or nothing.
@@ -55,8 +55,8 @@ function C.Delivery(def, key, mainKey, selected, attended, hidden, hasFocus)
 	return markUnread, show
 end
 
-local function InputHasFocus()
-	return C.ui.input:HasFocus()
+local function Typing()
+	return C.state.typing
 end
 
 -- Stores a message (`entry`, nil when its contents are secret) in channel `key`
@@ -69,8 +69,7 @@ function C.Receive(def, key, opts, entry)
 	if group and group.labels[key] then
 		viewed = key
 	end
-	local markUnread, show, action =
-		C.Delivery(def, key, main and main.key, viewed, C.Attended(), C.hidden, InputHasFocus)
+	local markUnread, show, action = C.Delivery(def, key, main and main.key, viewed, C.Attended(), C.hidden, Typing)
 	-- The line as it shows in `show`, for the preview.
 	local shownChannel, shownEntry
 	if not entry then
@@ -232,9 +231,6 @@ function C.OnChatMessage(event, text, sender, ...)
 	local hideSenderInLetterbox = select(14, ...)
 	if not issecretvalue(hideSenderInLetterbox) and hideSenderInLetterbox then
 		return
-	end
-	if event == "CHAT_MSG_WHISPER_INFORM" or event == "CHAT_MSG_BN_WHISPER_INFORM" then
-		C.WhisperEchoed()
 	end
 	local now = time()
 	local lineID = select(9, ...)

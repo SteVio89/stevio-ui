@@ -1,13 +1,12 @@
 -- Run with: lua tests/chat_flow_test.lua  (from the repo root)
 -- Decisions of the chat flow: delivering a message, cycling channels, finding
--- a Battle.net friend and routing typed commands.
+-- a Battle.net friend and where Blizzard's input box writes (#94).
 local check, loadAddonFile = dofile("tests/helpers.lua")
 local ns = { config = { chat = {} }, ChatInternal = { state = {} } }
 loadAddonFile("Modules/Chat/History.lua", ns)
-loadAddonFile("Modules/Chat/Parse.lua", ns)
 loadAddonFile("Modules/Chat/Receive.lua", ns)
-loadAddonFile("Modules/Chat/Send.lua", ns)
-local C, History, Parse = ns.ChatInternal, ns.ChatHistory, ns.ChatParse
+loadAddonFile("Modules/Chat/Input.lua", ns)
+local C, History = ns.ChatInternal, ns.ChatHistory
 
 -- Delivering a message: unread, where it shows, opening and popping up.
 do
@@ -105,218 +104,44 @@ do
 end
 print("battle.net friends ok")
 
--- Typed commands.
+-- Where Blizzard's input box is set to write when typing starts in a channel.
 do
-	local lists = {
-		chatTypes = { ["/P"] = "PARTY", ["/W"] = "WHISPER", ["/X"] = "IGNORED", ["/Y"] = "UNKNOWN" },
-		chatTypeInfo = { PARTY = {}, WHISPER = {}, IGNORED = { ignoreChatTypeProcessing = true } },
-		slashCommands = {
-			["/SUI"] = function() end,
-			["/HELP"] = function() end,
-			["/WHO"] = function() end,
-		},
-		secure = { ["/SUI"] = false, ["/HELP"] = true, ["/WHO"] = true },
-		emotes = { ["/DANCE"] = "DANCE", ["/HELP"] = "HELPME", ["/X"] = "XEMOTE" },
-	}
-	local kind, value = Parse.Classify("/1", lists)
-	check(kind == "channel" and value == "1", "numbered channel")
-	kind, value = Parse.Classify("/P", lists)
-	check(kind == "chatType" and value == "PARTY", "chat type")
-	kind, value = Parse.Classify("/SUI", lists)
-	check(kind == "addon" and value == lists.slashCommands["/SUI"], "addon command")
-	kind, value = Parse.Classify("/HELP", lists)
-	check(kind == "emote" and value == "HELPME", "Blizzard's own command falls through to its emote")
-	kind, value = Parse.Classify("/WHO", lists)
-	check(kind == "blizzard" and value == nil, "Blizzard's own command")
-	kind, value = Parse.Classify("/X", lists)
-	check(kind == "emote" and value == "XEMOTE", "chat types ignoring processing fall through")
-	kind = Parse.Classify("/Y", lists)
-	check(kind == "unknown", "chat type without info")
-	kind, value = Parse.Classify("/DANCE", lists)
-	check(kind == "emote" and value == "DANCE", "emote")
-	kind, value = Parse.Classify("/NOPE", lists)
-	check(kind == "unknown" and value == nil, "unknown command")
-	kind = Parse.Classify("/1A", lists)
-	check(kind == "unknown", "not a channel number")
-end
-
--- Lookups: the command tables built from the game's lists and globals.
-do
-	local who, sui, mine = function() end, function() end, function() end
-	local slashCmdList = { WHO = who, STEVIOUI = sui, MINE = mine }
-	local globals = {
-		SLASH_WHO1 = "/who",
-		SLASH_WHO2 = "/wer",
-		SLASH_STEVIOUI1 = "/sui",
-		SLASH_MINE1 = "/Mine",
-		SLASH_PARTY1 = "/p",
-		SLASH_PARTY2 = "/party",
-		EMOTE1_TOKEN = "DANCE",
-		EMOTE1_CMD1 = "/dance",
-		EMOTE2_TOKEN = nil,
-		EMOTE2_CMD1 = "/ghost",
-		EMOTE3_TOKEN = "WAVE",
-		EMOTE3_CMD1 = "/wave",
-		EMOTE3_CMD2 = "/winken",
-	}
-	local game = {
-		slashCmdList = slashCmdList,
-		chatTypeInfo = { PARTY = {}, SAY = {} },
-		getGlobal = function(name)
-			return globals[name]
+	local lookups = {
+		bnetID = function(channel)
+			return channel.bnetID
 		end,
-		isSecure = function(t, key)
-			check(t == slashCmdList, "secure check on the slash command list")
-			return key == "WHO"
+		bnetName = function(bnetID)
+			return bnetID == 7 and "|Kq7|k" or nil
 		end,
-		maxEmoteIndex = 3,
-	}
-	local lists = Parse.Lookups(game)
-	check(lists.slashCommands["/WHO"] == who and lists.slashCommands["/WER"] == who, "all spellings, upper case")
-	check(lists.slashCommands["/SUI"] == sui and lists.slashCommands["/MINE"] == mine, "addon commands")
-	check(lists.secure["/WHO"] == true and lists.secure["/WER"] == true, "Blizzard's commands are secure")
-	check(lists.secure["/SUI"] == false and lists.secure["/MINE"] == false, "addon commands are not")
-	check(lists.chatTypes["/P"] == "PARTY" and lists.chatTypes["/PARTY"] == "PARTY", "chat types")
-	check(lists.chatTypes["/S"] == nil, "chat type without a command")
-	check(lists.chatTypeInfo == game.chatTypeInfo, "chat type info passed on")
-	check(lists.emotes["/DANCE"] == "DANCE" and lists.emotes["/WINKEN"] == "WAVE", "emotes")
-	check(lists.emotes["/GHOST"] == nil, "emote without a token")
-	check(Parse.Classify("/WER", lists) == "blizzard", "classified from the built tables")
-
-	-- Chat types and emotes are reused, slash commands read again.
-	globals.SLASH_PARTY3 = "/gruppe"
-	slashCmdList.LATER = function() end
-	globals.SLASH_LATER1 = "/later"
-	local again = Parse.Lookups(game, lists)
-	check(again.chatTypes == lists.chatTypes and again.emotes == lists.emotes, "chat types and emotes reused")
-	check(again.slashCommands["/LATER"] ~= nil, "slash commands added later found")
-end
-
--- Lookups after Blizzard's import: its entries sit in a proxy behind the
--- list's metatable, the lists hold only what was added since.
-do
-	local who, sui = function() end, function() end
-	local slashProxy = { WHO = who }
-	local slashCmdList = setmetatable({ STEVIOUI = sui }, { __index = slashProxy })
-	local chatTypeInfo = setmetatable({}, {
-		__index = { SMART_WHISPER = {}, WHISPER = {}, PARTY = {} },
-	})
-	local globals = {
-		SLASH_WHO1 = "/who",
-		SLASH_STEVIOUI1 = "/sui",
-		SLASH_SMART_WHISPER1 = "/w",
-		SLASH_SMART_WHISPER2 = "/whisper",
-		SLASH_WHISPER1 = "/cw",
-		SLASH_PARTY1 = "/p",
-	}
-	local lists = Parse.Lookups({
-		slashCmdList = slashCmdList,
-		chatTypeInfo = chatTypeInfo,
-		getGlobal = function(name)
-			return globals[name]
+		communityChannel = function(clubId)
+			return clubId == 1 and 4 or nil
 		end,
-		isSecure = function(t, key)
-			check(t[key] ~= nil and rawget(t, key) ~= nil, "secure check on the table holding the entry")
-			return t == slashProxy
-		end,
-	})
-	local kind, value = Parse.Classify("/W", lists)
-	check(kind == "chatType" and value == "SMART_WHISPER", "/w from the imported chat types")
-	check(Parse.Classify("/WHISPER", lists) == "chatType", "other spelling of /w")
-	check(select(2, Parse.Classify("/CW", lists)) == "WHISPER", "character whisper")
-	check(select(2, Parse.Classify("/P", lists)) == "PARTY", "/p from the imported chat types")
-	check(Parse.Classify("/WHO", lists) == "blizzard", "imported Blizzard command")
-	kind, value = Parse.Classify("/SUI", lists)
-	check(kind == "addon" and value == sui, "addon command not imported yet")
-end
-print("commands ok")
-
--- Whispers that don't go out (#41): reported with what the client said,
--- unless the server echoes them first.
-do
-	ns.T = function(english)
-		return english
-	end
-	ns.name = "stevio-ui"
-	local timers, printed, sent = {}, {}, {}
-	local lockdown = false
-	_G.C_Timer = {
-		After = function(_, callback)
-			timers[#timers + 1] = callback
+		getChannelName = function(name)
+			return name == "Trade - City" and 2 or 0
 		end,
 	}
-	_G.C_ChatInfo = {
-		InChatMessagingLockdown = function()
-			return lockdown
-		end,
-		AreOutgoingAddonChatMessagesRestricted = function()
-			return false
-		end,
-	}
-	_G.time = function()
-		return 100
-	end
-	ns.Print = function(text)
-		printed[#printed + 1] = text
-	end
-	local channel = { key = "whisper:Bob-Realm", messages = {} }
-	C.state.selected = "other"
-	C.store = {
-		Get = function(_, key)
-			return key == channel.key and channel or nil
-		end,
-		Add = function(_, _, target, entry)
-			target.messages[#target.messages + 1] = entry
-		end,
-	}
-	local function runTimers()
-		local due = timers
-		timers = {}
-		for _, callback in ipairs(due) do
-			callback()
-		end
+	local function Target(channel)
+		return C.EditBoxTarget(channel, lookups)
 	end
 
-	C.Whisper(channel.key, "Bob-Realm", function()
-		sent[#sent + 1] = "Bob-Realm"
-	end)
-	C.WhisperEchoed()
-	runTimers()
-	check(#sent == 1 and #channel.messages == 0, "echoed whisper reports nothing")
-
-	C.Whisper(channel.key, "Bob-Realm", function() end)
-	runTimers()
-	check(
-		channel.messages[1].text == "Whisper to Bob-Realm was not sent (no answer from the server)",
-		"silent whisper reported: " .. tostring(channel.messages[1].text)
-	)
-	check(channel.messages[1].colorType == "SYSTEM", "report is a system line")
-
-	lockdown = true
-	C.Whisper(channel.key, "Bob-Realm", function()
-		error("restricted", 0)
-	end)
-	C.OnActionBlocked("ADDON_ACTION_BLOCKED", "other-addon", "Foo()")
-	C.OnActionBlocked("ADDON_ACTION_FORBIDDEN", "stevio-ui", "SendChatMessage()")
-	runTimers()
-	check(
-		channel.messages[2].text
-			== "Whisper to Bob-Realm was not sent (error: restricted, blocked by the client: SendChatMessage(), chat lockdown)",
-		"reasons named: " .. tostring(channel.messages[2].text)
-	)
-	lockdown = false
-
-	C.Whisper(nil, "Anna", function() end, "not in your friend list")
-	check(printed[1] == "Whisper to Anna was not sent (not in your friend list)", "no channel: System")
-	check(#timers == 0, "nothing sent, nothing watched")
-
-	-- Two whispers, one echo: the second is reported.
-	C.Whisper(channel.key, "Bob-Realm", function() end)
-	C.Whisper(channel.key, "Bob-Realm", function() end)
-	C.WhisperEchoed()
-	runTimers()
-	check(#channel.messages == 3, "one of two reported")
+	local target = Target({ kind = "guild", chatType = "GUILD" })
+	check(target.chatType == "GUILD" and not target.tellTarget, "guild")
+	target = Target({ kind = "whisper", chatType = "WHISPER", target = "First Last-Realm" })
+	check(target.chatType == "WHISPER" and target.tellTarget == "First Last", "whisper without the realm")
+	check(Target({ kind = "whisper", chatType = "WHISPER" }) == nil, "whisper without a partner")
+	target = Target({ kind = "whisper", chatType = "BN_WHISPER", bnetID = 7, battleTag = "Anna#1" })
+	check(target.chatType == "BN_WHISPER" and target.tellTarget == "|Kq7|k", "Battle.net friend by account name")
+	check(Target({ kind = "whisper", chatType = "BN_WHISPER", battleTag = "Gone#2" }) == nil, "friend gone")
+	target = Target({ kind = "channel", chatType = "CHANNEL", channelIndex = 5, channelName = "Trade - City" })
+	check(target.chatType == "CHANNEL" and target.channelTarget == 2, "chat channel by its current number")
+	check(Target({ kind = "channel", chatType = "CHANNEL", channelIndex = 0 }) == nil, "chat channel not joined")
+	target = Target({ kind = "community", chatType = "CHANNEL", clubId = 1, streamId = 9 })
+	check(target.chatType == "CHANNEL" and target.channelTarget == 4, "community by its chat channel")
+	check(Target({ kind = "community", chatType = "CHANNEL", clubId = 2, streamId = 9 }) == nil, "community not joined")
+	check(Target({ kind = "system", chatType = "SYSTEM", readOnly = true }) == nil, "read-only")
+	check(Target({ kind = "group", readOnly = true }) == nil, "a heading's view")
+	check(Target(nil) == nil, "no channel")
 end
-print("whisper check ok")
+print("input target ok")
 
 print("chat flow tests passed")

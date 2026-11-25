@@ -25,8 +25,8 @@ local labels = {
 	alertGap = {
 		"Toast gap",
 		"Abstand Hinweise",
-		"Gap between the input box and the Battle.net toasts below it.",
-		"Abstand zwischen Eingabezeile und den Battle.net-Hinweisen darunter.",
+		"Gap between the chat and the Battle.net toasts below it.",
+		"Abstand zwischen dem Chat und den Battle.net-Hinweisen darunter.",
 	},
 	alertHeight = { "Toast height", "Höhe Hinweise" },
 	align = {
@@ -168,7 +168,6 @@ local labels = {
 		"Light line along the inside of a panel's top edge.",
 		"Helle Linie innen an der Oberkante eines Panels.",
 	},
-	editBoxGap = { "Input box gap", "Abstand Eingabezeile" },
 	emote = { "Emote", "Emote" },
 	enabled = { "Enabled", "Aktiv" },
 	events = { "Chat events", "Chat-Ereignisse" },

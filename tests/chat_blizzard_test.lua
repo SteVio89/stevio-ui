@@ -1,6 +1,7 @@
 -- Run with: lua tests/chat_blizzard_test.lua  (from the repo root)
--- Blizzard's input box under the channel view shows only while it is typed
--- into, not whenever the chat is open (#88).
+-- Blizzard's input box on the channel view's input line shows only while it
+-- is typed into, not whenever the chat is open (#88); starting and ending to
+-- type are noted for setting where it writes (#94).
 local check, loadAddonFile = dofile("tests/helpers.lua")
 
 local function Stub() end
@@ -32,6 +33,16 @@ local function Widget()
 end
 
 local editBox = Widget()
+function editBox.GetName()
+	return "ChatFrame1EditBox"
+end
+-- Its frame textures and the texts in front of what is typed.
+for _, name in ipairs({ "Left", "Mid", "Right" }) do
+	_G["ChatFrame1EditBox" .. name] = Widget()
+end
+for _, key in ipairs({ "focusLeft", "focusMid", "focusRight", "header", "headerSuffix", "languageHeader", "prompt" }) do
+	editBox[key] = Widget()
+end
 local chatFrame = Widget()
 chatFrame.editBox = editBox
 chatFrame.buttonFrame = Widget()
@@ -76,12 +87,23 @@ C.Pin = Stub
 C.Update = function()
 	C.ApplyBlizzardVisibility()
 end
+local fonts = {}
+C.ApplyFont = function(widget)
+	fonts[widget] = true
+end
+C.RefreshInput = Stub
+local started = {}
+C.OnTypingStarted = function(box)
+	started[#started + 1] = box
+end
 loadAddonFile("Modules/Chat/Blizzard.lua", ns)
 
 C.hidden = true
 C.SetupBlizzardChat()
 C.ApplyBlizzardVisibility(true)
 check(editBox.alpha == 0 and not editBox.mouse, "hidden chat: input box invisible")
+check(_G.ChatFrame1EditBoxMid.alpha == 0 and editBox.focusMid.alpha == 0, "its own frame textures are see-through")
+check(fonts[editBox] and fonts[editBox.header], "its text and target in the chat's font")
 
 C.hidden = false
 C.ApplyBlizzardVisibility()
@@ -90,8 +112,16 @@ check(editBox.alpha == 0 and not editBox.mouse, "open chat, not typing: input bo
 ChatFrameUtil.ActivateChat(editBox)
 check(C.state.typing, "Enter counts as typing")
 check(editBox.alpha == 1 and editBox.mouse, "typing into it shows the input box")
+check(#started == 1 and started[1] == editBox, "typing started is noted")
+ChatFrameUtil.ActivateChat(editBox)
+check(#started == 1, "focused again while typing: still the same line")
 
+C.state.mainTarget = "guild"
 ChatFrameUtil.DeactivateChat(editBox)
 check(editBox.alpha == 0 and not editBox.mouse, "sent: the input box hides again")
+check(not C.state.typing and C.state.mainTarget == nil, "sent: a picked Main target is used up")
+
+ChatFrameUtil.ActivateChat(editBox)
+check(#started == 2, "the next line is noted again")
 
 print("chat blizzard tests passed")

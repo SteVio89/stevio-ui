@@ -54,9 +54,14 @@ C.MarkRead, C.RefreshSidebar, C.UpdateBadge, C.ApplyBlizzardVisibility = Stub, S
 C.ClearPreview = Stub
 C.ui = {
 	frame = { SetShown = Stub, IsVisible = NotShown, IsMouseOver = NotShown },
-	input = { ClearFocus = Stub, SetFocus = Stub, HasFocus = NotShown },
+	input = {},
 	copy = { IsShown = NotShown },
 }
+-- Typing happens in Blizzard's input box (Input.lua).
+local typingStarted = 0
+C.StartTyping = function()
+	typingStarted = typingStarted + 1
+end
 loadAddonFile("Modules/Chat/Chat.lua", ns)
 
 local function Reset()
@@ -101,6 +106,7 @@ C.Update()
 ns.FocusChatInput()
 FireTimers()
 check(not C.hidden and state.manual, "focusing the input pins a popped-up chat")
+check(typingStarted == 1, "the chat input key starts typing in Blizzard's input box")
 
 -- Popped up, then the player picks a channel or starts typing: stays open.
 Reset()

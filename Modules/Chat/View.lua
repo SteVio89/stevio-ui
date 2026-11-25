@@ -293,66 +293,43 @@ function C.RefreshSidebar()
 	C.RefreshInput()
 end
 
--- The input line's placeholder (where it writes to) and its border: grey,
--- or the target channel's color while typing.
+-- The input line's placeholder (where Enter writes to) and its border: grey,
+-- or while typing the color of the chat type Blizzard's input box writes to.
 function C.RefreshInput()
 	local input = C.ui.input
-	local hint, target = C.InputHint(C.Selected())
-	input.hint:SetText(hint)
-	input.hint:SetShown(input:GetText() == "")
-	if input:HasFocus() and target then
-		input.border:SetColor(C.ChannelColor(target))
+	if not input then
+		return
+	end
+	local active = C.state.typing and ACTIVE_CHAT_EDIT_BOX
+	input.hint:SetText(C.InputHint(C.Selected(), C.InLockdown()))
+	input.hint:SetShown(not active)
+	local info = active and ChatTypeInfo[active:GetChatType() or ""]
+	if info and info.r then
+		input.border:SetColor(info.r, info.g, info.b)
 	else
 		input.border:SetColor(unpack(config.inputBorderColor))
 	end
 end
 
+-- The input line: the box and placeholder of the chat's input. The typing
+-- itself happens in Blizzard's input box, which covers the line while it is
+-- typed into (#94, see Input.lua); a click on the line opens it.
 local function CreateInput(frame)
 	local ui = C.ui
-	local input = CreateFrame("EditBox", nil, frame)
-	C.ApplyFont(input)
-	input:SetAutoFocus(false)
+	local input = CreateFrame("Button", nil, frame)
 	-- Room above and below the text, so tall letters (Ä, É), descenders and
 	-- the text's shadow aren't cut off at the box's edge (#79).
 	input:SetHeight(math.max(config.rowHeight, config.fontSize + 10))
 	input:SetPoint("BOTTOMLEFT", ui.sidebar, "BOTTOMRIGHT", 6, 4)
 	input:SetPoint("BOTTOMRIGHT", -6, 4)
-	input:SetTextInsets(4, 4, 0, 0)
-	input:SetMaxLetters(255)
 	ns.CreateBackground(input, config.inputBackgroundColor)
 	input.border = ns.CreateBorder(input)
 	input.hint = ns.CreateFontString(input, config.fontSize, "LEFT")
 	input.hint:SetPoint("LEFT", 4, 0)
 	input.hint:SetPoint("RIGHT", -4, 0)
 	input.hint:SetTextColor(unpack(style.palette.textFaint))
-	input:SetScript("OnTextChanged", function(self)
-		self.hint:SetShown(self:GetText() == "")
-	end)
-	input:SetScript("OnEnterPressed", function(self)
-		local text = self:GetText()
-		self:SetText("")
-		self:ClearFocus()
-		C.Send(text)
-	end)
-	input:SetScript("OnEscapePressed", input.ClearFocus)
-	input:SetScript("OnTabPressed", function()
-		C.CycleChannel(IsShiftKeyDown() and -1 or 1)
-	end)
-	-- Main keeps the channel it writes to while typing, so a line arriving
-	-- elsewhere doesn't redirect the message.
-	input:SetScript("OnEditFocusGained", function()
-		C.state.typing = true
-		C.Pin()
-		if C.IsMain(C.state.selected) and not C.state.mainTarget then
-			local target = C.MainTarget()
-			C.state.mainTarget = target and target.key
-		end
-		C.Update()
-	end)
-	input:SetScript("OnEditFocusLost", function()
-		C.state.typing = false
-		C.state.mainTarget = nil
-		C.Update()
+	input:SetScript("OnClick", function()
+		ns.FocusChatInput()
 	end)
 	ui.input = input
 end
@@ -464,7 +441,7 @@ function C.CreateChannelView()
 	-- The background turns solid while the chat is read closely (#69); a chat
 	-- that just showed starts at its opacity instead of fading to it.
 	local function TargetAlpha()
-		local active = frame:IsMouseOver() or C.state.typing or ui.input:HasFocus() or ui.copy:IsShown()
+		local active = frame:IsMouseOver() or C.state.typing or ui.copy:IsShown()
 		return C.BackgroundAlpha(active)
 	end
 	frame:SetScript("OnShow", function()
