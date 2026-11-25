@@ -112,6 +112,12 @@ M["units.targetAuras.max"] = Stepper("targetAuras", 1, 16)
 M["units.targetAuras.size"] = Slider("targetAuras", 10, 40, 1, "px")
 M["units.targetAuras.spacing"] = Slider("targetAuras", 0, 10, 1, "px")
 M["units.targetAuras.filter"] = ADVANCED
+M["units.targetBuffs"] = In("targetBuffs")
+M["units.targetBuffs.max"] = Stepper("targetBuffs", 1, 32)
+M["units.targetBuffs.iconsPerRow"] = Stepper("targetBuffs", 1, 16)
+M["units.targetBuffs.size"] = Slider("targetBuffs", 10, 40, 1, "px")
+M["units.targetBuffs.spacing"] = Slider("targetBuffs", 0, 10, 1, "px")
+M["units.targetBuffs.filter"] = ADVANCED
 
 -- Group grid -----------------------------------------------------------------------
 

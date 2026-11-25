@@ -497,6 +497,7 @@ local labels = {
 	tappedColor = { "Tapped by others", "Von anderen markiert" },
 	target = { "Target", "Ziel" },
 	targetAuras = { "Own debuffs on target", "Eigene Debuffs am Ziel" },
+	targetBuffs = { "Buffs on target", "Buffs am Ziel" },
 	targetColor = { "Target border", "Ziel-Rahmen" },
 	taxi = { "Flight list", "Flugliste" },
 	text = { "Text", "Text" },
@@ -709,6 +710,30 @@ local pathLabels = {
 		"Größe der Debuff-Symbole.",
 	},
 	["units.targetAuras.spacing"] = {
+		"Spacing",
+		"Zwischenraum",
+		"Space between two icons.",
+		"Platz zwischen zwei Symbolen.",
+	},
+	["units.targetBuffs.max"] = {
+		"Maximum",
+		"Höchstens",
+		"How many of the target's buffs show at most.",
+		"Wie viele Buffs des Ziels höchstens erscheinen.",
+	},
+	["units.targetBuffs.iconsPerRow"] = {
+		"Icons per row",
+		"Symbole pro Reihe",
+		"Further buffs start a new row above.",
+		"Weitere Buffs beginnen darüber eine neue Reihe.",
+	},
+	["units.targetBuffs.size"] = {
+		"Icon size",
+		"Symbolgröße",
+		"Size of the buff icons.",
+		"Größe der Buff-Symbole.",
+	},
+	["units.targetBuffs.spacing"] = {
 		"Spacing",
 		"Zwischenraum",
 		"Space between two icons.",
@@ -1269,6 +1294,12 @@ local pathLabels = {
 		nil,
 		"Right of the group grid; x counts from the grid's edge.",
 		"Rechts am Gruppenraster; X zählt ab dessen Rand.",
+	},
+	["layout.targetBuffs"] = {
+		nil,
+		nil,
+		"Right of the group grid, above the own debuffs; x counts from the grid's edge.",
+		"Rechts am Gruppenraster, über den eigenen Debuffs; X zählt ab dessen Rand.",
 	},
 	["layout.group"] = {
 		nil,

@@ -49,6 +49,9 @@ ns.layout = {
 	-- right of the group grid, running towards the minimap. x counts from the
 	-- grid's right edge (see ns.LayoutPosition).
 	targetAuras = { point = "BOTTOMLEFT", relativePoint = "BOTTOM", x = 4, y = barBlockTop + 20 },
+	-- The target's buffs, one icon row (18 high, 2 apart) above its own
+	-- debuffs, rows growing upwards. x counts from the grid's right edge too.
+	targetBuffs = { point = "BOTTOMLEFT", relativePoint = "BOTTOM", x = 4, y = barBlockTop + 40 },
 	-- Above the player's name line, left of the group grid: its cast bar
 	-- (10 high, 6 below it) ends where the player's name line ends. Overlaps
 	-- the loot ticker, which is click-through. x counts from the grid's left edge.
@@ -85,7 +88,7 @@ ns.layout = {
 -- Positions beside the group grid, by side (1 right, -1 left): their x counts
 -- from the grid's edge, so they follow its width (cell size and spacing, which
 -- the options panel may change) instead of a copy of it.
-local besideGroup = { targetAuras = 1, focus = -1 }
+local besideGroup = { targetAuras = 1, targetBuffs = 1, focus = -1 }
 
 -- `layout` placed beside a grid `halfWidth` wide on `side`: a copy with x
 -- moved from the grid's edge to the screen's center line.

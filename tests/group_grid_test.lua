@@ -54,6 +54,8 @@ do
 		return math.ceil(ns.GetGroupGridWidth(BASE_WIDTH) / 2)
 	end
 	check(ns.LayoutPosition("targetAuras").x == 335, "target auras right of the grid")
+	check(ns.LayoutPosition("targetBuffs").x == 335, "target buffs right of the grid")
+	check(ns.LayoutPosition("targetBuffs").y > ns.LayoutPosition("targetAuras").y, "buffs above the debuffs")
 	check(ns.LayoutPosition("focus").x == -335, "focus left of the grid")
 	check(ns.LayoutPosition("focus").y == ns.layout.focus.y, "y as it is")
 	check(ns.LayoutPosition("player") == ns.layout.player, "other positions as they are")

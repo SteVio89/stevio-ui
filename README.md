@@ -31,8 +31,9 @@ until it is needed, and as much as possible can be done from the keyboard.
   notch button whose window is open.
 - **Unit frames** – player, target, focus, pet and target-of-target as slim
   bars with health text ("12.3k · 87%"), own cast bars with spell name and
-  remaining time (focus has a smaller one), combo point segments and your own
-  debuffs on the target in a row above it.
+  remaining time (focus has a smaller one), combo point segments, your own
+  debuffs on the target in a row above it and all of the target's buffs
+  (also another player's) in rows of eight above those.
 - **Group grid** – up to 40 players; class colours, the name at the top left
   (dark on priests, rogues and hunters), tank and healer icons at the top
   right, up to three debuffs on the right (dispellable ones first, with a blue
