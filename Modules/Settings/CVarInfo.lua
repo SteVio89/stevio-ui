@@ -406,6 +406,17 @@ Info.CVARS = {
 		4,
 		0.1
 	),
+	-- Retail allows 1 to 2.6 (the game's default is 1.9); higher values are ignored.
+	cameraDistanceMaxZoomFactor = Slider(
+		"game",
+		"Camera distance",
+		"Kameraabstand",
+		"How far the camera can zoom out. 2.6 is the most the game allows.",
+		"Wie weit die Kamera herauszoomen kann. 2,6 ist das Maximum des Spiels.",
+		1,
+		2.6,
+		0.1
+	),
 	cooldownViewerEnabled = Switch(
 		"game",
 		"Cooldown manager",

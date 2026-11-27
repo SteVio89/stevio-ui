@@ -198,6 +198,8 @@ ns.config.settings.profile = {
 		TerrainLodDiv = "512",
 		accessibilityScreenNarrationEnabled = "0",
 		autoLootDefault = "1",
+		-- The farthest zoom the game allows (its default is 1.9).
+		cameraDistanceMaxZoomFactor = "2.6",
 		combinedBags = "1",
 		cooldownViewerEnabled = "0",
 		countdownForCooldowns = "1",
