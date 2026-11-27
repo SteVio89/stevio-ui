@@ -200,6 +200,8 @@ ns.config.settings.profile = {
 		autoLootDefault = "1",
 		-- The farthest zoom the game allows (its default is 1.9).
 		cameraDistanceMaxZoomFactor = "2.6",
+		-- The camera stays where you put it; the game never turns it by itself.
+		cameraSmoothStyle = "0",
 		combinedBags = "1",
 		cooldownViewerEnabled = "0",
 		countdownForCooldowns = "1",
