@@ -406,6 +406,31 @@ Info.CVARS = {
 		4,
 		0.1
 	),
+	-- Retail allows 1 to 2.6 (the game's default is 1.9); higher values are ignored.
+	cameraDistanceMaxZoomFactor = Slider(
+		"game",
+		"Camera distance",
+		"Kameraabstand",
+		"How far the camera can zoom out. 2.6 is the most the game allows.",
+		"Wie weit die Kamera herauszoomen kann. 2,6 ist das Maximum des Spiels.",
+		1,
+		2.6,
+		0.1
+	),
+	-- The game's own values, in the order of its settings (1, 4, 2, 0).
+	cameraSmoothStyle = Select(
+		"game",
+		"Camera following",
+		"Kameranachführung",
+		"Whether the game turns the camera behind you by itself. Never leaves it where you put it.",
+		"Ob das Spiel die Kamera von selbst hinter dich dreht. Nie lässt sie, wo du sie hingestellt hast.",
+		{
+			{ "1", { "Smart", "Intelligent" } },
+			{ "4", { "Smarter", "Intelligenter" } },
+			{ "2", { "Always", "Immer" } },
+			{ "0", { "Never", "Nie" } },
+		}
+	),
 	cooldownViewerEnabled = Switch(
 		"game",
 		"Cooldown manager",
