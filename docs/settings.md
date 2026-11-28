@@ -13,10 +13,10 @@ with Escape. Every change is saved account-wide right away
 - **Title bar**: "Settings", `/sui config`, close.
 - **Navigation** (left, 260 wide): search (Ctrl/Cmd+F), Start, Appearance, the
   module pages by category (combat & units, bars & auras, communication,
-  info & notices, loot, map & travel), then System (keybindings, graphics & game, profile & backup).
-  A pill counts the values of a page that differ from the code; modules that
-  are off are dimmed and marked "off". Version and "saved account-wide" at the
-  bottom.
+  info & notices, loot, map & travel), then System (keybindings, graphics &
+  game, profile & backup). A pill counts the values of a page that differ
+  from the code; modules that are off are dimmed and marked "off". Version and
+  "saved account-wide" at the bottom.
 - **Reload bar** (bottom): as soon as values that only take effect after a
   reload were changed in this session, "N changes take effect after a reload",
   their names (several of one module as "Chat (2)"), "Later" (hides it until the
@@ -101,9 +101,9 @@ non-advanced setting needs one (the meta test lists those without).
 3. Metadata in `Meta.lua` for its values: section, control and range;
    technical ones `advanced`.
 4. Labels and help texts in `Labels.lua`.
-5. `tests/run.sh`: the meta test names every visible value without help or
-   section, metadata for paths that don't exist, and defaults outside their
-   range; the pages test checks titles, categories and positions.
+5. `tests/run.sh`: the meta test names config tables without a page, every
+   visible value without help or section, metadata for paths that don't
+   exist, and defaults outside their range; the pages test checks titles, categories and positions.
 6. New `/sui` commands go into `Help.lua` (its test finds missing ones).
 
 ## Sharing
