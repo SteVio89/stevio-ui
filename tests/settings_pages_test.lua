@@ -89,7 +89,14 @@ for _, module in ipairs(pages) do
 	check((module.layout ~= nil) == (Pages.Section(module, "position") ~= nil), "position section of " .. module[1])
 	check(Pages.Module(module[1]) == module, "lookup " .. module[1])
 end
-check(#Pages.InCategory("combat") == 5, "combat modules")
+check(#Pages.InCategory("combat") == 4, "combat modules")
+local info = Pages.InCategory("info")
+check(
+	#info == 4 and info[1][1] == "notch" and info[2][1] == "news" and info[3][1] == "tooltip" and info[4][1] == "notes",
+	"info modules in sidebar order"
+)
+local social = Pages.InCategory("social")
+check(#social == 2 and social[1][1] == "chat" and social[2][1] == "players", "communication modules")
 ns.isGerman = true
 check(Pages.CategoryTitle("loot") == "Beute", "category title")
 print("categories ok")

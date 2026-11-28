@@ -112,6 +112,30 @@ check(Meta.Clamp(0.333, { min = 0, max = 1, step = 0.05 }) == 0.35, "snap to ste
 check(Meta.Clamp(11.4, { min = 8, max = 16, step = 1 }) == 11, "round")
 print("values ok")
 
+-- Every config table has a page, or none of its values would show.
+local pageless = {}
+for key in pairs(ns.config) do
+	if not Pages.Module(key) then
+		pageless[#pageless + 1] = key
+	end
+end
+table.sort(pageless)
+check(#pageless == 0, "config without a settings page: " .. table.concat(pageless, ", "))
+print("every config on a page")
+
+-- Values in the section that matches what they change.
+local SECTIONS = {
+	["style.borderColor"] = "frames",
+	["news.testInterval"] = "test",
+	["rolls.passedAlpha"] = "cards",
+	["chat.historyLimit"] = "channels",
+	["chat.cityChannels"] = "channels",
+}
+for metaKey, section in pairs(SECTIONS) do
+	check(ns.ConfigMeta[metaKey].section == section, "section of " .. metaKey)
+end
+print("sections ok")
+
 -- No metadata for values that don't exist.
 local unknown = Meta.UnknownKeys(roots)
 check(#unknown == 0, "metadata for missing values: " .. table.concat(unknown, ", "))

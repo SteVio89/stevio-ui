@@ -13,6 +13,7 @@ Pages.CATEGORIES = {
 	{ key = "combat", title = { "Combat & units", "Kampf & Einheiten" } },
 	{ key = "bars", title = { "Bars & auras", "Leisten & Auren" } },
 	{ key = "social", title = { "Communication", "Kommunikation" } },
+	{ key = "info", title = { "Info & notices", "Infos & Hinweise" } },
 	{ key = "loot", title = { "Loot", "Beute" } },
 	{ key = "map", title = { "Map & travel", "Karte & Reisen" } },
 	{ key = "system", title = { "System", "System" } },
@@ -131,15 +132,6 @@ Pages.MODULES = {
 		layout = { "marks" },
 	},
 	{
-		"tooltip",
-		category = "combat",
-		description = {
-			"A fixed tooltip position next to the minimap.",
-			"Feste Tooltip-Position neben der Minikarte.",
-		},
-		sections = { S("tooltip", "Tooltip", "Tooltip") },
-	},
-	{
 		"actionBars",
 		category = "bars",
 		description = {
@@ -205,6 +197,13 @@ Pages.MODULES = {
 				"Die Eingabezeile und was darunter sitzt"
 			),
 			S(
+				"channels",
+				"Channels",
+				"Kanäle",
+				"What the sidebar lists and keeps",
+				"Was die Seitenleiste zeigt und behält"
+			),
+			S(
 				"main",
 				"Main channel",
 				"Hauptkanal",
@@ -215,29 +214,6 @@ Pages.MODULES = {
 			POSITION,
 		},
 		layout = { "chat", "chatBadge" },
-	},
-	{
-		"notch",
-		category = "social",
-		description = {
-			"Info that grows out of the notch while the mouse is at the top of the screen.",
-			"Infos, die aus der Notch wachsen, wenn die Maus oben ist.",
-		},
-		sections = {
-			S("island", "Island", "Insel", "Size and shape", "Größe und Form"),
-			S("content", "Content", "Inhalt", "Rows, bars and the value grid", "Zeilen, Balken und das Werteraster"),
-			S("buttons", "Buttons", "Knöpfe", "Minimap buttons of other addons", "Minikarten-Knöpfe anderer Addons"),
-			S("colors", "Colours", "Farben"),
-		},
-	},
-	{
-		"notes",
-		category = "social",
-		description = {
-			"Notes on items and in general, by Alt+right-click.",
-			"Notizen zu Gegenständen und allgemein, per Alt+Rechtsklick.",
-		},
-		sections = { S("general", "Notes", "Notizen"), S("window", "Window", "Fenster") },
 	},
 	{
 		"players",
@@ -254,6 +230,65 @@ Pages.MODULES = {
 		},
 	},
 	{
+		"notch",
+		category = "info",
+		description = {
+			"Info that grows out of the notch while the mouse is at the top of the screen.",
+			"Infos, die aus der Notch wachsen, wenn die Maus oben ist.",
+		},
+		sections = {
+			S("island", "Island", "Insel", "Size and shape", "Größe und Form"),
+			S("content", "Content", "Inhalt", "Rows, bars and the value grid", "Zeilen, Balken und das Werteraster"),
+			S("buttons", "Buttons", "Knöpfe", "Minimap buttons of other addons", "Minikarten-Knöpfe anderer Addons"),
+			S("colors", "Colours", "Farben"),
+		},
+	},
+	{
+		"news",
+		category = "info",
+		description = {
+			"A band below the notch with news such as sold auctions, running from right to left.",
+			"Ein Band unter der Notch mit Neuigkeiten wie verkauften Auktionen, von rechts nach links.",
+		},
+		sections = {
+			S("content", "What is shown", "Was gezeigt wird"),
+			S(
+				"band",
+				"Band",
+				"Band",
+				"Below the notch, only while there is news",
+				"Unter der Notch, nur bei Neuigkeiten"
+			),
+			S("test", "Test mode", "Testmodus", "/sui news test", "/sui news test"),
+		},
+		tests = {
+			title = {
+				"Shows two sample items, or turns the test mode on and off: a made-up sale every few seconds.",
+				"Zeigt zwei Beispielmeldungen oder schaltet den Testmodus an und aus: alle paar Sekunden ein erfundener Verkauf.",
+			},
+			{ { "Preview", "Vorschau" }, "news" },
+			{ { "Test mode", "Testmodus" }, "news test" },
+		},
+	},
+	{
+		"tooltip",
+		category = "info",
+		description = {
+			"A fixed tooltip position next to the minimap.",
+			"Feste Tooltip-Position neben der Minikarte.",
+		},
+		sections = { S("tooltip", "Tooltip", "Tooltip") },
+	},
+	{
+		"notes",
+		category = "info",
+		description = {
+			"Notes on items and in general, by Alt+right-click.",
+			"Notizen zu Gegenständen und allgemein, per Alt+Rechtsklick.",
+		},
+		sections = { S("general", "Notes", "Notizen"), S("window", "Window", "Fenster") },
+	},
+	{
 		"rolls",
 		category = "loot",
 		description = {
@@ -268,32 +303,6 @@ Pages.MODULES = {
 			title = { "Shows sample roll cards.", "Zeigt Beispiel-Würfelkarten." },
 			{ { "Simulate a roll", "Wurf simulieren" }, "roll" },
 			{ { "Preview", "Vorschau" }, "rolls" },
-		},
-	},
-	{
-		"news",
-		category = "social",
-		description = {
-			"A band below the notch with news such as sold auctions, running from right to left.",
-			"Ein Band unter der Notch mit Neuigkeiten wie verkauften Auktionen, von rechts nach links.",
-		},
-		sections = {
-			S("content", "What is shown", "Was gezeigt wird"),
-			S(
-				"band",
-				"Band",
-				"Band",
-				"Below the notch, only while there is news",
-				"Unter der Notch, nur bei Neuigkeiten"
-			),
-		},
-		tests = {
-			title = {
-				"Shows two sample items, or turns the test mode on and off: a made-up sale every few seconds.",
-				"Zeigt zwei Beispielmeldungen oder schaltet den Testmodus an und aus: alle paar Sekunden ein erfundener Verkauf.",
-			},
-			{ { "Preview", "Vorschau" }, "news" },
-			{ { "Test mode", "Testmodus" }, "news test" },
 		},
 	},
 	{
@@ -396,6 +405,7 @@ Pages.STYLE = {
 	},
 	sections = {
 		S("colors", "Theme colours", "Farben des Themes", "Only for the active theme", "Nur für das aktive Theme"),
+		S("frames", "Frames", "Rahmen", "Around every panel", "Um jedes Panel"),
 		S("text", "Text", "Schrift"),
 		S("states", "Unit states", "Einheitenzustände", "Health bar colours", "Farben der Lebensbalken"),
 		S("badge", "Edge badges", "Randmarken", "Toggles at the screen edge", "Schalter am Bildschirmrand"),
