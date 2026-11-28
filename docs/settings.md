@@ -12,8 +12,8 @@ with Escape. Every change is saved account-wide right away
 
 - **Title bar**: "Settings", `/sui config`, close.
 - **Navigation** (left, 260 wide): search (Ctrl/Cmd+F), Start, Appearance, the
-  module pages by category (combat & units, bars & auras, communication, loot,
-  map & travel), then System (keybindings, graphics & game, profile & backup).
+  module pages by category (combat & units, bars & auras, communication,
+  info & notices, loot, map & travel), then System (keybindings, graphics & game, profile & backup).
   A pill counts the values of a page that differ from the code; modules that
   are off are dimmed and marked "off". Version and "saved account-wide" at the
   bottom.

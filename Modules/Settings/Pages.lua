@@ -13,6 +13,7 @@ Pages.CATEGORIES = {
 	{ key = "combat", title = { "Combat & units", "Kampf & Einheiten" } },
 	{ key = "bars", title = { "Bars & auras", "Leisten & Auren" } },
 	{ key = "social", title = { "Communication", "Kommunikation" } },
+	{ key = "info", title = { "Info & notices", "Infos & Hinweise" } },
 	{ key = "loot", title = { "Loot", "Beute" } },
 	{ key = "map", title = { "Map & travel", "Karte & Reisen" } },
 	{ key = "system", title = { "System", "System" } },
@@ -131,15 +132,6 @@ Pages.MODULES = {
 		layout = { "marks" },
 	},
 	{
-		"tooltip",
-		category = "combat",
-		description = {
-			"A fixed tooltip position next to the minimap.",
-			"Feste Tooltip-Position neben der Minikarte.",
-		},
-		sections = { S("tooltip", "Tooltip", "Tooltip") },
-	},
-	{
 		"actionBars",
 		category = "bars",
 		description = {
@@ -217,29 +209,6 @@ Pages.MODULES = {
 		layout = { "chat", "chatBadge" },
 	},
 	{
-		"notch",
-		category = "social",
-		description = {
-			"Info that grows out of the notch while the mouse is at the top of the screen.",
-			"Infos, die aus der Notch wachsen, wenn die Maus oben ist.",
-		},
-		sections = {
-			S("island", "Island", "Insel", "Size and shape", "Größe und Form"),
-			S("content", "Content", "Inhalt", "Rows, bars and the value grid", "Zeilen, Balken und das Werteraster"),
-			S("buttons", "Buttons", "Knöpfe", "Minimap buttons of other addons", "Minikarten-Knöpfe anderer Addons"),
-			S("colors", "Colours", "Farben"),
-		},
-	},
-	{
-		"notes",
-		category = "social",
-		description = {
-			"Notes on items and in general, by Alt+right-click.",
-			"Notizen zu Gegenständen und allgemein, per Alt+Rechtsklick.",
-		},
-		sections = { S("general", "Notes", "Notizen"), S("window", "Window", "Fenster") },
-	},
-	{
 		"players",
 		category = "social",
 		description = {
@@ -254,25 +223,22 @@ Pages.MODULES = {
 		},
 	},
 	{
-		"rolls",
-		category = "loot",
+		"notch",
+		category = "info",
 		description = {
-			"Roll cards instead of Blizzard's popup, with a history.",
-			"Würfelkarten statt Blizzard-Popup, mit Verlauf.",
+			"Info that grows out of the notch while the mouse is at the top of the screen.",
+			"Infos, die aus der Notch wachsen, wenn die Maus oben ist.",
 		},
 		sections = {
-			S("behaviour", "Behaviour", "Verhalten"),
-			S("cards", "Cards", "Karten", "Below the notch, newest on top", "Unter der Notch, neueste oben"),
-		},
-		tests = {
-			title = { "Shows sample roll cards.", "Zeigt Beispiel-Würfelkarten." },
-			{ { "Simulate a roll", "Wurf simulieren" }, "roll" },
-			{ { "Preview", "Vorschau" }, "rolls" },
+			S("island", "Island", "Insel", "Size and shape", "Größe und Form"),
+			S("content", "Content", "Inhalt", "Rows, bars and the value grid", "Zeilen, Balken und das Werteraster"),
+			S("buttons", "Buttons", "Knöpfe", "Minimap buttons of other addons", "Minikarten-Knöpfe anderer Addons"),
+			S("colors", "Colours", "Farben"),
 		},
 	},
 	{
 		"news",
-		category = "social",
+		category = "info",
 		description = {
 			"A band below the notch with news such as sold auctions, running from right to left.",
 			"Ein Band unter der Notch mit Neuigkeiten wie verkauften Auktionen, von rechts nach links.",
@@ -294,6 +260,41 @@ Pages.MODULES = {
 			},
 			{ { "Preview", "Vorschau" }, "news" },
 			{ { "Test mode", "Testmodus" }, "news test" },
+		},
+	},
+	{
+		"tooltip",
+		category = "info",
+		description = {
+			"A fixed tooltip position next to the minimap.",
+			"Feste Tooltip-Position neben der Minikarte.",
+		},
+		sections = { S("tooltip", "Tooltip", "Tooltip") },
+	},
+	{
+		"notes",
+		category = "info",
+		description = {
+			"Notes on items and in general, by Alt+right-click.",
+			"Notizen zu Gegenständen und allgemein, per Alt+Rechtsklick.",
+		},
+		sections = { S("general", "Notes", "Notizen"), S("window", "Window", "Fenster") },
+	},
+	{
+		"rolls",
+		category = "loot",
+		description = {
+			"Roll cards instead of Blizzard's popup, with a history.",
+			"Würfelkarten statt Blizzard-Popup, mit Verlauf.",
+		},
+		sections = {
+			S("behaviour", "Behaviour", "Verhalten"),
+			S("cards", "Cards", "Karten", "Below the notch, newest on top", "Unter der Notch, neueste oben"),
+		},
+		tests = {
+			title = { "Shows sample roll cards.", "Zeigt Beispiel-Würfelkarten." },
+			{ { "Simulate a roll", "Wurf simulieren" }, "roll" },
+			{ { "Preview", "Vorschau" }, "rolls" },
 		},
 	},
 	{
