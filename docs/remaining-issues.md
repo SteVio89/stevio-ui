@@ -412,3 +412,13 @@ Simpler than the design, on purpose:
 - The mailbox's gold line sits at the top right of the inbox without covering
   Blizzard's title or buttons, updates when you take gold, and is gone on the
   send tab.
+
+### News band test mode and config (#99)
+- `/sui news test` (or "Test mode" on the news page): a "Sold: …" item comes
+  in at once and then every 10 seconds; running it again stops it.
+- With the test mode on, changing the sold-auction duration, width, font size,
+  speed or separator in the settings window changes the band at once, without
+  the reload prompt (new items get the new duration; ones already running
+  keep theirs).
+- The made-up sale goes through the client's own ERR_AUCTION_SOLD_S text, so
+  it also checks the pattern on a German client.
