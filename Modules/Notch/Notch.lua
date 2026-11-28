@@ -541,6 +541,11 @@ function ns.NotchBottom()
 	return center, notchRect.bottom + config.hoverBelow
 end
 
+-- Whether the island is open (the news band gives way to it).
+function ns.NotchOpen()
+	return island ~= nil and island:IsShown()
+end
+
 function Notch:OnEnable()
 	CreateIsland()
 	UpdateGeometry()

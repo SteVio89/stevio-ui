@@ -201,6 +201,16 @@ until it is needed, and as much as possible can be done from the keyboard.
   rolled on or won) and a Clear button; the history is kept per character.
   `replaceBlizzardRolls = false` brings Blizzard's popup back (after
   `/reload`); the cards then appear once you rolled there.
+- **News band** – a thin band below the notch that only shows while there
+  is news, running from right to left: `Sold: Linen Cloth +++ Sold: Copper
+  Ore +++`. For now it announces your sold auctions, wherever you are (the
+  game's "A buyer has been found …" message; `auctionSold`). Each item stays
+  60 seconds (`duration`). The band is the least important thing up there:
+  while the notch island is open or roll cards show it hides, and that time
+  doesn't count. Click-through, no interaction.
+- **Mailbox** – a line at the top of the inbox with the gold in all letters
+  together ("Gold in 3 letters: 12g 50s"); with more letters than the client
+  loads at once (50), it says the sum covers only those.
 - **Quest rewards** – on the turn-in page with at least two item choices,
   a gold coin marks the one with the highest vendor value (sell price × count).
 - **Fast loot** – with auto loot on (inverted while the auto loot key is held,
@@ -272,6 +282,7 @@ first login.
 | --- | --- |
 | `/sui test 1-40` | Preview the group grid with that many players (e.g. 5, 10, 25, 40); `/sui test` alone turns it off |
 | `/sui loot` | Preview the loot ticker with a few items from your bags |
+| `/sui news` | Show two sample items in the news band |
 | `/sui rolls` | Preview two roll cards (with an item from your bags) and the roll history with made-up entries |
 | `/sui roll [1-5]` | Simulate group loot rolls without a group: that many drops from your bags, made-up group members roll along, the buttons work but don't really roll; `/sui roll history` shows the simulated results in the history window (not saved) |
 | `/sui bars [name\|number\|next]` | List the action sets or switch to one |
@@ -292,7 +303,7 @@ first login.
 `/sui` alone opens the settings window, whose start page lists all commands;
 an unknown command lists them in the chat. `config`, `reset`, `export`,
 `apply` and `restore` only exist once you have accepted the first-login dialog. `test`,
-`loot`, `rolls`, `roll`, `qj` and `notch` say so when their module is turned off.
+`loot`, `news`, `rolls`, `roll`, `qj` and `notch` say so when their module is turned off.
 
 ## Configuration
 

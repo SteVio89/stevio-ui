@@ -28,6 +28,7 @@ local TITLES = {
 	questRewards = { "Quest rewards", "Questbelohnungen" },
 	fastLoot = { "Fast loot", "Schnelles Plündern" },
 	mailbox = { "Mailbox", "Briefkasten" },
+	news = { "News band", "Nachrichtenband" },
 	taxi = { "Flight list", "Flugliste" },
 	players = { "Players", "Spieler" },
 	notes = { "Notes", "Notizen" },
@@ -45,7 +46,7 @@ for _, module in ipairs(Pages.MODULES) do
 	check(Pages.Title(module) == expected[2], "German title of " .. module[1])
 	count = count + 1
 end
-check(count == 20, "all module pages")
+check(count == 21, "all module pages")
 print("module titles ok")
 
 -- Every Layout.lua position is shown on exactly one module page.
