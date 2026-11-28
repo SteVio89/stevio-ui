@@ -288,8 +288,12 @@ Pages.MODULES = {
 			),
 		},
 		tests = {
-			title = { "Shows two sample items.", "Zeigt zwei Beispielmeldungen." },
+			title = {
+				"Shows two sample items, or turns the test mode on and off: a made-up sale every few seconds.",
+				"Zeigt zwei Beispielmeldungen oder schaltet den Testmodus an und aus: alle paar Sekunden ein erfundener Verkauf.",
+			},
 			{ { "Preview", "Vorschau" }, "news" },
+			{ { "Test mode", "Testmodus" }, "news test" },
 		},
 	},
 	{

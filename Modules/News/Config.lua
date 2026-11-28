@@ -13,12 +13,15 @@ ns.config.news = {
 	notchGap = 6,
 	-- Scroll speed in UI units per second.
 	speed = 40,
-	-- Seconds each item stays in the band; time hidden behind the island or
-	-- the roll cards doesn't count.
-	duration = 60,
 	-- Between two items.
 	separator = "+++",
 
-	-- Sources.
+	-- Sources, each with the seconds its items stay in the band; time hidden
+	-- behind the island or the roll cards doesn't count.
 	auctionSold = true,
+	auctionSoldDuration = 60,
+
+	-- Test mode (/sui news test): a made-up sale every this many seconds,
+	-- through the same path as a real one.
+	testInterval = 10,
 }

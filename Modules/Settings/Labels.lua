@@ -37,6 +37,7 @@ local labels = {
 	},
 	anchorTo = { "Anchored to", "Verankert an" },
 	auctionSold = { "Auction sold", "Auktion verkauft" },
+	auctionSoldDuration = { "Auction sold: duration", "Auktion verkauft: Dauer" },
 	auras = { "Auras", "Auren" },
 	autoShowDuration = {
 		"Pop-up time (s)",
@@ -156,7 +157,6 @@ local labels = {
 		"Share (0-1) shown in yellow.",
 		"Anteil (0-1), ab dem gelb angezeigt wird.",
 	},
-	duration = { "Duration", "Dauer" },
 	dusk = { "Dusk", "Dusk" },
 	edgeInner = {
 		"Inner frame",
@@ -506,6 +506,7 @@ local labels = {
 	targetBuffs = { "Buffs on target", "Buffs am Ziel" },
 	targetColor = { "Target border", "Ziel-Rahmen" },
 	taxi = { "Flight list", "Flugliste" },
+	testInterval = { "Test mode interval", "Intervall im Testmodus" },
 	text = { "Text", "Text" },
 	textEmote = { "Text emote", "Text-Emote" },
 	textFaint = {
@@ -1114,11 +1115,17 @@ local pathLabels = {
 		"An item when one of your auctions sells, wherever you are.",
 		"Eine Meldung, wenn eine deiner Auktionen verkauft wird, egal wo du bist.",
 	},
-	["news.duration"] = {
+	["news.auctionSoldDuration"] = {
 		nil,
 		nil,
-		"How long each item stays in the band; time behind the notch island or roll cards doesn't count.",
-		"Wie lange jede Meldung im Band bleibt; Zeit hinter der Notch-Insel oder den Würfelkarten zählt nicht.",
+		"How long each sold auction stays in the band; time behind the notch island or roll cards doesn't count.",
+		"Wie lange jede verkaufte Auktion im Band bleibt; Zeit hinter der Notch-Insel oder den Würfelkarten zählt nicht.",
+	},
+	["news.testInterval"] = {
+		nil,
+		nil,
+		"Seconds between two made-up sales in the test mode (/sui news test).",
+		"Sekunden zwischen zwei erfundenen Verkäufen im Testmodus (/sui news test).",
 	},
 	["news.width"] = { nil, nil, "Width of the band.", "Breite des Bands." },
 	["news.fontSize"] = { nil, nil, "Text in the band.", "Text im Band." },
