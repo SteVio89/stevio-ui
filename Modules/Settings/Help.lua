@@ -42,7 +42,12 @@ Help.COMMANDS = {
 	},
 	{ "rolls", "", "Shows sample roll cards and history.", "Zeigt Beispiel-Würfelkarten und den Verlauf." },
 	{ "loot", "", "Shows sample lines in the loot ticker.", "Zeigt Beispielzeilen im Beuteticker." },
-	{ "news", "", "Shows two sample items in the news band.", "Zeigt zwei Beispielmeldungen im Nachrichtenband." },
+	{
+		"news",
+		"[test]",
+		"Shows two sample items in the news band; with test, turns the test mode (a made-up sale every few seconds) on or off.",
+		"Zeigt zwei Beispielmeldungen im Nachrichtenband; mit test schaltet es den Testmodus (alle paar Sekunden ein erfundener Verkauf) an oder aus.",
+	},
 	{
 		"apply",
 		"",
