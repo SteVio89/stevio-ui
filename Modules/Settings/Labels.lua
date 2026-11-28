@@ -381,6 +381,7 @@ local labels = {
 	public = { "Public", "Öffentlich" },
 	pushedAlpha = { "Pressed opacity", "Deckkraft gedrückt" },
 	questRewards = { "Quest rewards", "Questbelohnungen" },
+	mailbox = { "Mailbox", "Briefkasten" },
 	quiet = {
 		"Quiet (unread only)",
 		"Leise (nur ungelesen)",
@@ -1162,6 +1163,12 @@ local pathLabels = {
 		nil,
 		"The coin on the reward with the highest vendor value.",
 		"Die Münze auf der Belohnung mit dem höchsten Händlerwert.",
+	},
+	["mailbox.fontSize"] = {
+		nil,
+		nil,
+		"Text size of the gold line above the inbox.",
+		"Schriftgröße der Goldzeile über dem Posteingang.",
 	},
 	["minimap.gapToTarget"] = {
 		nil,

@@ -308,6 +308,15 @@ Pages.MODULES = {
 		sections = { S("general", "Quest rewards", "Questbelohnungen") },
 	},
 	{
+		"mailbox",
+		category = "loot",
+		description = {
+			"Shows the gold in all letters of the inbox together.",
+			"Zeigt das Gold in allen Briefen des Posteingangs zusammen.",
+		},
+		sections = { S("general", "Inbox", "Posteingang") },
+	},
+	{
 		"minimap",
 		category = "map",
 		description = {

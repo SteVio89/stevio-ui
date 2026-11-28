@@ -107,6 +107,10 @@ Modules\Rolls\Simulate.lua
 Modules\Taxi\Config.lua
 Modules\Taxi\Taxi.lua
 
+Modules\Mailbox\Config.lua
+Modules\Mailbox\Total.lua
+Modules\Mailbox\Mailbox.lua
+
 Modules\Notes\Config.lua
 Modules\Notes\Store.lua
 Modules\Notes\Widgets.lua

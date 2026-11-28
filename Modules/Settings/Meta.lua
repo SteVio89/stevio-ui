@@ -333,6 +333,7 @@ M["lootTicker.slideTime"] = ADVANCED
 
 M["fastLoot.revealDelay"] = Slider("general", 0.1, 2, 0.1, "s")
 M["questRewards.coinSize"] = Slider("general", 8, 32, 1, "px")
+M["mailbox.fontSize"] = Slider("general", 8, 20, 1, "px")
 M["minimap.sizeScale"] = Percent("map", 0.4, 1, 0.05)
 M["minimap.gapToTarget"] = Slider("map", 0, 60, 1, "px")
 M["minimap.iconScale"] = Percent("map", 0.5, 1.5, 0.05)
