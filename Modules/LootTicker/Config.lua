@@ -21,7 +21,7 @@ ns.config.lootTicker = {
 
 	-- Only the player's own loot; group loot rolls are on the roll cards
 	-- (Modules/Rolls). Lowest item quality shown (0 poor, 1 common,
-	-- 2 uncommon, 3 rare, 4 epic, ...).
+	-- 2 uncommon, 3 rare, 4 epic, 5 legendary).
 	minQuality = 0,
 
 	showCurrency = true,

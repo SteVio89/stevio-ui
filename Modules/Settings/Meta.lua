@@ -81,6 +81,7 @@ local QUALITIES = {
 	{ 2, { "Uncommon", "Selten" } },
 	{ 3, { "Rare", "Rar" } },
 	{ 4, { "Epic", "Episch" } },
+	{ 5, { "Legendary", "Legendär" } },
 }
 
 -- Unit frames -------------------------------------------------------------------
