@@ -56,6 +56,12 @@ end
 
 local ADVANCED = { advanced = true }
 
+-- Takes effect at once, without a reload.
+local function Live(meta)
+	meta.live = true
+	return meta
+end
+
 -- Anchor points of Layout.lua positions with readable names.
 Meta.ANCHORS = {
 	{ "TOPLEFT", { "Top left", "Oben links" } },
@@ -302,11 +308,12 @@ M["rolls.holdAfterWinner"] = Slider("behaviour", 0, 60, 1, "s")
 M["rolls.passedAlpha"] = Percent("behaviour", 0.1, 1, 0.05)
 M["rolls.width"] = Slider("cards", 200, 500, 10, "px")
 M["news.auctionSold"] = Switch("content")
-M["news.duration"] = Slider("content", 10, 300, 5, "s")
-M["news.width"] = Slider("band", 200, 800, 10, "px")
-M["news.fontSize"] = Slider("band", 8, 20, 1, "px")
-M["news.speed"] = Slider("band", 10, 150, 5)
-M["news.separator"] = In("band")
+M["news.auctionSoldDuration"] = Live(Slider("content", 5, 300, 5, "s"))
+M["news.width"] = Live(Slider("band", 200, 800, 10, "px"))
+M["news.fontSize"] = Live(Slider("band", 8, 20, 1, "px"))
+M["news.speed"] = Live(Slider("band", 10, 150, 5))
+M["news.separator"] = Live(In("band"))
+M["news.testInterval"] = Live(Slider("content", 2, 60, 1, "s"))
 M["news.height"] = ADVANCED
 M["news.notchGap"] = ADVANCED
 M["rolls.fontSize"] = Slider("cards", 10, 20, 1, "px")

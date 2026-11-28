@@ -6,12 +6,16 @@ local Feed = ns.NewsFeed
 local LootFeed = ns.LootFeed
 
 -- A band below the notch with news running from right to left (#98):
--- "Sold: Linen Cloth +++ Sold: Copper Ore +++". Each item stays
--- config.duration seconds. It is never as important as what else hangs
--- there, so it hides while the notch island is open or roll cards show, and
+-- "Sold: Linen Cloth +++ Sold: Copper Ore +++". Each item stays as long as
+-- its source says (config.auctionSoldDuration). It is never as important as
+-- what else hangs there, so it hides while the notch island is open or roll cards show, and
 -- its items wait meanwhile. Click-through, no interaction.
 --
--- Other modules add items with ns.AddNews(text).
+-- Other modules add items with ns.AddNews(text, duration).
+--
+-- The band's look (width, font size, speed, separator) follows the settings
+-- window at once (#99), and /sui news test makes up a sale every
+-- config.testInterval seconds until it is run again.
 
 local feed = Feed.New()
 local band, line, measure, driver
@@ -23,6 +27,9 @@ local offset
 local copyWidth = 0
 local soldPattern
 local pending = {}
+-- The look the band was last built with, to notice settings changes.
+local applied = {}
+local testTicker
 
 local function Blocked()
 	return (ns.NotchOpen and ns.NotchOpen()) or (ns.RollCards and ns.RollCards.Shown())
@@ -51,7 +58,28 @@ local function Rebuild()
 	end
 end
 
+-- Picks up changes from the settings window.
+local function ApplyLook()
+	if
+		applied.width == config.width
+		and applied.height == config.height
+		and applied.fontSize == config.fontSize
+		and applied.separator == config.separator
+	then
+		return
+	end
+	if applied.fontSize ~= config.fontSize then
+		ns.SetFont(line, config.fontSize)
+		ns.SetFont(measure, config.fontSize)
+	end
+	band:SetSize(config.width, config.height)
+	applied.width, applied.height = config.width, config.height
+	applied.fontSize, applied.separator = config.fontSize, config.separator
+	Rebuild()
+end
+
 local function OnUpdate(_, elapsed)
+	ApplyLook()
 	local visible = not Blocked()
 	if feed:Tick(elapsed, visible) then
 		Rebuild()
@@ -73,12 +101,13 @@ local function OnUpdate(_, elapsed)
 	line:SetPoint("LEFT", band, "LEFT", -offset, 0)
 end
 
--- Adds an item to the band (plain text, may carry color codes).
-function ns.AddNews(text)
+-- Adds an item to the band (plain text, may carry color codes) for
+-- `duration` seconds.
+function ns.AddNews(text, duration)
 	if not News.active then
 		return
 	end
-	feed:Add(text, config.duration)
+	feed:Add(text, duration)
 	Rebuild()
 	driver:Show()
 end
@@ -90,7 +119,7 @@ end
 local function ReadSystem(text)
 	local item = Feed.Match(text, soldPattern)
 	if item then
-		ns.AddNews(Label(ns.T("Sold:", "Verkauft:")) .. item)
+		ns.AddNews(Label(ns.T("Sold:", "Verkauft:")) .. item, config.auctionSoldDuration)
 	end
 end
 
@@ -125,10 +154,74 @@ local function ReadSoon()
 	end
 end
 
--- /sui news: two sample items to check the look.
-local function Preview()
-	ns.AddNews(Label(ns.T("Sold:", "Verkauft:")) .. ns.T("Linen Cloth", "Leinenstoff"))
-	ns.AddNews(Label(ns.T("Sold:", "Verkauft:")) .. ns.T("Copper Ore", "Kupfererz"))
+local SAMPLES = {
+	{ "Linen Cloth", "Leinenstoff" },
+	{ "Copper Ore", "Kupfererz" },
+	{ "Peacebloom", "Friedensblume" },
+	{ "Light Leather", "Leichtes Leder" },
+	{ "Rough Stone", "Rauer Stein" },
+}
+
+-- A made-up sale, as the game would announce it, through the same path as a
+-- real one (the pattern, the label and config.auctionSoldDuration).
+local function FakeSale()
+	local sample = SAMPLES[math.random(#SAMPLES)]
+	ReadSystem(ERR_AUCTION_SOLD_S:format(ns.T(sample[1], sample[2])))
+end
+
+local function StopTest()
+	if testTicker then
+		testTicker:Cancel()
+		testTicker = nil
+	end
+end
+
+-- Runs a made-up sale every config.testInterval seconds; the interval is
+-- read again before each one, so settings changes apply at once.
+local function ScheduleTest()
+	testTicker = C_Timer.NewTimer(math.max(config.testInterval, 1), function()
+		if not testTicker then
+			return
+		end
+		FakeSale()
+		ScheduleTest()
+	end)
+end
+
+local function ToggleTest()
+	if testTicker then
+		StopTest()
+		ns.Print(ns.T("News test mode off", "Nachrichten-Testmodus aus"))
+		return
+	end
+	if not soldPattern then
+		ns.Print(
+			ns.T(
+				'The news test mode needs "Auction sold" turned on',
+				'Der Nachrichten-Testmodus braucht "Auktion verkauft"'
+			)
+		)
+		return
+	end
+	ns.Print(
+		ns.T(
+			"News test mode on: a made-up sale every %d s, /sui news test again to stop",
+			"Nachrichten-Testmodus an: alle %d s ein erfundener Verkauf, nochmal /sui news test zum Beenden"
+		):format(config.testInterval)
+	)
+	FakeSale()
+	ScheduleTest()
+end
+
+-- /sui news: two sample items to check the look; /sui news test: the test
+-- mode.
+local function Command(input)
+	if (input or ""):lower() == "test" then
+		ToggleTest()
+		return
+	end
+	ns.AddNews(Label(ns.T("Sold:", "Verkauft:")) .. ns.T("Linen Cloth", "Leinenstoff"), config.auctionSoldDuration)
+	ns.AddNews(Label(ns.T("Sold:", "Verkauft:")) .. ns.T("Copper Ore", "Kupfererz"), config.auctionSoldDuration)
 end
 
 local function Create()
@@ -140,6 +233,9 @@ local function Create()
 	band:SetClipsChildren(true)
 	ns.CreatePanel(band, { edge = false })
 	band:Hide()
+
+	applied.width, applied.height = config.width, config.height
+	applied.fontSize, applied.separator = config.fontSize, config.separator
 
 	line = ns.CreateFontString(band, config.fontSize, "LEFT")
 	line:SetTextColor(unpack(palette.text))
@@ -164,4 +260,4 @@ function News:OnEnable()
 	end
 end
 
-ns.RegisterModuleCommand("news", "news", Preview)
+ns.RegisterModuleCommand("news", "news", Command)
