@@ -42,6 +42,7 @@ Help.COMMANDS = {
 	},
 	{ "rolls", "", "Shows sample roll cards and history.", "Zeigt Beispiel-Würfelkarten und den Verlauf." },
 	{ "loot", "", "Shows sample lines in the loot ticker.", "Zeigt Beispielzeilen im Beuteticker." },
+	{ "news", "", "Shows two sample items in the news band.", "Zeigt zwei Beispielmeldungen im Nachrichtenband." },
 	{
 		"apply",
 		"",

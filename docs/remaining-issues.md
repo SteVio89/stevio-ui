@@ -400,3 +400,15 @@ Simpler than the design, on purpose:
 - "What's new" on the start page is left out: there is no CHANGELOG.
 - Only `settings.mirrorRaidCVars` is marked `live`; whether other values
   already take effect without a reload wasn't checked, so they all wait for one.
+
+### News band and mailbox (#98)
+- Sell something at the auction house, then walk away: "Sold: <item>" runs
+  through the band below the notch, also far from the auction house. Sold
+  during a boss fight, it shows once the fight is over.
+- The band hides while the notch island is open or roll cards show, and comes
+  back afterwards with the same items (the 60 seconds don't run meanwhile).
+- `/sui news`: the text enters at the right edge, runs left without gaps and
+  goes on seamlessly when a short line runs around.
+- The mailbox's gold line sits at the top right of the inbox without covering
+  Blizzard's title or buttons, updates when you take gold, and is gone on the
+  send tab.

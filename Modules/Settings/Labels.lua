@@ -36,6 +36,7 @@ local labels = {
 		"Seite, an der das Fenster ausgerichtet ist (LEFT, RIGHT).",
 	},
 	anchorTo = { "Anchored to", "Verankert an" },
+	auctionSold = { "Auction sold", "Auktion verkauft" },
 	auras = { "Auras", "Auren" },
 	autoShowDuration = {
 		"Pop-up time (s)",
@@ -155,6 +156,7 @@ local labels = {
 		"Share (0-1) shown in yellow.",
 		"Anteil (0-1), ab dem gelb angezeigt wird.",
 	},
+	duration = { "Duration", "Dauer" },
 	dusk = { "Dusk", "Dusk" },
 	edgeInner = {
 		"Inner frame",
@@ -321,6 +323,7 @@ local labels = {
 	myHealColor = { "Own incoming heals", "Eigene eingehende Heilung" },
 	nameFontSize = { "Name font size", "Namens-Schriftgröße" },
 	nearby = { "Nearby", "In der Nähe" },
+	news = { "News band", "Nachrichtenband" },
 	need = { "Need", "Bedarf" },
 	notchGap = { "Gap below notch", "Abstand unter Notch" },
 	note = { "Note", "Notiz" },
@@ -381,6 +384,7 @@ local labels = {
 	public = { "Public", "Öffentlich" },
 	pushedAlpha = { "Pressed opacity", "Deckkraft gedrückt" },
 	questRewards = { "Quest rewards", "Questbelohnungen" },
+	mailbox = { "Mailbox", "Briefkasten" },
 	quiet = {
 		"Quiet (unread only)",
 		"Leise (nur ungelesen)",
@@ -433,6 +437,7 @@ local labels = {
 	segmentGap = { "Segment gap", "Segmentabstand" },
 	segments = { "Segments", "Segmente" },
 	selected = { "Selected row", "Gewählte Zeile" },
+	separator = { "Separator", "Trenner" },
 	separatorColor = { "Separator", "Trennlinie" },
 	setButtonHeight = { "Set button height", "Höhe Set-Knopf" },
 	setButtonWidth = { "Set button width", "Breite Set-Knopf" },
@@ -489,6 +494,7 @@ local labels = {
 	},
 	slideTime = { "Slide time (s)", "Gleitzeit (s)" },
 	spacing = { "Spacing", "Abstand" },
+	speed = { "Speed", "Geschwindigkeit" },
 	stanceBar = { "Stance bar", "Haltungsleiste" },
 	star = { "Stars", "Sterne" },
 	stripeWidth = { "Quality stripe width", "Breite Qualitätsstreifen" },
@@ -1102,6 +1108,34 @@ local pathLabels = {
 	["players.colors.star"] = { nil, nil, "The rating stars.", "Die Bewertungssterne." },
 
 	-- Loot rolls
+	["news.auctionSold"] = {
+		nil,
+		nil,
+		"An item when one of your auctions sells, wherever you are.",
+		"Eine Meldung, wenn eine deiner Auktionen verkauft wird, egal wo du bist.",
+	},
+	["news.duration"] = {
+		nil,
+		nil,
+		"How long each item stays in the band; time behind the notch island or roll cards doesn't count.",
+		"Wie lange jede Meldung im Band bleibt; Zeit hinter der Notch-Insel oder den Würfelkarten zählt nicht.",
+	},
+	["news.width"] = { nil, nil, "Width of the band.", "Breite des Bands." },
+	["news.fontSize"] = { nil, nil, "Text in the band.", "Text im Band." },
+	["news.speed"] = {
+		nil,
+		nil,
+		"How fast the text runs, in units per second.",
+		"Wie schnell der Text läuft, in Einheiten pro Sekunde.",
+	},
+	["news.separator"] = {
+		nil,
+		nil,
+		"Between two items.",
+		"Zwischen zwei Meldungen.",
+	},
+	["news.height"] = { nil, nil, "Height of the band.", "Höhe des Bands." },
+	["news.notchGap"] = { nil, nil, "Gap between the band and the notch.", "Abstand des Bands unter der Notch." },
 	["rolls.width"] = { nil, nil, "Width of the roll cards.", "Breite der Würfelkarten." },
 	["rolls.fontSize"] = { nil, nil, "Text on the cards.", "Text auf den Karten." },
 	["rolls.iconSize"] = { nil, nil, "Item icon on the cards.", "Gegenstandssymbol auf den Karten." },
@@ -1162,6 +1196,12 @@ local pathLabels = {
 		nil,
 		"The coin on the reward with the highest vendor value.",
 		"Die Münze auf der Belohnung mit dem höchsten Händlerwert.",
+	},
+	["mailbox.fontSize"] = {
+		nil,
+		nil,
+		"Text size of the gold line above the inbox.",
+		"Schriftgröße der Goldzeile über dem Posteingang.",
 	},
 	["minimap.gapToTarget"] = {
 		nil,

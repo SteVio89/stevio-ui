@@ -104,8 +104,16 @@ Modules\Rolls\History.lua
 Modules\Rolls\Rolls.lua
 Modules\Rolls\Simulate.lua
 
+Modules\News\Config.lua
+Modules\News\Feed.lua
+Modules\News\News.lua
+
 Modules\Taxi\Config.lua
 Modules\Taxi\Taxi.lua
+
+Modules\Mailbox\Config.lua
+Modules\Mailbox\Total.lua
+Modules\Mailbox\Mailbox.lua
 
 Modules\Notes\Config.lua
 Modules\Notes\Store.lua

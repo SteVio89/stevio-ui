@@ -271,6 +271,28 @@ Pages.MODULES = {
 		},
 	},
 	{
+		"news",
+		category = "social",
+		description = {
+			"A band below the notch with news such as sold auctions, running from right to left.",
+			"Ein Band unter der Notch mit Neuigkeiten wie verkauften Auktionen, von rechts nach links.",
+		},
+		sections = {
+			S("content", "What is shown", "Was gezeigt wird"),
+			S(
+				"band",
+				"Band",
+				"Band",
+				"Below the notch, only while there is news",
+				"Unter der Notch, nur bei Neuigkeiten"
+			),
+		},
+		tests = {
+			title = { "Shows two sample items.", "Zeigt zwei Beispielmeldungen." },
+			{ { "Preview", "Vorschau" }, "news" },
+		},
+	},
+	{
 		"lootTicker",
 		category = "loot",
 		description = {
@@ -306,6 +328,15 @@ Pages.MODULES = {
 			"Hilft bei der Wahl der Questbelohnung.",
 		},
 		sections = { S("general", "Quest rewards", "Questbelohnungen") },
+	},
+	{
+		"mailbox",
+		category = "loot",
+		description = {
+			"Shows the gold in all letters of the inbox together.",
+			"Zeigt das Gold in allen Briefen des Posteingangs zusammen.",
+		},
+		sections = { S("general", "Inbox", "Posteingang") },
 	},
 	{
 		"minimap",
