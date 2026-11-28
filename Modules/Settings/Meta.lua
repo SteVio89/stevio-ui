@@ -207,7 +207,7 @@ M["chat.height"] = Slider("window", 120, 800, 10, "px")
 M["chat.activeAlpha"] = Percent("window", 0, 1, 0.05)
 M["chat.openAlpha"] = Percent("window", 0, 1, 0.05)
 M["chat.sidebarWidth"] = Slider("window", 80, 250, 5, "px")
-M["chat.historyLimit"] = Stepper("window", 50, 1000, 50)
+M["chat.historyLimit"] = Stepper("channels", 50, 1000, 50)
 M["chat.fontSize"] = Slider("text", 10, 24, 1, "px")
 M["chat.sidebarFontSize"] = Slider("text", 10, 20, 1, "px")
 M["chat.dateFormat"] = { section = "text", control = "text" }
@@ -226,7 +226,7 @@ M["chat.main.channels"] = { section = "main", control = "flags" }
 M["chat.main.key"] = ADVANCED
 M["chat.main.kind"] = ADVANCED
 M["chat.main.chatType"] = ADVANCED
-M["chat.cityChannels"] = { section = "main", control = "list" }
+M["chat.cityChannels"] = { section = "channels", control = "list" }
 M["chat.inputBackgroundColor"] = Color("colors")
 M["chat.inputBorderColor"] = Color("colors")
 M["chat.dividerColor"] = Color("colors")
@@ -305,7 +305,7 @@ M["players.window"] = ADVANCED
 M["rolls.replaceBlizzardRolls"] = Switch("behaviour")
 M["rolls.topRolls"] = Stepper("behaviour", 0, 10)
 M["rolls.holdAfterWinner"] = Slider("behaviour", 0, 60, 1, "s")
-M["rolls.passedAlpha"] = Percent("behaviour", 0.1, 1, 0.05)
+M["rolls.passedAlpha"] = Percent("cards", 0.1, 1, 0.05)
 M["rolls.width"] = Slider("cards", 200, 500, 10, "px")
 M["news.auctionSold"] = Switch("content")
 M["news.auctionSoldDuration"] = Live(Slider("content", 5, 300, 5, "s"))
@@ -313,7 +313,7 @@ M["news.width"] = Live(Slider("band", 200, 800, 10, "px"))
 M["news.fontSize"] = Live(Slider("band", 8, 20, 1, "px"))
 M["news.speed"] = Live(Slider("band", 10, 150, 5))
 M["news.separator"] = Live(In("band"))
-M["news.testInterval"] = Live(Slider("content", 2, 60, 1, "s"))
+M["news.testInterval"] = Live(Slider("test", 2, 60, 1, "s"))
 M["news.height"] = ADVANCED
 M["news.notchGap"] = ADVANCED
 M["rolls.fontSize"] = Slider("cards", 10, 20, 1, "px")
@@ -376,7 +376,7 @@ M["style.textShadow"] = Switch("text")
 M["style.font"] = ADVANCED
 M["style.fontFlags"] = ADVANCED
 M["style.texture"] = ADVANCED
-M["style.borderColor"] = Color("states")
+M["style.borderColor"] = Color("frames")
 M["style.deadColor"] = Color("states")
 M["style.offlineColor"] = Color("states")
 M["style.tappedColor"] = Color("states")

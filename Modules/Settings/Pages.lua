@@ -197,6 +197,13 @@ Pages.MODULES = {
 				"Die Eingabezeile und was darunter sitzt"
 			),
 			S(
+				"channels",
+				"Channels",
+				"Kanäle",
+				"What the sidebar lists and keeps",
+				"Was die Seitenleiste zeigt und behält"
+			),
+			S(
 				"main",
 				"Main channel",
 				"Hauptkanal",
@@ -252,6 +259,7 @@ Pages.MODULES = {
 				"Below the notch, only while there is news",
 				"Unter der Notch, nur bei Neuigkeiten"
 			),
+			S("test", "Test mode", "Testmodus", "/sui news test", "/sui news test"),
 		},
 		tests = {
 			title = {
@@ -397,6 +405,7 @@ Pages.STYLE = {
 	},
 	sections = {
 		S("colors", "Theme colours", "Farben des Themes", "Only for the active theme", "Nur für das aktive Theme"),
+		S("frames", "Frames", "Rahmen", "Around every panel", "Um jedes Panel"),
 		S("text", "Text", "Schrift"),
 		S("states", "Unit states", "Einheitenzustände", "Health bar colours", "Farben der Lebensbalken"),
 		S("badge", "Edge badges", "Randmarken", "Toggles at the screen edge", "Schalter am Bildschirmrand"),
