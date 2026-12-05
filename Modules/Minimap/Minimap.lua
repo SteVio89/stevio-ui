@@ -35,8 +35,17 @@ end
 -- Mail goes to the lower right corner, so the top edge stays free for the
 -- zone name and clock.
 local function AdoptIndicators()
-	AttachToMap(MinimapCluster.IndicatorFrame, "BOTTOMRIGHT", -2, 2)
-	ns.MinimapMail.Keep(MinimapCluster.IndicatorFrame.MailFrame)
+	local indicators = MinimapCluster.IndicatorFrame
+	AttachToMap(indicators, "BOTTOMRIGHT", -2, 2)
+	-- Above the map and the pins other addons put on it, like the tracking
+	-- button; reparenting alone may leave it level with them (#101).
+	indicators:SetFrameLevel(Minimap:GetFrameLevel() + 5)
+	local mailFrame = indicators.MailFrame
+	if mailFrame then
+		-- Blizzard set it one above its old parent's level at load.
+		mailFrame:SetFrameLevel(indicators:GetFrameLevel() + 1)
+	end
+	ns.MinimapMail.Keep(mailFrame)
 
 	local tracking = MinimapCluster.Tracking
 	ns.KillTexture(tracking.Background)
@@ -179,3 +188,10 @@ function MinimapModule:OnEnable()
 		end
 	end)
 end
+
+-- What the mail icon is doing, to report when it's missing while mail waits.
+ns.RegisterModuleCommand("mail", "minimap", function()
+	for _, line in ipairs(ns.MinimapMail.Describe(MinimapCluster.IndicatorFrame.MailFrame)) do
+		ns.Print(line)
+	end
+end)
