@@ -112,6 +112,19 @@ input line; our own input is gone.
 - Unverified: whether `HasNewMail()` itself turns false after visiting the
   mailbox while some mail is still unread. If the icon still goes away right
   after closing the mailbox, that is Blizzard's own rule, not the hiding.
+- Still missing at times after that fix (#101). Blizzard's frame only shows
+  the icon when a mail event finds no animation, or when an animation
+  finishes; an animation that is stopped (map hidden while it plays,
+  restarted by the next mail event) left it hidden. The icon is now set
+  again after every mail event and whenever an animation finishes or stops,
+  and the indicators sit 5 levels above the map, like the tracking button,
+  so pins of other addons can't cover them. Check: mail arrives while the
+  corner is hidden, then show it; hide the corner during the icon's
+  animation. Unverified which of these was the actual cause.
+- If the icon is still missing while mail waits, run `/sui mail` right then
+  and report its lines: they tell whether `HasNewMail()` is false
+  (Blizzard's rule), the frame or icon is hidden, an animation is stuck
+  playing, or the frame is shown but covered (level, strata, alpha).
 
 ### Target buffs (#96)
 - Target another player (and an NPC): all of their buffs show right of the
