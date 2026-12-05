@@ -90,6 +90,12 @@ Help.COMMANDS = {
 		"Writes the notch geometry for troubleshooting.",
 		"Schreibt die Notch-Geometrie zur Fehlersuche.",
 	},
+	{
+		"mail",
+		"",
+		"Writes the state of the minimap mail icon for troubleshooting.",
+		"Schreibt den Zustand des Brief-Symbols der Minikarte zur Fehlersuche.",
+	},
 }
 
 -- "/sui test 5|10|25|40" and the explanation in the client's language.
