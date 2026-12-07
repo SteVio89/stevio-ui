@@ -59,6 +59,7 @@ function Wardrobe:OnEnable()
 	Items.Install(store, slots)
 	Equip.store, Equip.slots = store, slots
 	Equip.onChange = ScheduleRefresh
+	Equip.Install()
 	Panel.onChange = Refresh
 	Panel.Install(store, slots)
 	Bags.Install(store)

@@ -8,6 +8,7 @@ ns.WardrobeEquip = Equip
 
 local Items = ns.WardrobeItems
 local Plan = ns.WardrobePlan
+local Slots = ns.WardrobeSlots
 local T = ns.T
 
 -- Tries again while items are still locked from the previous swap.
@@ -100,11 +101,56 @@ end
 
 -- Putting a set on ------------------------------------------------------------------
 
--- One round of swaps; returns how many were still needed and what can't be
--- reached.
-local function Pass(set)
+-- The game's "Equipping this item will bind it to you" dialogs (EQUIP_BIND,
+-- EQUIP_BIND_REFUNDABLE, EQUIP_BIND_TRADEABLE, ...).
+local function BindDialogShown()
+	if not (StaticPopup_Visible and StaticPopupDialogs) then
+		return false
+	end
+	for which in pairs(StaticPopupDialogs) do
+		if type(which) == "string" and which:find("^EQUIP_BIND") and StaticPopup_Visible(which) then
+			return true
+		end
+	end
+	return false
+end
+
+-- The bind question open for the running set: { slot, guid, answer }, the
+-- answer "yes" or "no" once the player clicked.
+local question
+
+-- Called once the module is enabled: the dialogs' buttons call these.
+local installed = false
+function Equip.Install()
+	if installed then
+		return
+	end
+	installed = true
+	local function Answer(answer)
+		if question and not question.answer then
+			question.answer = answer
+		end
+	end
+	if EquipPendingItem then
+		hooksecurefunc("EquipPendingItem", function()
+			Answer("yes")
+		end)
+	end
+	if CancelPendingEquip then
+		hooksecurefunc("CancelPendingEquip", function()
+			Answer("no")
+		end)
+	end
+end
+
+-- One round of swaps; returns how many were still needed, what can't be
+-- reached, and the move the game asks about before binding its item (the
+-- pass stops there: putting another item on the cursor would drop the
+-- question).
+local function Pass(set, declined)
 	Items.Scan()
 	local moves, unreachable = Plan.Moves(set.items, Items.Where)
+	moves = Plan.Pass(moves, Items.Binds, declined)
 	for _, move in ipairs(moves) do
 		local entry = Items.Location(move.guid)
 		local target = Equip.slots.byName[move.slot]
@@ -113,6 +159,9 @@ local function Pass(set)
 			if CursorHasItem() then
 				PickupInventoryItem(target.id)
 			end
+			if move.binds or BindDialogShown() then
+				return #moves, unreachable, move
+			end
 			-- Refused (e.g. a two-hander with the off hand's item unable to
 			-- go into full bags): put it back.
 			if CursorHasItem() then
@@ -120,10 +169,10 @@ local function Pass(set)
 			end
 		end
 	end
-	return #moves, unreachable
+	return #moves, unreachable, nil
 end
 
-local function Finish(set, pending, unreachable)
+local function Finish(set, pending, unreachable, refused)
 	Items.Scan()
 	local notes = {}
 	if #unreachable.bank > 0 then
@@ -131,6 +180,16 @@ local function Finish(set, pending, unreachable)
 	end
 	if #unreachable.missing > 0 then
 		notes[#notes + 1] = T("missing: %s", "fehlt: %s"):format(SlotNames(unreachable.missing))
+	end
+	local left = {}
+	for _, slot in ipairs(Slots.ORDER) do
+		if refused[slot] then
+			left[#left + 1] = slot
+		end
+	end
+	if #left > 0 then
+		notes[#notes + 1] =
+			T("not bound, so not put on: %s", "nicht gebunden, daher nicht angelegt: %s"):format(SlotNames(left))
 	end
 	if pending > 0 then
 		notes[#notes + 1] = T("not everything could be put on", "nicht alles ließ sich anlegen")
@@ -159,23 +218,52 @@ function Equip.PutOn(index)
 		ns.Print(T("%s holds no items yet.", "%s enthält noch keine Gegenstände."):format(set.name))
 		return
 	end
-	local run = { passes = 0 }
+	-- The items the player chose not to bind (guid -> true) and their slots
+	-- (name -> true): left off for the rest of this run.
+	local run = { passes = 0, declined = {}, refused = {} }
 	running = run
+	question = nil
 	local function Step()
 		if running ~= run then
 			return
 		end
 		if InCombatLockdown() then
-			running = nil
+			running, question = nil, nil
 			ns.Print(T("Changing gear was stopped by combat.", "Der Ausrüstungswechsel wurde vom Kampf unterbrochen."))
 			Changed()
 			return
 		end
-		local pending, unreachable = Pass(set)
+		-- A bind question is open: wait for the player's answer.
+		if question then
+			if not question.answer and BindDialogShown() then
+				C_Timer.After(PASS_DELAY, Step)
+				return
+			end
+			if question.answer == "no" then
+				run.declined[question.guid] = true
+				run.refused[question.slot] = true
+			elseif not question.answer then
+				-- The game didn't ask after all, or the dialog went away
+				-- unanswered: counts as a pass, and the cursor is emptied.
+				run.passes = run.passes + 1
+				if CursorHasItem() then
+					ClearCursor()
+				end
+			end
+			question = nil
+		end
+		local pending, unreachable, asking = Pass(set, run.declined)
+		if asking then
+			-- A pass that ends in a question doesn't count: one question per
+			-- pass, however many unbound items the set has.
+			question = { slot = asking.slot, guid = asking.guid }
+			C_Timer.After(PASS_DELAY, Step)
+			return
+		end
 		run.passes = run.passes + 1
 		if pending == 0 or run.passes >= MAX_PASSES then
 			running = nil
-			Finish(set, pending, unreachable)
+			Finish(set, pending, unreachable, run.refused)
 		else
 			C_Timer.After(PASS_DELAY, Step)
 		end
