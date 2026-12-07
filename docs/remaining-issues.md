@@ -456,6 +456,13 @@ Written without a client to test in; everything below needs a check.
   slots, the chat says "Put on Heal." (or lists what is in the bank or
   missing). Blizzard's equipment manager then has a set "Heal" with exactly
   those slots. Rename and Delete change that Blizzard set too.
+- Not yet bound items (#104): add a bind-on-equip item and another unbound
+  one to a set and click "Put on". The other items go on first, then the
+  game's "will bind it to you" dialog stays open and the swap waits. Okay:
+  the item goes on and the next unbound one asks. Cancel: the rest goes on
+  and the chat says "not bound, so not put on: Head". If the dialog flashes
+  and vanishes, C_Item.IsBound or the EQUIP_BIND dialog names differ in this
+  client.
 - The keybinding "Wardrobe: put on next set" switches between two sets.
 - In the bags, set items show a dim cover with the initials ("HT" for an item
   in Heal and Tank); hovering shows the item and its tooltip line

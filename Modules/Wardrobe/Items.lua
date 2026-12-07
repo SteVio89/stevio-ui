@@ -126,6 +126,16 @@ function Items.IsLocked(entry)
 	return C_Item.IsLocked(Items.ItemLocation(entry))
 end
 
+-- Whether putting the item on binds it, so that the game asks first (#104).
+-- Worn items are bound already.
+function Items.Binds(guid)
+	local entry = index[guid]
+	if not entry or entry.place ~= "bags" or not C_Item.IsBound then
+		return false
+	end
+	return not C_Item.IsBound(Items.ItemLocation(entry))
+end
+
 -- Puts the item at `entry` on the cursor.
 function Items.PickUp(entry)
 	ClearCursor()
