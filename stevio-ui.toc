@@ -51,6 +51,9 @@ Modules\Minimap\Geometry.lua
 Modules\Minimap\Mail.lua
 Modules\Minimap\Minimap.lua
 
+Modules\DamageMeter\Config.lua
+Modules\DamageMeter\DamageMeter.lua
+
 Modules\Tooltip\Config.lua
 Modules\Tooltip\Tooltip.lua
 

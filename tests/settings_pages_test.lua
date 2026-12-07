@@ -17,6 +17,7 @@ local TITLES = {
 	keyboardHealing = { "Keyboard healing", "Tastaturheilung" },
 	actionBars = { "Action bars", "Aktionsleisten" },
 	minimap = { "Minimap", "Minikarte" },
+	damageMeter = { "Damage meter", "Schadensanzeige" },
 	tooltip = { "Tooltip", "Tooltip" },
 	auras = { "Auras", "Auren" },
 	tracker = { "Objective tracker", "Questverfolgung" },
@@ -46,7 +47,7 @@ for _, module in ipairs(Pages.MODULES) do
 	check(Pages.Title(module) == expected[2], "German title of " .. module[1])
 	count = count + 1
 end
-check(count == 21, "all module pages")
+check(count == 22, "all module pages")
 print("module titles ok")
 
 -- Every Layout.lua position is shown on exactly one module page.
@@ -89,7 +90,7 @@ for _, module in ipairs(pages) do
 	check((module.layout ~= nil) == (Pages.Section(module, "position") ~= nil), "position section of " .. module[1])
 	check(Pages.Module(module[1]) == module, "lookup " .. module[1])
 end
-check(#Pages.InCategory("combat") == 4, "combat modules")
+check(#Pages.InCategory("combat") == 5, "combat modules")
 local info = Pages.InCategory("info")
 check(
 	#info == 4 and info[1][1] == "notch" and info[2][1] == "news" and info[3][1] == "tooltip" and info[4][1] == "notes",

@@ -111,6 +111,7 @@ local labels = {
 	critical = { "Critical", "Kritisch" },
 	cursorColor = { "Cursor colour", "Cursorfarbe" },
 	cursorSize = { "Cursor thickness", "Cursorstärke" },
+	damageMeter = { "Damage meter", "Schadensanzeige" },
 	darkNameColor = { "Dark name", "Dunkler Name" },
 	darkNameLuminance = {
 		"Dark name above",
@@ -1197,6 +1198,9 @@ local pathLabels = {
 	["lootTicker.holdTime"] = { nil, nil, "How long a line stays.", "Wie lange eine Zeile bleibt." },
 	["lootTicker.fadeOutTime"] = { nil, nil, "How long it fades out.", "Wie lange sie ausblendet." },
 
+	["damageMeter.width"] = { nil, nil, "Width of the meter.", "Breite der Anzeige." },
+	["damageMeter.height"] = { nil, nil, "Height of the meter.", "Höhe der Anzeige." },
+
 	-- Smaller modules
 	["questRewards.coinSize"] = {
 		nil,
@@ -1386,6 +1390,12 @@ local pathLabels = {
 		"Bezogen auf die Oberkante der Minikarte.",
 	},
 	["layout.lootTicker"] = { nil, nil, "The loot list.", "Die Beuteliste." },
+	["layout.damageMeter"] = {
+		nil,
+		nil,
+		"Blizzard's damage and healing meter.",
+		"Blizzards Schadens- und Heilungsanzeige.",
+	},
 	["layout.minimap"] = { nil, nil, "The map's corner.", "Die Ecke der Karte." },
 	["layout.tracker"] = { nil, nil, "The quest list.", "Die Questliste." },
 	["layout.trackerBadge"] = {

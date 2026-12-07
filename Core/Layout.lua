@@ -65,8 +65,11 @@ ns.layout = {
 	marks = { point = "BOTTOMRIGHT", relativePoint = "TOPRIGHT", x = 0, y = 4 },
 	menubar = { point = "BOTTOMRIGHT", x = -12, y = 8 },
 	bags = { point = "BOTTOMLEFT", x = 12, y = 8 },
-	-- Above the bags, growing upwards where Blizzard's (turned off) damage meter would sit.
+	-- Above the bags, growing upwards until just below the damage meter.
 	lootTicker = { point = "BOTTOMLEFT", x = 12, y = 52 },
+	-- Blizzard's damage meter, hanging from below the chat (300 high at
+	-- y -10) and the toasts under it (4 + 63), above the loot ticker.
+	damageMeter = { point = "TOPLEFT", x = 12, y = -384 },
 
 	-- Top right, stacked: two rows of buffs, two rows of debuffs, then the
 	-- tracker, so the tracker no longer covers the auras when shown. The row

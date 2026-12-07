@@ -5,8 +5,8 @@ ns.config.lootTicker = {
 
 	-- Newest loot enters at the bottom and pushes older lines up; once all
 	-- rows are taken the oldest line at the top drops out.
-	-- 24 rows end below the chat, its input box and the toasts under it.
-	maxRows = 24,
+	-- 13 rows end below the damage meter, which hangs from below the chat.
+	maxRows = 13,
 	width = 320,
 	iconSize = 20,
 	rowGap = 3,
