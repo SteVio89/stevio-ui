@@ -40,8 +40,11 @@ ns.layout = {
 	},
 	-- Left of the main bar, the same height as one bar row.
 	actionSets = { point = "BOTTOMRIGHT", relativePoint = "BOTTOM", x = -(barBlockWidth / 2 + 4), y = 38 },
-	stanceBar = { point = "BOTTOMRIGHT", relativePoint = "BOTTOM", x = -4, y = 6 },
-	petBar = { point = "BOTTOMLEFT", relativePoint = "BOTTOM", x = 4, y = 6 },
+	-- Below the main bar, centred on their middle so they stay centred however
+	-- many buttons they show. Both share the row: few classes have stances and
+	-- a pet bar at once (they overlap then).
+	stanceBar = { point = "BOTTOM", x = 0, y = 6 },
+	petBar = { point = "BOTTOM", x = 0, y = 6 },
 
 	player = { point = "TOPRIGHT", relativePoint = "BOTTOM", x = -(barBlockWidth / 2 + sideGap), y = barBlockTop },
 	target = { point = "TOPLEFT", relativePoint = "BOTTOM", x = barBlockWidth / 2 + sideGap, y = barBlockTop },
