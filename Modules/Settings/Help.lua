@@ -35,6 +35,12 @@ Help.COMMANDS = {
 		"Öffnet die Notizen oder die Notiz eines Gegenstands.",
 	},
 	{
+		"wardrobe",
+		"[set]",
+		"Lists the wardrobe's sets, or puts one on.",
+		"Listet die Sets der Garderobe oder legt eines an.",
+	},
+	{
 		"roll",
 		"[1-5|history]",
 		"Simulates loot rolls with items from your bags.",

@@ -21,4 +21,7 @@
 	<Binding name="STEVIOUI_ACTIONSET_NEXT" category="ADDONS">
 		StevioUI.NextActionSet()
 	</Binding>
+	<Binding name="STEVIOUI_WARDROBE_NEXT" category="ADDONS">
+		StevioUI.NextWardrobeSet()
+	</Binding>
 </Bindings>

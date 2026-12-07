@@ -362,6 +362,37 @@ Pages.MODULES = {
 		sections = { S("general", "Inbox", "Posteingang") },
 	},
 	{
+		"wardrobe",
+		category = "loot",
+		description = {
+			"Gear sets as a mannequin beside the bags and bank, edited by drag and drop.",
+			"Ausrüstungssets als Puppe neben Taschen und Bank, per Ziehen und Ablegen bearbeitet.",
+		},
+		sections = {
+			S(
+				"mannequin",
+				"Mannequin",
+				"Puppe",
+				"Beside the bags, one tab per set",
+				"Neben den Taschen, ein Reiter je Set"
+			),
+			S(
+				"bags",
+				"Bags and bank",
+				"Taschen und Bank",
+				"How set items show there",
+				"Wie Set-Gegenstände dort aussehen"
+			),
+			S(
+				"protection",
+				"Protection",
+				"Schutz",
+				"Keeps set items from getting lost",
+				"Damit Set-Gegenstände nicht verloren gehen"
+			),
+		},
+	},
+	{
 		"minimap",
 		category = "map",
 		description = {

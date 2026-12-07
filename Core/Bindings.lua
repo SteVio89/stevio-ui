@@ -11,3 +11,4 @@ BINDING_NAME_STEVIOUI_CHAT_INPUT = T("Chat: write message", "Chat: Nachricht sch
 BINDING_NAME_STEVIOUI_CHAT_NEXT = T("Chat: next channel", "Chat: nächster Kanal")
 BINDING_NAME_STEVIOUI_CHAT_PREVIOUS = T("Chat: previous channel", "Chat: voriger Kanal")
 BINDING_NAME_STEVIOUI_ACTIONSET_NEXT = T("Next action set", "Nächstes Aktionsleisten-Set")
+BINDING_NAME_STEVIOUI_WARDROBE_NEXT = T("Wardrobe: put on next set", "Garderobe: nächstes Set anlegen")
