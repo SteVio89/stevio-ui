@@ -245,6 +245,29 @@ until it is needed, and as much as possible can be done from the keyboard.
   tabs. *Items*: free text per item type, shown in its tooltip; Alt+right-click an
   item in your bags or bank (or drop it on the list) to write or remove it.
   *Notes*: plain notes. All notes are account-wide.
+- **Wardrobe** – gear sets (e.g. "Heal" and "Tank" for a dual-spec paladin)
+  as a mannequin beside the bags, or beside the bank while it is open: one
+  tab per set, the slots like on the character sheet (without shirt and
+  tabard; slots the client has only for some classes, such as a ranged or
+  relic slot, appear where they exist). Drag an item from the bags or bank onto
+  the mannequin to put it into the shown set, without equipping it; dropped
+  next to the slots it goes where it fits. Right-click empties a slot. Each
+  slot shows whether its item is worn (a small dot), in the bank (`B`) or
+  missing (red edge, e.g. sold or mailed). `+` adds a set holding what you
+  wear; the buttons in the middle put the set on (out of combat), take over
+  the worn gear, rename and delete it, and at the bank fetch the set's items
+  from the bank or store the other sets' items in it. Putting a set on also
+  saves it as a Blizzard equipment set of the same name (only its slots).
+  The set is changed only by you, not by swapping gear by hand. In the bags
+  and bank a set item shows only the initials of its sets on a dim cover
+  (`coverSetItems`); hovering shows the item. It still takes its bag slot,
+  and the free-slot count says so. At a merchant a click on a set item
+  does nothing, so it can't be sold (`blockSelling`; it can't be dragged
+  there either). While the mailbox, trade, the auction house or a spell
+  aimed at an item (disenchanting) is open, set items turn red and their
+  tooltip warns, and deleting one warns in the chat (`warnings`); the game
+  doesn't let addons block those. Every tooltip names the item's sets. A key
+  puts on the next set; sets are stored per character.
 - **Auras** – Blizzard's own, compacted to two rows of buffs and two rows of debuffs in the top right corner, with the objective tracker below them.
 - **Damage meter** – Blizzard's damage and healing meter (`damageMeterEnabled`
   in the profile), 390×210 on the left below the chat, with the loot ticker
@@ -298,6 +321,7 @@ first login.
 | `/sui players [name]` | Toggle the players window, or open that player |
 | `/sui players reset` | Empty the player database (asks first) |
 | `/sui notes [item link]` | Toggle the notes window, or edit the note of that item |
+| `/sui wardrobe [set]` | List the wardrobe's sets, or put that set on |
 | `/sui chat` | List the chat channels with message and unread counts |
 | `/sui notch` | Show the notch geometry (for checking the island's placement) |
 | `/sui mail` | Show the state of the minimap mail icon (for reporting it missing) |

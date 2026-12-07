@@ -435,3 +435,37 @@ Simpler than the design, on purpose:
   keep theirs).
 - The made-up sale goes through the client's own ERR_AUCTION_SOLD_S text, so
   it also checks the pattern on a German client.
+
+### Wardrobe (#103)
+Written without a client to test in; everything below needs a check.
+- Open the bags: the mannequin sits left of them, with a `+` tab. `+` asks
+  for a name and creates a set holding what you wear. Open the bank: the
+  mannequin moves beside the bank and shows "Fetch from bank" and "Store
+  other sets".
+- The slots match the client: no shirt and tabard; check whether a ranged or
+  relic slot exists for a paladin in WoW Forever and shows up then.
+- Drag a ring from the bags onto the head slot: it lands in a free ring slot.
+  Drag it onto a ring slot: it goes there and leaves the other ring slot of
+  that set. Drag a bank item onto a slot: it gets the `B`. Nothing is equipped
+  by any of this, and the item goes back to where it was (the cursor is empty).
+  If dragging does nothing, C_Cursor.GetCursorItem and the remembered pickup
+  both failed to tell where the item came from.
+- A dual-wielding class can put a one-hander into the off hand, a paladin
+  can't. An item you can't wear is refused (C_PlayerInfo.CanUseItem).
+- "Put on": all items in the bags and swapped rings/trinkets end up in their
+  slots, the chat says "Put on Heal." (or lists what is in the bank or
+  missing). Blizzard's equipment manager then has a set "Heal" with exactly
+  those slots. Rename and Delete change that Blizzard set too.
+- The keybinding "Wardrobe: put on next set" switches between two sets.
+- In the bags, set items show a dim cover with the initials ("HT" for an item
+  in Heal and Tank); hovering shows the item and its tooltip line
+  "Wardrobe: Heal, Tank". Also in the bank tabs and the warband bank.
+- At a merchant: right-click and drag on a set item do nothing but print "…
+  is not sold"; other items sell as usual. "Sell all junk" is unaffected.
+- Mailbox, trade, auction house, scrapping machine and the disenchant cursor:
+  covers get a red edge and red initials, the tooltip says "careful, keep
+  it!". Deleting a set item prints a red warning before the confirmation.
+- Sell or mail a set item away (with the protection off): its slot gets the
+  red edge and "Missing" in the tooltip.
+- Using a potion from the bags during combat still works (the covers must
+  not taint the bag buttons).
