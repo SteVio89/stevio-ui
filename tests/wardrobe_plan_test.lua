@@ -55,6 +55,35 @@ check(unreachable.bank[1] == "SECONDARYHANDSLOT" and #unreachable.bank == 1, "ba
 check(unreachable.missing[1] == "NECKSLOT" and #unreachable.missing == 1, "missing")
 print("moves ok")
 
+-- One pass (#104): items that bind when put on go last, one per pass, and
+-- refused ones are left out.
+local function Order(list)
+	local parts = {}
+	for _, move in ipairs(list) do
+		parts[#parts + 1] = move.slot .. "=" .. move.guid .. (move.binds and "!" or "")
+	end
+	return table.concat(parts, " ")
+end
+local unbound = { ringB = true, staff = true }
+local function Binds(guid)
+	return unbound[guid] == true
+end
+check(Plan.Pass(moves, Binds, {}) ~= moves, "a new list")
+check(Order(Plan.Pass(moves, Binds, {})) == "FINGER0SLOT=ringA FINGER1SLOT=ringB!", "bound first, one unbound last")
+check(
+	Order(Plan.Pass(moves, Binds, { ringB = true })) == "FINGER0SLOT=ringA MAINHANDSLOT=staff!",
+	"a refused item is skipped, the next one asks"
+)
+check(Order(Plan.Pass(moves, Binds, { ringB = true, staff = true })) == "FINGER0SLOT=ringA", "all refused")
+local function NoneBind()
+	return false
+end
+check(
+	Order(Plan.Pass(moves, NoneBind, {})) == "FINGER0SLOT=ringA FINGER1SLOT=ringB MAINHANDSLOT=staff",
+	"nothing to bind: all moves in order"
+)
+print("pass ok")
+
 -- IsWorn.
 check(Plan.IsWorn({ HEADSLOT = I("helm"), FINGER1SLOT = I("ringA") }, Where), "worn set")
 check(not Plan.IsWorn(heal, Where), "not worn")

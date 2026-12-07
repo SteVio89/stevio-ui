@@ -43,6 +43,26 @@ function Plan.Moves(items, where)
 	return moves, unreachable
 end
 
+-- The `moves` to make in one pass (#104). An item that binds when put on
+-- (`binds(guid)`) makes the game ask first, and taking the next item onto
+-- the cursor would drop that question: so every other move comes first and
+-- at most one such move ends the pass, marked `binds = true`. Moves of items
+-- in `declined` (guid -> true: the player refused to bind them) are left out.
+function Plan.Pass(moves, binds, declined)
+	local list, asking = {}, nil
+	for _, move in ipairs(moves) do
+		if not declined[move.guid] then
+			if not binds(move.guid) then
+				list[#list + 1] = move
+			elseif not asking then
+				asking = { slot = move.slot, guid = move.guid, binds = true }
+			end
+		end
+	end
+	list[#list + 1] = asking
+	return list
+end
+
 -- Whether every item of the set is worn in its slot (an empty set is not worn).
 function Plan.IsWorn(items, where)
 	local any = false
