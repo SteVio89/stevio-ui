@@ -245,8 +245,10 @@ until it is needed, and as much as possible can be done from the keyboard.
   tabs. *Items*: free text per item type, shown in its tooltip; Alt+right-click an
   item in your bags or bank (or drop it on the list) to write or remove it.
   *Notes*: plain notes. All notes are account-wide.
-- **Auras** – Blizzard's own, compacted to two rows of buffs and two rows of debuffs in the top right corner, with the objective tracker below them. Blizzard's damage meter is turned
-  off (`damageMeterEnabled` in the profile); the loot ticker uses its space at the bottom left.
+- **Auras** – Blizzard's own, compacted to two rows of buffs and two rows of debuffs in the top right corner, with the objective tracker below them.
+- **Damage meter** – Blizzard's damage and healing meter (`damageMeterEnabled`
+  in the profile), 390×210 on the left below the chat, with the loot ticker
+  between it and the bags.
 
 ## Assumptions
 
@@ -256,7 +258,7 @@ the settings window (see Configuration) changes them for yours:
 - **German keyboard layout** – some keys are chosen for it (`Y`/`Z` are
   swapped compared to US).
 - **UI scale around 0.8** (≈ 960 UI units screen height). At higher scales the
-  40-player grid overlaps the loot ticker at the bottom left.
+  40-player grid overlaps the loot ticker and the damage meter on the left.
 - **The bundled keybinding and graphics profile is the author's own.** Change
   `Modules/Settings/Profile.lua` (or generate your own with `/sui export`) to make
   it yours.
