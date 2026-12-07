@@ -173,7 +173,7 @@ end
 
 local function AddTooltipLine(tooltip, data)
 	local guid = data and data.guid
-	if not guid or issecretvalue(guid) then
+	if issecretvalue(guid) or not guid then
 		return
 	end
 	local names = Bags.store:Names(guid)
