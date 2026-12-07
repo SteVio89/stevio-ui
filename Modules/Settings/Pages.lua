@@ -132,6 +132,16 @@ Pages.MODULES = {
 		layout = { "marks" },
 	},
 	{
+		"damageMeter",
+		category = "combat",
+		description = {
+			"Blizzard's damage and healing meter, below the chat.",
+			"Blizzards Schadens- und Heilungsanzeige, unter dem Chat.",
+		},
+		sections = { S("meter", "Meter", "Anzeige"), POSITION },
+		layout = { "damageMeter" },
+	},
+	{
 		"actionBars",
 		category = "bars",
 		description = {

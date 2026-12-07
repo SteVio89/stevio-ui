@@ -177,6 +177,11 @@ M["tooltip.gapAboveMinimap"] = Slider("tooltip", 0, 40, 1, "px")
 M["tooltip.themedBackdrop"] = Switch("tooltip")
 M["tooltip.unitFrames"] = Switch("tooltip")
 
+-- Damage meter ---------------------------------------------------------------------
+
+M["damageMeter.width"] = Slider("meter", 200, 600, 10, "px")
+M["damageMeter.height"] = Slider("meter", 120, 400, 10, "px")
+
 -- Action bars ----------------------------------------------------------------------
 
 M["actionBars.iconSize"] = Slider("buttons", 50, 200, 10, "%")
