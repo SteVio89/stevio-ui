@@ -146,6 +146,9 @@ Modules\Players\Window.lua
 Modules\Players\Popup.lua
 Modules\Players\Players.lua
 
+Modules\GroupFinder\Config.lua
+Modules\GroupFinder\GroupFinder.lua
+
 Modules\Settings\Config.lua
 Modules\Settings\Profile.lua
 Modules\Settings\Model.lua

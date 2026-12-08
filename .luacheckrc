@@ -29,6 +29,8 @@ globals = {
 	-- Game tables addons add entries to
 	"SlashCmdList",
 	"StaticPopupDialogs",
+	-- Blizzard functions replaced (Modules/GroupFinder)
+	"LFGBrowse_DoSearch",
 	-- Slash command and keybinding names (Bindings.xml)
 	"SLASH_STEVIOUI1",
 	"BINDING_HEADER_STEVIOUI",
