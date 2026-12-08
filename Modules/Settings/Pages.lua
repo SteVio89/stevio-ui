@@ -240,6 +240,15 @@ Pages.MODULES = {
 		},
 	},
 	{
+		"groupFinder",
+		category = "social",
+		description = {
+			"Blizzard's group browser shows groups of every language, not only your client's.",
+			"Blizzards Gruppensuche zeigt Gruppen aller Sprachen, nicht nur die deiner Client-Sprache.",
+		},
+		sections = { S("general", "Group finder", "Gruppensuche") },
+	},
+	{
 		"notch",
 		category = "info",
 		description = {

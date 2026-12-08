@@ -33,6 +33,7 @@ local TITLES = {
 	news = { "News band", "Nachrichtenband" },
 	taxi = { "Flight list", "Flugliste" },
 	players = { "Players", "Spieler" },
+	groupFinder = { "Group finder", "Gruppensuche" },
 	notes = { "Notes", "Notizen" },
 	settings = { "Profile", "Profil" },
 }
@@ -48,7 +49,7 @@ for _, module in ipairs(Pages.MODULES) do
 	check(Pages.Title(module) == expected[2], "German title of " .. module[1])
 	count = count + 1
 end
-check(count == 23, "all module pages")
+check(count == 24, "all module pages")
 print("module titles ok")
 
 -- Every Layout.lua position is shown on exactly one module page.
@@ -98,7 +99,10 @@ check(
 	"info modules in sidebar order"
 )
 local social = Pages.InCategory("social")
-check(#social == 2 and social[1][1] == "chat" and social[2][1] == "players", "communication modules")
+check(
+	#social == 3 and social[1][1] == "chat" and social[2][1] == "players" and social[3][1] == "groupFinder",
+	"communication modules"
+)
 ns.isGerman = true
 check(Pages.CategoryTitle("loot") == "Beute", "category title")
 print("categories ok")

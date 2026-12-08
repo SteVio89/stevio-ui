@@ -50,6 +50,9 @@ until it is needed, and as much as possible can be done from the keyboard.
 - **Flight list** – flight masters get a list of the reachable destinations
   next to the map, sorted by name with their cost (none for free flights);
   click one to fly there. A list taller than the map scrolls.
+- **Group finder** – Blizzard's group browser searches all languages, not
+  only your client's, so every group listed for the same dungeon shows up. The
+  list stays Blizzard's; it cannot tell which language a group speaks.
 - **Action bars, menu and bags** – Blizzard's secure buttons, stripped down and
   placed via a dedicated Edit Mode layout named `stevio-ui`.
   Two columns of 12 buttons on the right screen edge (bars 4 and 5, no

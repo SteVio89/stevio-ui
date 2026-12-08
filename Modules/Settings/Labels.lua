@@ -212,6 +212,7 @@ local labels = {
 	gridRowGap = { "Grid row gap", "Rasterzeilenabstand" },
 	gridRowHeight = { "Grid row height", "Rasterzeilenhöhe" },
 	group = { "Group", "Gruppe" },
+	groupFinder = { "Group finder", "Gruppensuche" },
 	groupGap = { "Group gap", "Gruppenabstand" },
 	guild = { "Guild", "Gilde" },
 	guildMotd = { "Guild message of the day", "Gildennachricht des Tages" },
