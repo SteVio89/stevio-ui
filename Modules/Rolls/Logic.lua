@@ -114,6 +114,27 @@ function Logic.Summary(drop)
 	return summary
 end
 
+-- How many players chose what so far, by the card button it belongs to:
+-- `need` (main or off spec), `greed` (Greed or Transmog, which share a
+-- button) and `pass`. Players who haven't chosen don't count.
+function Logic.ChoiceCounts(summary)
+	local counts = { need = 0, greed = 0, pass = 0 }
+	local buttons = {
+		[State.NeedMainSpec] = "need",
+		[State.NeedOffSpec] = "need",
+		[State.Transmog] = "greed",
+		[State.Greed] = "greed",
+		[State.Pass] = "pass",
+	}
+	for _, roll in ipairs(summary and summary.rolls or {}) do
+		local button = buttons[roll.state]
+		if button then
+			counts[button] = counts[button] + 1
+		end
+	end
+	return counts
+end
+
 -- The `count` best rolls of other players, plus the player's own where it
 -- ranks (or last, while it has no number yet).
 function Logic.TopRolls(summary, count)
