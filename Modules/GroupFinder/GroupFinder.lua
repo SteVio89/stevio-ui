@@ -4,14 +4,18 @@ local GroupFinder = ns.RegisterModule("groupFinder", {})
 
 -- Blizzard's group browser (Blizzard_GroupFinder_VanillaStyle) searches
 -- without a language filter, which the server takes as the client's language:
--- a German client only sees German groups. Every search of the browser (search
--- button, activity filter, own listing) goes through the global
--- LFGBrowse_DoSearch, so that is replaced by the same search allowing every
--- language. The list itself stays Blizzard's. The results carry no language,
--- so they cannot be told apart.
+-- a German client only sees German groups. When the player starts a search by
+-- hand (search button, category, activity reset), the same search is sent
+-- again right after Blizzard's, allowing every language; the newer search's
+-- results are the ones the list shows. The results carry no language, so they
+-- cannot be told apart.
 --
--- Replacing a Blizzard global taints what it touches (LFGBrowseFrame.searching);
--- the browser's own actions are not protected, so this is accepted.
+-- C_LFGList.Search is restricted: addon code may only call it during a click.
+-- Blizzard also searches on its own (e.g. when the own listing changes); those
+-- searches stay Blizzard's alone. Nothing of the browser is replaced or written
+-- to: replacing LFGBrowse_DoSearch made every search addon code, the ones
+-- without a click were blocked, and the browser's `searching` flag, set after
+-- the blocked call, never cleared again (stevio-ui-108).
 
 local BROWSER_ADDON = "Blizzard_GroupFinder_VanillaStyle"
 
@@ -27,46 +31,55 @@ function GroupFinder.LanguageFilter(locales)
 	return filter
 end
 
--- Whether the browser still looks the way the replacement expects; if
--- Blizzard changes it, its own search stays.
-function GroupFinder.CanReplace(frame, doSearch)
-	return type(doSearch) == "function"
-		and type(frame) == "table"
+-- Whether the browser still looks the way the hooks expect; if Blizzard
+-- changes it, its own search stays alone.
+function GroupFinder.CanHook(frame)
+	return type(frame) == "table"
 		and type(frame.CategoryDropdown) == "table"
 		and type(frame.ActivityDropdown) == "table"
-		and type(frame.UpdateResults) == "function"
+		and type(frame.RefreshButton) == "table"
 end
 
--- Blizzard's LFGBrowse_DoSearch with every language instead of none.
-local function DoSearch(languages)
-	local frame = LFGBrowseFrame
-	if frame.searching then
-		return
+-- What to search for after Blizzard's search: its category and activities, or
+-- nil when Blizzard did not start a search (no category, or none in flight).
+-- `filteredActivities` is LFGUtil_GetFilteredActivities.
+function GroupFinder.SearchArgs(frame, filteredActivities)
+	if not frame.searching then
+		return nil
 	end
 	local categoryID = frame.CategoryDropdown:GetValue()
-	if not categoryID or categoryID <= 0 then
-		return
+	if type(categoryID) ~= "number" or categoryID <= 0 then
+		return nil
 	end
 	local activityIDs = frame.ActivityDropdown.selectedValues or {}
 	if #activityIDs == 0 then
-		activityIDs = LFGUtil_GetFilteredActivities(categoryID)
+		activityIDs = filteredActivities(categoryID)
 	end
-	C_LFGList.Search(categoryID, 0, 0, languages, false, nil, activityIDs)
-	frame.searching = true
-	frame.searchFailed = false
-	frame:UpdateResults()
+	return categoryID, activityIDs
 end
 
-local function Replace()
-	if not GroupFinder.CanReplace(LFGBrowseFrame, LFGBrowse_DoSearch) then
+local function Hook()
+	local frame = LFGBrowseFrame
+	if not GroupFinder.CanHook(frame) then
 		return
 	end
 	local languages = GroupFinder.LanguageFilter(GroupFinder.LOCALES)
-	LFGBrowse_DoSearch = function()
-		DoSearch(languages)
+	local function SearchEveryLanguage()
+		local categoryID, activityIDs = GroupFinder.SearchArgs(frame, LFGUtil_GetFilteredActivities)
+		if categoryID then
+			C_LFGList.Search(categoryID, 0, 0, languages, false, nil, activityIDs)
+		end
+	end
+	frame.RefreshButton:HookScript("OnClick", SearchEveryLanguage)
+	local reset = frame.ActivityDropdown.ResetButton
+	if type(reset) == "table" and reset.HookScript then
+		reset:HookScript("OnClick", SearchEveryLanguage)
+	end
+	if type(LFGBrowseCategoryButton_OnClick) == "function" then
+		hooksecurefunc("LFGBrowseCategoryButton_OnClick", SearchEveryLanguage)
 	end
 end
 
 function GroupFinder:OnEnable()
-	EventUtil.ContinueOnAddOnLoaded(BROWSER_ADDON, Replace)
+	EventUtil.ContinueOnAddOnLoaded(BROWSER_ADDON, Hook)
 end
