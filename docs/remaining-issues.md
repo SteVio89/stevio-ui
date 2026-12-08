@@ -202,6 +202,11 @@ input line; our own input is gone.
   drop when the boss drops two of the same item.
 - Not answering: the card turns into a dimmed "passed" card when the timer
   runs out.
+- Count badges (#106): while a roll is open, the badges on Need, Greed and
+  Pass count up as the others choose. Unverified whether the loot history
+  shows the others' choices before the roll is decided; without that the
+  badges stay empty until you choose. `/sui rolls` shows 1 · 2 · 1 on the
+  open card; `/sui roll` counts up within a few seconds.
 - Hovering the notch while cards are open (#84): the island stays down and
   the cards stay put, also for `/sui roll` cards; it comes up again once the
   last card has faded. With the island already open when a roll starts, the

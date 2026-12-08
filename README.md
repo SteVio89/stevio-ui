@@ -187,7 +187,9 @@ until it is needed, and as much as possible can be done from the keyboard.
   cards show, the island doesn't come up), in place
   of Blizzard's Need/Greed/Pass popup: icon, name in quality colour with a
   stripe of that colour on the left, a timer bar and three buttons, Need ·
-  Greed (or Transmog, when the item allows it) · Pass. A choice the game
+  Greed (or Transmog, when the item allows it) · Pass. A small badge in the
+  top right corner of each button counts how many in the group chose it so
+  far (Greed and Transmog together). A choice the game
   doesn't allow is greyed out, its reason shows on hover. Several drops stack
   up, rolls still to answer on top. Once you rolled, the card shrinks to the
   result: the winner ("You win" in green) and the three best rolls plus

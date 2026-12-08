@@ -326,6 +326,7 @@ M["rolls.fontSize"] = Slider("cards", 10, 20, 1, "px")
 M["rolls.iconSize"] = Slider("cards", 14, 32, 1, "px")
 M["rolls.notchGap"] = Slider("cards", 0, 30, 1, "px")
 M["rolls.cardGap"] = Slider("cards", 0, 20, 1, "px")
+M["rolls.countSize"] = Slider("cards", 8, 16, 1, "px")
 M["rolls.padding"] = ADVANCED
 M["rolls.stripeWidth"] = ADVANCED
 M["rolls.timerHeight"] = ADVANCED

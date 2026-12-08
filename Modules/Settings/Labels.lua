@@ -108,6 +108,7 @@ local labels = {
 	consoleKey = { "Console key", "Konsolentaste" },
 	copper = { "Copper", "Kupfer" },
 	cornerRadius = { "Corner radius", "Eckenradius" },
+	countSize = { "Count badge font size", "Schriftgröße Zählerabzeichen" },
 	critical = { "Critical", "Kritisch" },
 	cursorColor = { "Cursor colour", "Cursorfarbe" },
 	cursorSize = { "Cursor thickness", "Cursorstärke" },
@@ -1162,6 +1163,12 @@ local pathLabels = {
 		"Abstand der Würfelkarten unter der Notch.",
 	},
 	["rolls.cardGap"] = { nil, nil, "Space between two cards.", "Platz zwischen zwei Karten." },
+	["rolls.countSize"] = {
+		nil,
+		nil,
+		"Size of the numbers on the buttons counting who chose what.",
+		"Größe der Zahlen auf den Knöpfen, die zählen, wer was gewählt hat.",
+	},
 	["rolls.passedAlpha"] = {
 		nil,
 		nil,
