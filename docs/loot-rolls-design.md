@@ -63,6 +63,11 @@ Active card (roll open, from `START_LOOT_ROLL` / `GetLootRollItemInfo`):
   Disenchant button (Blizzard shows none). `RollOnLoot` types: 0 pass,
   1 need, 2 greed, 4 transmog.
 - Buttons are flat white text with a faint light background on hover.
+- A small badge in each button's top right corner counts who chose it so far
+  (#106): Need counts main and off spec, the Greed/Transmog button both;
+  players who haven't chosen don't count, a button nobody chose has no badge.
+  Filled in from the loot history drop as the others choose; nothing while
+  the drop is secret (lockdown).
 - Unavailable buttons are greyed out with `LOOT_ROLL_INELIGIBLE_REASON<n>`
   as tooltip.
 - The bind-on-pickup confirmation stays Blizzard's static popup.

@@ -58,6 +58,24 @@ check(mineFromState.mine.state == State.Pass, "own choice from the drop state")
 check(Logic.Summary({ playerRollState = State.NoRoll, rollInfos = {} }).mine == nil, "not chosen yet")
 check(Logic.Summary({ allPassed = true, rollInfos = {} }).pending == false, "all passed is decided")
 
+-- Counts on the open card's buttons.
+local counts = Logic.ChoiceCounts(Logic.Summary({
+	rollInfos = {
+		Info("Tom", State.NoRoll),
+		Info("Ann", State.NeedMainSpec),
+		Info("Bob", State.NeedOffSpec),
+		Info("Cid", State.Greed),
+		Info("Dan", State.Transmog),
+		Info("Eve", State.Greed),
+		Info("Fay", State.Pass),
+	},
+}))
+check(counts.need == 2, "need counts main and off spec")
+check(counts.greed == 3, "greed and transmog share a button")
+check(counts.pass == 1, "passes counted, players without a choice not")
+counts = Logic.ChoiceCounts(nil)
+check(counts.need == 0 and counts.greed == 0 and counts.pass == 0, "no drop yet: nothing counted")
+
 -- Top 3 others plus the own roll where it ranks.
 local top = Logic.TopRolls(decided, 3)
 check(#top == 4, "three others and mine")

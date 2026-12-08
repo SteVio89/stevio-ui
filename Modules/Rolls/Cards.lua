@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- The roll cards below the notch. A card opens for every group loot roll the
 -- player is offered: icon, name, a timer bar and Need · Greed (or Transmog)
--- · Pass. Once answered it shrinks to the result: the winner and the best
+-- · Pass, each with a badge counting who chose it so far. Once answered it shrinks to the result: the winner and the best
 -- rolls (plus the player's), filled in from the loot history as they come.
 -- Cards of answered rolls fade out a while after the winner is known.
 
@@ -119,7 +119,27 @@ local function CreateRollButton(frame)
 	button:SetScript("OnClick", OnRollClick)
 	button:SetScript("OnEnter", OnRollEnter)
 	button:SetScript("OnLeave", GameTooltip_Hide)
+
+	-- How many players chose this so far, in the top right corner.
+	local badge = CreateFrame("Frame", nil, button)
+	badge:SetHeight(config.countSize + 2)
+	badge:SetPoint("TOPRIGHT", -2, -1)
+	ns.CreateBackground(badge, { 1, 1, 1, 0.15 })
+	badge.text = ns.CreateFontString(badge, config.countSize, "CENTER")
+	badge.text:SetPoint("CENTER", 0, 0)
+	badge:Hide()
+	button.badge = badge
 	return button
+end
+
+-- The count badge of a button; nothing while no one chose it.
+local function SetCount(button, count)
+	local badge = button.badge
+	badge:SetShown(count > 0)
+	if count > 0 then
+		badge.text:SetText(count)
+		badge:SetWidth(math.max(config.countSize + 2, badge.text:GetStringWidth() + 6))
+	end
 end
 
 -- `enabled` may be secret (in the chat lockdown); then the button stays
@@ -255,6 +275,11 @@ local function ShowOpen(frame, card)
 	SetRollButton(frame.buttons[1], Cards.stateLabels[State.NeedMainSpec], RollType.Need, card.canNeed, card.reasonNeed)
 	SetRollButton(frame.buttons[2], greedText, greedType, canGreed, greedReason)
 	SetRollButton(frame.buttons[3], Cards.stateLabels[State.Pass], RollType.Pass, true)
+	-- Filled in from the loot history while the others choose.
+	local counts = Logic.ChoiceCounts(card.summary)
+	SetCount(frame.buttons[1], counts.need)
+	SetCount(frame.buttons[2], counts.greed)
+	SetCount(frame.buttons[3], counts.pass)
 	for _, button in ipairs(frame.buttons) do
 		button:Show()
 	end
@@ -520,6 +545,16 @@ function Cards.Preview(link)
 		canGreed = true,
 		duration = 60,
 		started = now,
+		-- Some have chosen already: counts on the buttons.
+		summary = Logic.Summary({
+			itemHyperlink = link,
+			rollInfos = {
+				{ playerName = "Bob", playerClass = "MAGE", state = State.NeedMainSpec },
+				{ playerName = "Ann", playerClass = "PRIEST", state = State.Greed },
+				{ playerName = "Kim", playerClass = "ROGUE", state = State.Greed },
+				{ playerName = "Tom", playerClass = "WARRIOR", state = State.Pass },
+			},
+		}),
 	}, { __index = base })
 	local won = setmetatable({
 		rollID = -2,

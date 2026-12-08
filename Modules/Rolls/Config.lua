@@ -20,6 +20,8 @@ ns.config.rolls = {
 	-- The stripe on the left and the timer bar, in the item's quality color.
 	stripeWidth = 2,
 	timerHeight = 3,
+	-- Font size of the badges on the buttons counting who chose what.
+	countSize = 10,
 	-- The stack glides to its new place in this many seconds.
 	slideTime = 0.2,
 
