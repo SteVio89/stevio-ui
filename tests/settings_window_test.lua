@@ -444,7 +444,7 @@ _G.GetTime = function()
 	return clock
 end
 local after = C_Timer.After
-C_Timer.After = function(delay, fn)
+_G.C_Timer.After = function(delay, fn)
 	timers[#timers + 1] = { at = clock + delay, fn = fn }
 end
 local function RunTimers()
@@ -468,7 +468,7 @@ check(builds == 2, "once it rests: " .. builds)
 ns.config.group.nameFontSize = 11
 Window.Render()
 RunTimers()
-C_Timer.After, ns.CreateGroupSamples = after, nil
+_G.C_Timer.After, ns.CreateGroupSamples = after, nil
 print("group preview ok")
 
 -- Positions, switches, lists and colors.
