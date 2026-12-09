@@ -37,6 +37,10 @@ end
 local layoutsReady, systemsReady, applied = false, false, false
 local appliedCallbacks, layoutDone = {}, false
 
+-- Whether the player was told there is no room for our layout: once per
+-- session, though every later apply (spec or UI scale change) tries again.
+local roomNoticeShown = false
+
 -- Account layouts Edit Mode allows (5 when written).
 local function MaxLayouts()
 	return Constants.EditModeConsts.EditModeMaxLayoutsPerType
@@ -53,12 +57,15 @@ local function ApplyLayout()
 	if not layoutInfo then
 		-- Saving one more than Edit Mode allows would be refused or drop a layout.
 		if not Systems.HasRoomForOwnLayout(customLayouts, MaxLayouts()) then
-			ns.Notify(
-				ns.T(
-					"Edit Mode already has %d account layouts; delete one so the stevio-ui layout can be added.",
-					"Der Bearbeitungsmodus hat schon %d Account-Layouts; lösche eins, damit das stevio-ui-Layout angelegt werden kann."
-				):format(MaxLayouts())
-			)
+			if not roomNoticeShown then
+				roomNoticeShown = true
+				ns.Notify(
+					ns.T(
+						"Edit Mode already has %d account layouts; delete one so the stevio-ui layout can be added.",
+						"Der Bearbeitungsmodus hat schon %d Account-Layouts; lösche eins, damit das stevio-ui-Layout angelegt werden kann."
+					):format(MaxLayouts())
+				)
+			end
 			return false
 		end
 		layoutInfo = CopyTable(presets[1])

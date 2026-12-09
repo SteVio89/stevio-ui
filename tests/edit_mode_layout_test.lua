@@ -203,6 +203,11 @@ Fire("EDIT_MODE_LAYOUTS_UPDATED")
 check(#calls.saves == 0 and #calls.active == 0, "nothing saved without room")
 check(#notices == 1 and notices[1]:find("5 account layouts", 1, true), "the player is told")
 check(ran == 1, "callbacks still run")
+-- Later applies try again but don't repeat the notice.
+ns.UpdateEditModeLayout()
+Fire("PLAYER_SPECIALIZATION_CHANGED", "player")
+check(#notices == 1, "the notice is shown once per session")
+check(#calls.saves == 0, "still nothing saved without room")
 print("layout limit ok")
 
 -- HasRoomForOwnLayout counts account layouts only.
