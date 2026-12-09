@@ -122,21 +122,6 @@ function PW.ChoiceName(choice)
 	return T(CHOICE_NAMES[choice][1], CHOICE_NAMES[choice][2])
 end
 
--- "12 groups · 18h 20m together · 9 bosses · 2 wipes" (Store.Stats).
-function PW.StatsText(stats)
-	local parts = {
-		T("%d groups", "%d Gruppen"):format(stats.groups),
-		T("%s together", "%s zusammen"):format(Store.FormatDuration(stats.seconds)),
-	}
-	if stats.kills > 0 then
-		parts[#parts + 1] = T("%d bosses", "%d Bosse"):format(stats.kills)
-	end
-	if stats.wipes > 0 then
-		parts[#parts + 1] = T("%d wipes", "%d Wipes"):format(stats.wipes)
-	end
-	return table.concat(parts, " · ")
-end
-
 -- "Won 5 items · Need 40% · Greed 50% · Pass 10% (20 rolls)", or nil when
 -- there is no loot to tell about.
 function PW.LootText(stats)

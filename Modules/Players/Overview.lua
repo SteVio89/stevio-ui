@@ -14,7 +14,6 @@ local K = ns.Kit
 local T = ns.T
 
 local GAP = 12
-local CHOICE_COLORS = { need = "need", greed = "greed", transmog = "transmog", pass = "pass" }
 local PERIODS = { { 7, "7 days", "7 Tage" }, { 30, "30 days", "30 Tage" }, { false, "All", "Alles" } }
 local MAX_ATTENTION = 4
 local MAX_OUTLIERS = 3
@@ -212,9 +211,9 @@ local function CreateRollsCard(parent)
 		self.aside:SetText(T("%d rolls", "%d Würfe"):format(averages.total))
 		local parts = {}
 		for index, choice in ipairs(Store.CHOICES) do
-			parts[index] = { averages[choice].count, CHOICE_COLORS[choice] }
+			parts[index] = { averages[choice].count, choice }
 			self.legend[index]:Set(
-				CHOICE_COLORS[choice],
+				choice,
 				("%s  %s%d %%|r"):format(
 					PW.ChoiceName(choice),
 					K.Hex("textStrong"),

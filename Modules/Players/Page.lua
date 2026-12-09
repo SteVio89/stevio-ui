@@ -629,7 +629,7 @@ local function SessionTitle(session)
 end
 
 local function SessionSeconds(session, now)
-	local stop = session.stop or (session.open and now) or session.start
+	local stop = Store.SessionStop(session, now)
 	return math.max(0, (stop or 0) - (session.start or 0))
 end
 
