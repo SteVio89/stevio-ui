@@ -51,10 +51,16 @@ local function CreateBadge()
 	return button
 end
 
-function Tracker:OnEnable()
+local function Place()
 	ns.SetEditModeSystem(Enum.EditModeSystem.ObjectiveTracker, nil, ns.LayoutPosition("tracker"), {
 		[Enum.EditModeObjectiveTrackerSetting.Height] = ns.EditModeStep(config.height, 400, 10),
 	})
+end
+
+function Tracker:OnEnable()
+	Place()
+	-- It hangs below the right edge bars' top, which follows the external defensives.
+	ns.OnRightBarsTopChanged(Place)
 
 	-- Blizzard re-shows the tracker on its own (quest updates, layout passes),
 	-- which is undone. Once it has content, Blizzard shows it on its own.

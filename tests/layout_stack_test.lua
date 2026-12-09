@@ -2,7 +2,7 @@
 -- Positions that follow the action bar and aura sizes (Core/Layout.lua): at
 -- the shipped sizes they are the numbers in the layout, other sizes move what
 -- depends on them, and positions saved in the options panel stay.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local function Copy(value)
 	if type(value) ~= "table" then
@@ -147,6 +147,58 @@ do
 	check(ns.LayoutPosition("tracker").y == -172 - 45 - 8, "tracker below the shown externals")
 	_G.ExternalDefensivesFrame, _G.C_CVar = nil, nil
 	print("external defensives ok")
+end
+
+-- Turning the external defensives on or off later moves the right edge bars
+-- and the tracker at once (out of combat), as Blizzard shows the frame at once.
+do
+	local handlers, combat, updates, placed = {}, fake.Combat(), 0, {}
+	local ns = {
+		config = {},
+		RegisterEvent = function(event, handler)
+			handlers[event] = handler
+		end,
+		RunAfterCombat = combat.RunAfterCombat,
+		SafeCall = function(fn, ...)
+			return pcall(fn, ...)
+		end,
+		UpdateEditModeLayout = function()
+			updates = updates + 1
+		end,
+	}
+	loadAddonFile("Core/Layout.lua", ns)
+	loadAddonFile("Modules/ActionBars/Config.lua", ns)
+	loadAddonFile("Modules/Auras/Config.lua", ns)
+	ns.overrideDefaults = Copy({ config = ns.config, layout = ns.layout })
+	ns.OnRightBarsTopChanged(function()
+		placed = { bar4 = Bar(ns, "Bar4").y, bar5 = Bar(ns, "Bar5").y, tracker = ns.LayoutPosition("tracker").y }
+	end)
+	local enabled = false
+	_G.ExternalDefensivesFrame = {}
+	_G.C_CVar = {
+		GetCVarBool = function(name)
+			return name == "externalDefensivesEnabled" and enabled
+		end,
+	}
+
+	handlers.CVAR_UPDATE("CVAR_UPDATE", "someOtherCVar", "1")
+	check(updates == 0 and placed.bar4 == nil, "other CVars change nothing")
+
+	enabled = true
+	combat.active = true
+	handlers.CVAR_UPDATE("CVAR_UPDATE", "externalDefensivesEnabled", "1")
+	check(updates == 0 and placed.bar4 == nil, "waits for the end of combat")
+	combat.End()
+	check(placed.bar4 == -172 - 45 and placed.bar5 == -172 - 45, "bars below the shown externals")
+	check(placed.tracker == -172 - 45 - 8, "tracker below the shown externals")
+	check(updates == 1, "Edit Mode layout updated")
+
+	enabled = false
+	handlers.CVAR_UPDATE("CVAR_UPDATE", "EXTERNALDEFENSIVESENABLED", "0")
+	check(placed.bar4 == -172 and placed.bar5 == -172 and placed.tracker == -180, "back up without them")
+	check(updates == 2, "updated again")
+	_G.ExternalDefensivesFrame, _G.C_CVar = nil, nil
+	print("external defensives toggle ok")
 end
 
 -- The action bar sizes move the bottom cluster and the right edge bars.

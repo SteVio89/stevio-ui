@@ -242,6 +242,8 @@ function ActionBars:OnEnable()
 
 	StripMainBarArt()
 	PlaceBars()
+	-- Bar4 and Bar5 hang below the external defensives while those are shown.
+	ns.OnRightBarsTopChanged(PlaceBars)
 
 	ns.KeepHidden(MainStatusTrackingBarContainer)
 	ns.KeepHidden(SecondaryStatusTrackingBarContainer)

@@ -87,7 +87,8 @@ local function DebuffsY(auras, buffsY)
 end
 
 -- Blizzard's external defensives (a third aura frame, one row of up to five)
--- below the debuffs; it only takes room while the game shows it.
+-- below the debuffs; it only takes room while the game shows it (what hangs
+-- below follows the option live, see ns.OnRightBarsTopChanged).
 ns.EXTERNAL_DEFENSIVES_MAX = 5
 
 local function ExternalDefensivesHeight(auras, shown)
@@ -187,9 +188,36 @@ ns.layout = {
 	chatBadge = { point = "LEFT", x = 0, y = 0 },
 }
 
+local EXTERNAL_DEFENSIVES_CVAR = "externalDefensivesEnabled"
+
 -- Whether Blizzard shows its external defensives frame (a client option).
 function ns.ExternalDefensivesShown()
-	return ExternalDefensivesFrame ~= nil and C_CVar.GetCVarBool("externalDefensivesEnabled") == true
+	return ExternalDefensivesFrame ~= nil and C_CVar.GetCVarBool(EXTERNAL_DEFENSIVES_CVAR) == true
+end
+
+local rightBarsTopCallbacks = {}
+
+-- Runs `fn()` whenever ns.RightBarsTop() may have moved after login (the
+-- external defensives option turned on or off; Blizzard shows or hides the
+-- frame at once), out of combat; the Edit Mode layout is updated afterwards.
+function ns.OnRightBarsTopChanged(fn)
+	rightBarsTopCallbacks[#rightBarsTopCallbacks + 1] = fn
+end
+
+local function RightBarsTopChanged()
+	for _, fn in ipairs(rightBarsTopCallbacks) do
+		ns.SafeCall(fn)
+	end
+	ns.UpdateEditModeLayout()
+end
+
+if ns.RegisterEvent then
+	ns.RegisterEvent("CVAR_UPDATE", function(_, name)
+		-- Compared without case: the payload's spelling is unverified.
+		if name and name:lower() == EXTERNAL_DEFENSIVES_CVAR:lower() then
+			ns.RunAfterCombat(RightBarsTopChanged)
+		end
+	end)
 end
 
 -- Positions beside the group grid, by side (1 right, -1 left): their x counts

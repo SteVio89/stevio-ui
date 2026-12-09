@@ -37,6 +37,7 @@ local combat = fake.Combat()
 _G.InCombatLockdown = combat.InCombatLockdown
 local layoutCallbacks = {}
 local editModeSettings, module
+local placements, rightBarsTopCallbacks = 0, {}
 local ns = {
 	config = {
 		tracker = { shownOnLogin = false, height = 460 },
@@ -55,6 +56,10 @@ local ns = {
 	end,
 	SetEditModeSystem = function(_, _, _, settings)
 		editModeSettings = settings
+		placements = placements + 1
+	end,
+	OnRightBarsTopChanged = function(fn)
+		rightBarsTopCallbacks[#rightBarsTopCallbacks + 1] = fn
 	end,
 	CreateEdgeBadge = function()
 		return {
@@ -79,6 +84,9 @@ check(tracker.shown and tracker.alpha == 1, "toggle before enabling does nothing
 -- Enabled hidden: invisible at once, really hidden only once the layout is in place.
 module:OnEnable()
 check(editModeSettings[0] == 6, "height 460 is Edit Mode step 6")
+check(placements == 1 and #rightBarsTopCallbacks == 1, "placed once, then follows the right edge bars")
+rightBarsTopCallbacks[1]()
+check(placements == 2 and editModeSettings[0] == 6, "placed again when they move")
 check(tracker.alpha == 0, "invisible at once")
 check(tracker.shown, "not hidden before our layout is in place")
 ns.ToggleTracker()

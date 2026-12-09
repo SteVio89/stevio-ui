@@ -570,6 +570,17 @@ Written without a client to test in; everything below needs a check.
   defensives frame (`/dump ExternalDefensivesFrame`) sits right below the
   debuffs, filling from the right, and the bars and tracker below it.
   Unverified whether this client loads and shows it at all.
+- Toggle External Defensives in Blizzard's options (or `/console
+  externalDefensivesEnabled 0` and `1`) without `/reload`, also in combat:
+  the bars and tracker move below the frame or back up at once (after
+  combat), without overlapping it or leaving a gap.
+- Edit Mode with all 5 account layouts taken: the "already has 5 account
+  layouts" notice shows once per session, not again on a spec change or UI
+  scale change.
+- Saved values from before review 112 whose whole action bar list has
+  Bar4/Bar5 at y -152: after updating they sit below the debuffs, not 20
+  units over the second debuff row. (Imported exports don't run the
+  migrations, so an old export still brings -152 back.)
 
 ### Target auras and the minimap corner (review 112)
 - Hover a target buff and an own debuff on the target, also in combat:
