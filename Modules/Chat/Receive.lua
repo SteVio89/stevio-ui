@@ -263,16 +263,38 @@ function C.IsFromDiscord(discordInfo)
 	return not issecretvalue(userID) and userID ~= nil and userID ~= 0
 end
 
+-- Like Blizzard's chat, a line goes through the message event filters
+-- (ChatFrameUtil.AddMessageEventFilter: Blizzard's own, e.g. the summary of
+-- players joining a battleground, and other addons' spam filters), which may
+-- drop it or change its first 14 arguments (`...`: text, sender, ...).
+-- Returns whether it is dropped, else the arguments to use and their count
+-- (nil when no filter could run). Lines with a secret argument aren't
+-- filtered: Blizzard's filters skip those too.
+function C.FilterMessage(event, ...)
+	local process = ChatFrameUtil.ProcessMessageEventFilters
+	if not process or not DEFAULT_CHAT_FRAME then
+		return false
+	end
+	local args = { ... }
+	for i = 1, 14 do
+		if issecretvalue(args[i]) then
+			return false
+		end
+	end
+	local results = { process(DEFAULT_CHAT_FRAME, event, unpack(args, 1, 14)) }
+	if results[1] then
+		return true
+	end
+	for i = 1, 14 do
+		args[i] = results[i + 1]
+	end
+	return false, args, math.max(select("#", ...), 14)
+end
+
 -- Message contents may be secret during the chat lockdown: those are stored as
 -- a placeholder and read once it ends (C.ReadPending); without a chat line id
 -- they only light up the channel as unread.
-function C.OnChatMessage(event, text, sender, ...)
-	-- Like Blizzard's chat: a line whose sender is hidden in the cinematic
-	-- letterbox (16th argument) only shows there, not in the chat.
-	local hideSenderInLetterbox = select(14, ...)
-	if not issecretvalue(hideSenderInLetterbox) and hideSenderInLetterbox then
-		return
-	end
+local function OnMessage(event, text, sender, ...)
 	local now = time()
 	local lineID = select(9, ...)
 	local line = (issecretvalue(text) or issecretvalue(sender))
@@ -296,6 +318,24 @@ function C.OnChatMessage(event, text, sender, ...)
 	C.Receive(def, key, opts, entry)
 	if entry then
 		WarnAfterWhisper(event, sender, def, key, opts, now)
+	end
+end
+
+function C.OnChatMessage(event, ...)
+	-- Like Blizzard's chat: a line whose sender is hidden in the cinematic
+	-- letterbox (16th argument) only shows there, not in the chat.
+	local hideSenderInLetterbox = select(16, ...)
+	if not issecretvalue(hideSenderInLetterbox) and hideSenderInLetterbox then
+		return
+	end
+	local discard, args, n = C.FilterMessage(event, ...)
+	if discard then
+		return
+	end
+	if args then
+		OnMessage(event, unpack(args, 1, n))
+	else
+		OnMessage(event, ...)
 	end
 end
 

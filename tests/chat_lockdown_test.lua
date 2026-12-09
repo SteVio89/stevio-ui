@@ -48,6 +48,29 @@ _G.C_ChatInfo = {
 	end,
 }
 
+-- Message event filters, as Blizzard's registry runs them: the first that
+-- discards wins, others may replace the arguments.
+local filters = {}
+local filtered = 0
+_G.DEFAULT_CHAT_FRAME = {}
+_G.ChatFrameUtil = {
+	ProcessMessageEventFilters = function(frame, event, ...)
+		assert(frame == DEFAULT_CHAT_FRAME)
+		local args = { ... }
+		for _, filter in ipairs(filters[event] or {}) do
+			filtered = filtered + 1
+			local results = { filter(frame, event, unpack(args, 1, 14)) }
+			if results[1] then
+				return true
+			end
+			if results[2] then
+				args = { unpack(results, 2, 15) }
+			end
+		end
+		return false, unpack(args, 1, 14)
+	end,
+}
+
 local party = { kind = "group", key = "party", chatType = "PARTY", merge = "party" }
 local ns = {
 	T = function(en)
@@ -233,6 +256,29 @@ Guild("hi from game", "Bob-Realm", 20, false, { userID = 0 })
 check(guildLines[#guildLines].player == "Bob-Realm", "character in guild chat linked")
 check(not C.IsFromDiscord(nil) and not C.IsFromDiscord({ userID = SECRET }), "no or secret Discord info")
 print("letterbox and Discord ok")
+
+-- Message event filters (#69): a filter drops spam, another changes the text.
+filters.CHAT_MSG_GUILD = {
+	function(_, _, text)
+		return text:find("gold", 1, true) ~= nil
+	end,
+	function(_, _, text, ...)
+		return false, text:gsub("darn", "d*rn"), ...
+	end,
+}
+local before = #guildLines
+Guild("cheap gold", "Bob-Realm", 22, false, { userID = 0 })
+check(#guildLines == before, "a line a filter discards isn't stored")
+Guild("darn it", "Bob-Realm", 23, false, { userID = 0 })
+check(guildLines[#guildLines].text == "d*rn it", "a filter may change the text")
+check(guildLines[#guildLines].player == "Bob-Realm", "the other arguments stay")
+filtered = 0
+lockdown = true
+Event("CHAT_MSG_GUILD", SECRET, SECRET, 24)
+check(filtered == 0, "secret lines aren't filtered")
+lockdown = false
+filters.CHAT_MSG_GUILD = nil
+print("message filters ok")
 
 -- A yell during the lockdown shows live in the yell color, as it will once read.
 lockdown = true
