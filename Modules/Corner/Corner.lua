@@ -8,63 +8,32 @@ local _, ns = ...
 -- Loaded after the modules that build these frames (see stevio-ui.toc).
 local Corner = ns.RegisterModule("corner", {})
 
-local frames = {}
-local hidden = false
-local applying = false
-
-local function SetFrameShown(frame)
-	applying = true
-	frame:SetShown(not hidden)
-	applying = false
-end
-
-local function ApplyShown()
-	for _, frame in ipairs(frames) do
-		SetFrameShown(frame)
-	end
-end
-
--- The mark toolbar holds secure buttons, which makes its Show/Hide protected
--- in combat. Alpha is never restricted, so it takes effect immediately and the
--- real Show/Hide follows once combat allows it; the other frames hide at once.
-local function Apply()
-	for _, frame in ipairs(frames) do
-		frame:SetAlpha(hidden and 0 or 1)
-		if not (InCombatLockdown() and frame:IsProtected()) then
-			SetFrameShown(frame)
-		end
-	end
-	ns.RunAfterCombat(ApplyShown)
-end
+-- Set up once the module is enabled (ns.ManageShown).
+local corner
 
 -- Bound to a key even before the module is enabled; then there is nothing to toggle.
 function ns.ToggleCorner()
-	if #frames == 0 then
+	if not corner then
 		return
 	end
-	hidden = not hidden
+	local hidden = not corner:IsHidden()
 	StevioUIState.cornerHidden = hidden or nil
-	Apply()
+	corner:SetHidden(hidden)
 end
 
 function Corner:OnEnable()
-	-- Blizzard re-shows the map on its own (minimap cluster, tutorials).
-	local function Reassert()
-		if hidden and not applying then
-			Apply()
-		end
-	end
 	-- The mark toolbar is missing while the marks module is off. The micro
 	-- menu is the buttons' own frame rather than their Edit Mode container,
 	-- so it stays hidden wherever Blizzard reparents it.
+	local frames = {}
 	for _, frame in pairs({ Minimap, _G.StevioUI_MarkBar, MicroMenu }) do
 		frames[#frames + 1] = frame
-		hooksecurefunc(frame, "Show", Reassert)
-		hooksecurefunc(frame, "SetShown", Reassert)
 	end
-
-	hidden = StevioUIState.cornerHidden == true
-	if hidden then
-		Apply()
+	-- The mark toolbar holds secure buttons, so only it waits for the end of
+	-- combat; the other frames hide at once. Blizzard re-shows the map on its
+	-- own (minimap cluster, tutorials), which is undone.
+	corner = ns.ManageShown(frames, { immediate = true })
+	if StevioUIState.cornerHidden == true then
+		corner:SetHidden(true)
 	end
 end

@@ -62,6 +62,7 @@ local function Session(state)
 			end
 		end,
 	}
+	loadAddonFile("Core/Visibility.lua", ns)
 	loadAddonFile("Modules/Corner/Corner.lua", ns)
 	return ns, module
 end

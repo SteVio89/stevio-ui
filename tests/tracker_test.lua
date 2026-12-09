@@ -75,6 +75,7 @@ local function EndCombat()
 		fn()
 	end
 end
+loadAddonFile("Core/Visibility.lua", ns)
 loadAddonFile("Modules/Tracker/Tracker.lua", ns)
 
 -- The key does nothing while the module isn't enabled.

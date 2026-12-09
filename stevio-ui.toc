@@ -19,6 +19,7 @@ Core\Config.lua
 Core\Theme.lua
 Core\Layout.lua
 Core\Util.lua
+Core\Visibility.lua
 Core\Kit.lua
 Core\Realm.lua
 Core\TextWindow.lua
