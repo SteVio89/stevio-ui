@@ -423,7 +423,10 @@ and how a module adds its settings.
 
 `tests/run.sh` runs what CI runs on every push: a syntax check, luacheck,
 StyLua's format check and the unit tests in `tests/`. `nix develop` (or direnv)
-provides the tools.
+provides the tools. A new addon file goes into `stevio-ui.toc` too;
+`tests/toc_test.lua` fails otherwise. The tests share their fakes of the
+client (widgets, `hooksecurefunc`, combat lockdown, secret values) through
+`tests/helpers.lua`.
 
 ## License
 
