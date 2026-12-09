@@ -63,6 +63,9 @@ local function CreateHeader(groupIndex)
 	header:SetAttribute("showRaid", true)
 	header:SetAttribute("showParty", groupIndex == 1)
 	header:SetAttribute("showPlayer", true)
+	-- A group never has more; it also caps PrecreateCells at five cells when
+	-- the header already has members (after a /reload in a raid).
+	header:SetAttribute("unitsPerColumn", UNITS_PER_GROUP)
 
 	-- Copied onto each cell by the header itself, which keeps working in combat.
 	header:SetAttribute("_initialAttributeNames", "*type1,*type2")
