@@ -139,6 +139,10 @@ end
 
 local dividerPools = { "HorizontalDividersPool", "VerticalDividersPool" }
 
+-- A fallback only: with the stevio-ui Edit Mode layout active, its HideBarArt
+-- and HideBarScrolling (PlaceBars) already hide all of this and Blizzard adds
+-- no dividers. It matters when that layout could not be created (no room for
+-- another account layout) or the player picked a different layout.
 local function StripMainBarArt()
 	local bar = MainActionBar
 	ns.KillTexture(bar.BorderArt)
