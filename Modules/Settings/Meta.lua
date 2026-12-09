@@ -179,8 +179,22 @@ M["tooltip.unitFrames"] = Switch("tooltip")
 
 -- Damage meter ---------------------------------------------------------------------
 
+M["damageMeter.matchChatWidth"] = Switch("meter")
 M["damageMeter.width"] = Slider("meter", 200, 600, 10, "px")
 M["damageMeter.height"] = Slider("meter", 120, 400, 10, "px")
+M["damageMeter.style"] = {
+	section = "meter",
+	control = "segmented",
+	options = {
+		{ "Default", { "Blizzard", "Blizzard" } },
+		{ "Thin", { "Thin", "Schmal" } },
+		{ "Bordered", { "Bordered", "Umrandet" } },
+	},
+}
+M["damageMeter.barHeight"] = Slider("meter", 15, 40, 1, "px")
+M["damageMeter.padding"] = Slider("meter", 2, 10, 1, "px")
+M["damageMeter.textSize"] = Slider("meter", 50, 150, 10, "%")
+M["damageMeter.backgroundAlpha"] = Percent("meter", 0, 1, 0.05)
 M["damageMeter.hideWithChat"] = Switch("meter")
 
 -- Action bars ----------------------------------------------------------------------
