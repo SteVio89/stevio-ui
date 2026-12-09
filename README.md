@@ -320,12 +320,6 @@ first login.
 
 | Command | Action |
 | --- | --- |
-| `/sui test 1-40` | Preview the group grid with that many players (e.g. 5, 10, 25, 40); `/sui test` alone turns it off |
-| `/sui loot` | Preview the loot ticker with a few items from your bags |
-| `/sui news` | Show two sample items in the news band |
-| `/sui news test` | Turn the news test mode on or off: a made-up sale every `testInterval` seconds, through the same path as a real one |
-| `/sui rolls` | Preview two roll cards (with an item from your bags) and the roll history with made-up entries |
-| `/sui roll [1-5]` | Simulate group loot rolls without a group: that many drops from your bags, made-up group members roll along, the buttons work but don't really roll; `/sui roll history` shows the simulated results in the history window (not saved) |
 | `/sui bars [name\|number\|next]` | List the action sets or switch to one |
 | `/sui bars missing` | List the actions the active set could not place |
 | `/sui bars forget` | Drop those actions from the active set |
@@ -340,6 +334,18 @@ first login.
 | `/sui export` | Export your current bindings and settings as a profile (also saved to `StevioUIExport` in the WTF folder) |
 | `/sui apply` | Re-apply the profile |
 | `/sui restore` | Restore the settings from before stevio-ui, delete its Edit Mode layout and disable it |
+
+For trying things out and troubleshooting (listed apart on the settings
+window's start page as well):
+
+| Command | Action |
+| --- | --- |
+| `/sui test 1-40` | Preview the group grid with that many players (e.g. 5, 10, 25, 40); `/sui test` alone turns it off |
+| `/sui loot` | Preview the loot ticker with a few items from your bags |
+| `/sui news` | Show two sample items in the news band |
+| `/sui news test` | Turn the news test mode on or off: a made-up sale every `testInterval` seconds, through the same path as a real one |
+| `/sui rolls` | Preview two roll cards (with an item from your bags) and the roll history with made-up entries |
+| `/sui roll [1-5]` | Simulate group loot rolls without a group: that many drops from your bags, made-up group members roll along, the buttons work but don't really roll; `/sui roll history` shows the simulated results in the history window (not saved) |
 
 `/sui` alone opens the settings window, whose start page lists all commands;
 an unknown command lists them in the chat. `config`, `reset`, `export`,
