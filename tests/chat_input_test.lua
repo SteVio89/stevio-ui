@@ -78,7 +78,7 @@ _G.ChatFrameUtil = {
 	SendBNetTell = Stub,
 }
 
-local printed = {}
+local printed, notified = {}, {}
 local events = {}
 local ns = {
 	name = "stevio-ui",
@@ -87,6 +87,9 @@ local ns = {
 	end,
 	Print = function(text)
 		printed[#printed + 1] = text
+	end,
+	Notify = function(text)
+		notified[#notified + 1] = text
 	end,
 	RegisterEvent = function(event, handler)
 		events[event] = handler
@@ -203,6 +206,11 @@ events.ADDON_ACTION_BLOCKED("ADDON_ACTION_BLOCKED", "other-addon", "Foo()")
 check(#printed == 0, "other addons' blocks: nothing")
 events.ADDON_ACTION_FORBIDDEN("ADDON_ACTION_FORBIDDEN", "stevio-ui", "SendChatMessage()")
 check(printed[1] and printed[1]:find("/p, /g or /w Name", 1, true), "blocked in the lockdown: how to send it")
+events.ADDON_ACTION_BLOCKED("ADDON_ACTION_BLOCKED", "stevio-ui", "C_ChatInfo.SendChatMessage()")
+check(#printed == 2, "the namespaced send too")
+events.ADDON_ACTION_BLOCKED("ADDON_ACTION_BLOCKED", "stevio-ui", "Frame:Show()")
+check(#printed == 2, "anything else blocked: no hint about a line")
+check(notified[1] and notified[1]:find("Frame:Show()", 1, true), "only noted, without opening the chat")
 lockdown = false
 
 print("chat input tests passed")

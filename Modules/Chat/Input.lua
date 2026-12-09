@@ -164,15 +164,25 @@ end
 -- ADDON_ACTION_BLOCKED / ADDON_ACTION_FORBIDDEN for us: the client refused a
 -- line typed into Blizzard's box, because what this addon had set on the box
 -- counts as addon code during the lockdown. Picking the target by hand works.
+-- Only a blocked chat send (`action` names the function, e.g.
+-- "C_ChatInfo.SendChatMessage()") gets that hint; anything else blocked
+-- during the lockdown is only noted, without opening the chat on a hint
+-- about lines the player never typed.
 function C.OnActionBlocked(_, addon, action)
 	if addon ~= ns.name or not C.InLockdown() then
 		return
 	end
-	ns.Print(
-		ns.T(
-			"The game didn't send that line during the fight (%s). Start it with /p, /g or /w Name, or press R.",
-			"Das Spiel hat die Zeile im Kampf nicht gesendet (%s). Beginne sie mit /p, /g oder /w Name, oder drücke R."
-		):format(tostring(action))
+	if type(action) == "string" and action:find("SendChatMessage", 1, true) then
+		ns.Print(
+			ns.T(
+				"The game didn't send that line during the fight (%s). Start it with /p, /g or /w Name, or press R.",
+				"Das Spiel hat die Zeile im Kampf nicht gesendet (%s). Beginne sie mit /p, /g oder /w Name, oder drücke R."
+			):format(action)
+		)
+		return
+	end
+	ns.Notify(
+		ns.T("The game blocked %s during the fight.", "Das Spiel hat %s im Kampf blockiert."):format(tostring(action))
 	)
 end
 
