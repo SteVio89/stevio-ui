@@ -30,6 +30,14 @@ need a check in game.
   with hooks on `EnableMouse` / `EnableMouseWheel` keeping it so in between.
 - A Battle.net whisper from someone without account info lands in a channel
   labelled "Battle.net".
+- Lines written straight into Blizzard's chat window show in System (#78):
+  `/raidinfo` without lockouts, an unknown slash command, `/dump 1`, another
+  addon's DEFAULT_CHAT_FRAME:AddMessage. Neither those nor `/played`, the
+  message of the day or `/sui` replies show twice.
+- In a battleground: the players joining at the start show as Blizzard's
+  summary line ("... have joined the battle") instead of one line each.
+- A spam filter addon (ChatFrameUtil.AddMessageEventFilter) hides its lines
+  in Trade here too.
 
 ### Chat during fights (#94)
 Typing now always happens in Blizzard's input box, which sits on the chat's
@@ -55,8 +63,9 @@ input line; our own input is gone.
   encounters, or also in other fights in instances?
 - During the lockdown, party/raid/guild lines show with time, name and text in
   the open chat (and in Main), not as "… (readable after the fight)". Switch
-  channels and back: they still show. The preview lines (chat hidden) still
-  say "… (readable after the fight)". If a line shows only its text without
+  channels and back: they still show; emotes read "Bob waves" in the emote
+  colour, yells in the yell colour. The hidden chat shows no preview line for
+  them, only the badge lights up. If a line shows only its text without
   time and name, the client refused to join hidden text with ours; tell me.
 - A whisper during the lockdown shows in Main tagged "Whisper"; after the
   fight it moves into the whisper channel (and to the end of Main).

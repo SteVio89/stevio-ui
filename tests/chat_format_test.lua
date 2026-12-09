@@ -37,7 +37,21 @@ for name, value in pairs(globals) do
 	_G[name] = value
 end
 
-local ns = loadAddonFile("Modules/Chat/Format.lua", { ChatInternal = {} })
+_G.C_BattleNet = {
+	GetAccountInfoByID = function(bnetID)
+		return bnetID == 7 and { battleTag = "Anna#1234" } or nil
+	end,
+}
+_G.UnitName = function()
+	return "Me"
+end
+local ns = loadAddonFile("Modules/Chat/History.lua", {
+	ChatInternal = {},
+	OwnRealm = function()
+		return "Home"
+	end,
+})
+loadAddonFile("Modules/Chat/Format.lua", ns)
 local C = ns.ChatInternal
 local f = C.formatters
 
@@ -53,11 +67,22 @@ check(f.get("MONSTER_EMOTE", "100% angry", "Ogre") == "100% angry", "NPC text wi
 print("get ok")
 
 -- name: achievements name the player as "%s"
-check(f.name(nil, "%s earned [Thing].", "Bob") == "[Bob<none>] earned [Thing].", "name")
+check(
+	f.name(nil, "%s earned [Thing].", "Bob") == "|Hplayer:Bob-Home|h[Bob<none>]|h earned [Thing].",
+	"name, clickable: " .. f.name(nil, "%s earned [Thing].", "Bob")
+)
+check(f.name(nil, "%s earned [Thing].", "Me") == "[Me<none>] earned [Thing].", "own name not clickable")
+check(
+	f.name(nil, "%s earned.", "Al-Other") == "|Hplayer:Al-Other|h[Al<none>]|h earned.",
+	"another realm's player keeps the realm"
+)
 check(f.name(nil, "%d earned.", "Bob") == "%d earned.", "name keeps text it can't format")
 
 -- guildLoot: "$s" names the player
-check(f.guildLoot(nil, "$s receives [Sword].", "Bob") == "[Bob<none>] receives [Sword].", "guild loot with $s")
+check(
+	f.guildLoot(nil, "$s receives [Sword].", "Bob") == "|Hplayer:Bob-Home|h[Bob<none>]|h receives [Sword].",
+	"guild loot with $s"
+)
 check(f.guildLoot(nil, "Someone receives [Sword].", "Bob") == "Someone receives [Sword].", "guild loot without $s")
 
 check(f.plain(nil, "text") == "text", "plain")
@@ -95,14 +120,23 @@ check(
 _G.ChatFrameUtil = nil
 print("notices ok")
 
--- Battle.net
+-- Battle.net: the friend by BattleTag, never the session's Real ID name.
 local toastDef = { toast = { FRIEND_ONLINE = true } }
-check(f.toast(nil, "FRIEND_ONLINE", "Anna", nil, nil, nil, toastDef) == "Anna has come online.", "toast")
-check(f.toast(nil, "FRIEND_REQUEST", "Anna", nil, nil, nil, toastDef) == nil, "unlisted toast token")
-check(f.toast(nil, "FRIEND_GONE", "Anna", nil, nil, nil, { toast = { FRIEND_GONE = true } }) == nil, "unknown toast")
-check(f.broadcast(nil, "hello", "Anna") == "[Anna]: hello", "broadcast")
-check(f.broadcast(nil, "", "Anna") == nil, "empty broadcast")
-check(f.broadcast(nil, "a\nb         c", "Anna") == "[Anna]: ab    c", "broadcast on one line")
+check(f.toast(nil, "FRIEND_ONLINE", "|Kq1|k", nil, nil, nil, toastDef, 7) == "Anna has come online.", "toast")
+check(
+	f.toast(nil, "FRIEND_ONLINE", "|Kq1|k", nil, nil, nil, toastDef, 8) == "Battle.net has come online.",
+	"toast without account info"
+)
+check(
+	f.toast(nil, "FRIEND_ONLINE", "|Kq1|k", nil, nil, nil, toastDef, SECRET) == "Battle.net has come online.",
+	"secret id"
+)
+check(f.toast(nil, "FRIEND_REQUEST", "Anna", nil, nil, nil, toastDef, 7) == nil, "unlisted toast token")
+check(f.toast(nil, "FRIEND_GONE", "Anna", nil, nil, nil, { toast = { FRIEND_GONE = true } }, 7) == nil, "unknown toast")
+check(f.broadcast(nil, "hello", "|Kq1|k", nil, nil, nil, nil, 7) == "[Anna]: hello", "broadcast")
+check(not f.broadcast(nil, "hello", "|Kq1|k", nil, nil, nil, nil, 8):find("|K", 1, true), "broadcast without the name")
+check(f.broadcast(nil, "", "Anna", nil, nil, nil, nil, 7) == nil, "empty broadcast")
+check(f.broadcast(nil, "a\nb         c", "Anna", nil, nil, nil, nil, 7) == "[Anna]: ab    c", "broadcast on one line")
 check(f.broadcastInform(nil, "hello") == "Broadcast sent.", "broadcast inform")
 check(f.broadcastInform(nil, "") == nil, "empty broadcast inform")
 print("battle.net ok")
@@ -117,7 +151,11 @@ check(
 		{ format = "toast", toast = { FRIEND_ONLINE = true } },
 		"BN_INLINE_TOAST_ALERT",
 		"FRIEND_ONLINE",
-		"Anna"
+		"|Kq1|k",
+		nil,
+		nil,
+		nil,
+		7
 	) == "Anna has come online.",
 	"format line passes the definition"
 )

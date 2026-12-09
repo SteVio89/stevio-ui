@@ -210,18 +210,14 @@ function C.PickMainTarget(key)
 	C.RefreshSidebar()
 end
 
+-- The next or previous channel as the sidebar lists them.
 function C.CycleChannel(step)
 	if not C.store then
 		return
 	end
-	local channels = C.store:Sorted(config.kindOrder)
-	local keys = {}
-	for i, channel in ipairs(channels) do
-		keys[i] = channel.key
-	end
-	local index = ns.ChatHistory.NextIndex(keys, state.selected, step)
-	if index then
-		C.Select(keys[index])
+	local key = C.CycleKey(C.SidebarEntries(C.store:Sorted(config.kindOrder)), state.selected, step)
+	if key then
+		C.Select(key)
 	end
 end
 
@@ -266,28 +262,27 @@ function ns.PreviousChatChannel()
 	C.CycleChannel(-1)
 end
 
--- /sui chat: what the channel store holds, to check messages arrive at all.
-local function PrintChannels()
-	local channels = C.store:Sorted(config.kindOrder)
-	ns.Print(ns.T("%d chat channels", "%d Chatkanäle"):format(#channels))
-	for _, channel in ipairs(channels) do
-		ns.PrintLine(
-			ns.T("  %s%s|r [%s] %d messages, %d unread%s", "  %s%s|r [%s] %d Nachrichten, %d ungelesen%s"):format(
-				C.ColorCode(C.ChannelColor(channel)),
-				C.Label(channel),
-				channel.key,
-				#channel.messages,
-				C.Unread(channel),
-				channel.key == state.selected and ns.T(" (selected)", " (ausgewählt)") or ""
-			)
-		)
-	end
+-- The chat's width is a share of the screen (`widthFraction`), which a
+-- change of UI scale or window size changes; the copy view follows the
+-- message area by itself. Blizzard's own (invisible) chat window keeps the
+-- size written into the Edit Mode layout at login.
+function C.ApplyWidth()
+	local width = C.ChatWidth()
+	C.ui.frame:SetWidth(width)
+	C.SetPreviewWidth(width)
+end
+
+local function ApplyWidthSoon()
+	-- A frame later, once UIParent has its new size (as in Notch.lua).
+	C_Timer.After(0, C.ApplyWidth)
 end
 
 function Chat:OnEnable()
 	StevioUIChatHistory = StevioUIChatHistory or {}
 	C.store = ns.ChatHistory.New(StevioUIChatHistory, config.historyLimit, config.main.enabled)
-	-- Say and Yell before they became Nearby (#50).
+	-- One-time clean-ups of older saved history, run on every enable: they find
+	-- nothing once done and are cheap, so they stay for characters not logged
+	-- in since. Say and Yell before they became Nearby (#50).
 	C.store:MergeInto({ "say", "yell" }, "nearby", { kind = "nearby", chatType = "SAY" })
 	-- Battle.net account ids from an earlier session may belong to someone else
 	-- now; channels without a BattleTag can't look theirs up again, so they lose it.
@@ -296,6 +291,9 @@ function Chat:OnEnable()
 			channel.bnetID = nil
 		end
 	end
+	-- Battle.net notices were saved with the session's Real ID name before
+	-- they named friends by BattleTag.
+	C.store:ForgetRealIDNames(ns.ChatHistory.BATTLE_NET_LABEL)
 	-- Turned off, Main keeps its history until deleted with `x`.
 	if config.main.enabled then
 		C.store:Ensure(config.main.key, config.main)
@@ -308,10 +306,12 @@ function Chat:OnEnable()
 	for event in pairs(config.events) do
 		ns.RegisterEvent(event, C.OnChatMessage)
 	end
-	ns.RegisterSlashCommand("chat", PrintChannels)
 	hooksecurefunc("print", C.OnPrint)
+	ns.RegisterEvent("UI_SCALE_CHANGED", ApplyWidthSoon)
+	ns.RegisterEvent("DISPLAY_SIZE_CHANGED", ApplyWidthSoon)
 
 	C.SetupBlizzardChat()
+	C.SetupChatFrameCapture()
 	C.SetupInput()
 	C.SetupNotices()
 	C.SetupLockdown()

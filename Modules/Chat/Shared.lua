@@ -55,8 +55,21 @@ function C.ChannelColor(channel)
 	return C.TypeColor(channel.chatType)
 end
 
-function C.ColorCode(r, g, b)
-	return ("|cff%02x%02x%02x"):format(r * 255, g * 255, b * 255)
+-- "|cffrrggbb" for a color given as r, g, b.
+C.ColorCode = RGBToColorCode
+
+-- `text` in capitals. string.upper only knows ASCII letters, so the accented
+-- Latin letters (ä, é, ...: two bytes, 0xC3 0xA0-0xBE in UTF-8) are raised
+-- to their capitals (0xC3 0x80-0x9E) here; ÷ (0xC3 0xB7) has none, ß stays.
+function C.Upper(text)
+	return (
+		text:upper():gsub("\195([\160-\190])", function(byte)
+			if byte == "\183" then
+				return nil
+			end
+			return "\195" .. string.char(byte:byte() - 32)
+		end)
+	)
 end
 
 -- Color code of time stamps and date lines; the theme's faint text color once
@@ -78,6 +91,15 @@ local function Sender(entry, text)
 	return entry.player and History.PlayerLink(entry.player, text) or text
 end
 
+-- An emote ("Bob waves", `emote`) or yelled line ("Bob: Run!", `tint` the
+-- chat type whose color it takes) colored as a whole, in the emote color
+-- unless tinted. Joined with `..` only, so it also takes the hidden text of
+-- the chat lockdown (C.LiveText).
+function C.TintedBody(sender, text, emote, tint, color)
+	local body = sender and (sender .. (emote and " " or ": ") .. text) or text
+	return C.ColorCode(color(tint or "EMOTE")) .. body .. "|r"
+end
+
 -- A message line of `channel` as shown in the channel view:
 -- "time [channel] sender: text"; the channel only shows in "Other" and Main
 -- (where a click on it writes to that channel), the sender
@@ -87,29 +109,51 @@ end
 -- lines (`tint`) in the yell color.
 -- Returns the line and its base color: finished lines without a sender (loot,
 -- NPC, system, ...) take their kind's chat color, like in Blizzard's chat;
--- System lines stored before they carried a kind count as SYSTEM.
+-- System lines stored before they carried a kind count as SYSTEM, also in a
+-- heading's view.
 -- `color(chatType)` gives a chat type's color (C.TypeColor).
 function C.FormatEntry(channel, entry, color)
 	local stamp = C.GREY .. (entry.time and C.Time(entry.time) or "--:--") .. "|r"
-	local colorType = entry.colorType or (channel.kind == "system" and not entry.sender and "SYSTEM")
+	local system = channel.kind == "system" or entry.sourceType == "SYSTEM"
+	local colorType = entry.colorType or (system and not entry.sender and "SYSTEM")
 	if colorType then
-		return History.Line(entry, stamp), color(colorType)
+		-- In a heading's view (the log) the tag opens its channel, as below.
+		local source = entry.source and entry.sourceKey and History.ChannelLink(entry.sourceKey, entry.source)
+		return History.Line(entry, stamp, source), color(colorType)
 	end
 	local source = entry.source and (C.ColorCode(color(entry.sourceType or channel.chatType)) .. entry.source .. "|r")
 	if source and entry.sourceKey then
 		source = History.ChannelLink(entry.sourceKey, source)
 	end
 	if entry.emote or entry.tint then
-		local body = entry.sender and (Sender(entry, entry.sender) .. (entry.emote and " " or ": ") .. entry.text)
-			or entry.text
 		local tag = source and (" [" .. source .. "]") or ""
-		return stamp .. tag .. " " .. C.ColorCode(color(entry.tint or "EMOTE")) .. body .. "|r"
+		local sender = entry.sender and Sender(entry, entry.sender)
+		return stamp .. tag .. " " .. C.TintedBody(sender, entry.text, entry.emote, entry.tint, color)
 	end
 	-- In Main and "Other" the sender takes the color of the channel the line
 	-- came from, so names stand out from the white text there too.
 	local senderType = entry.sourceType or channel.chatType
 	local sender = entry.sender and Sender(entry, C.ColorCode(color(senderType)) .. entry.sender .. "|r")
 	return History.Line(entry, stamp, source, sender)
+end
+
+-- A line kept during the chat lockdown (`entry`, its placeholder) with its
+-- hidden text `live` ({ text, sender, emote, tint }, see Receive.lua), worded
+-- like C.FormatEntry words the line once it can be read. The hidden text and
+-- sender can only be joined to the rest with `..`, not read or compared.
+function C.LiveText(channel, entry, live, color)
+	local text = C.GREY .. C.Time(entry.time) .. "|r"
+	local sourceColor = C.ColorCode(color(entry.sourceType or channel.chatType))
+	if entry.source then
+		text = text .. " [" .. sourceColor .. entry.source .. "|r]"
+	end
+	if live.emote or live.tint then
+		return text .. " " .. C.TintedBody(live.sender, live.text, live.emote, live.tint, color)
+	end
+	if live.sender then
+		text = text .. " " .. sourceColor .. live.sender .. "|r:"
+	end
+	return text .. " " .. live.text
 end
 
 -- Names of the fixed channels, in the client's language; the saved label
@@ -263,6 +307,43 @@ function C.PreviewOverflow(heights, available)
 	return 0
 end
 
+-- What the badge's tooltip lists (#96): the unread lines of `channels` (in
+-- sidebar order) by channel kind, { kind, label, count, channel } in that
+-- order, `channel` the first of its kind with unread lines (for its color).
+-- Main is left out (its lines are counted in their channels), and chat
+-- channels count together, as under the sidebar's headings.
+local KIND_LABELS = {
+	group = { "Group", "Gruppe" },
+	guild = { "Guild", "Gilde" },
+	community = { "Communities", "Communities" },
+	whisper = { "Whispers", "Flüstern" },
+	nearby = { "Nearby", "In der Nähe" },
+	public = { "Channels", "Kanäle" },
+	npc = { "NPC", "NPC" },
+	progress = { "Loot & Progress", "Beute & Fortschritt" },
+	system = { "System", "System" },
+	notices = { "Notices", "Meldungen" },
+}
+
+function C.UnreadByKind(channels)
+	local list, byKind = {}, {}
+	for _, channel in ipairs(channels) do
+		local kind = channel.kind == "other" and "public" or channel.kind
+		local count = not C.IsMain(channel.key) and channel.unread or 0
+		if count > 0 then
+			local item = byKind[kind]
+			if not item then
+				local names = KIND_LABELS[kind]
+				item = { kind = kind, label = names and ns.T(names[1], names[2]) or kind, count = 0, channel = channel }
+				byKind[kind] = item
+				list[#list + 1] = item
+			end
+			item.count = item.count + count
+		end
+	end
+	return list
+end
+
 -- The sidebar's sections ----------------------------------------------------
 
 -- Chat channels (grouped by name) and the read-only log channels each come
@@ -320,6 +401,33 @@ function C.SidebarEntries(channels)
 		end
 	end
 	return entries
+end
+
+-- The channel `step` (1: next, -1: previous) rows on from `selected` in the
+-- sidebar's order (`entries`, see C.SidebarEntries), wrapping around, so the
+-- channel keys go down the list as it shows. Headings are passed over; from a
+-- heading's view the next channel is the first under it, the previous the
+-- last above it. nil without channels.
+function C.CycleKey(entries, selected, step)
+	local keys, position = {}, nil
+	for _, entry in ipairs(entries) do
+		if entry.channel then
+			keys[#keys + 1] = entry.channel.key
+			if entry.channel.key == selected then
+				position = #keys
+			end
+		elseif selected ~= nil and entry.group == selected then
+			-- As if on the channel above it (next) or below it (previous).
+			position = step > 0 and #keys or #keys + 1
+		end
+	end
+	if #keys == 0 then
+		return nil
+	end
+	if not position then
+		return keys[History.NextIndex(keys, selected, step)]
+	end
+	return keys[(position - 1 + step) % #keys + 1]
 end
 
 -- A click on a heading opens all channels under it as one (#78): the lines

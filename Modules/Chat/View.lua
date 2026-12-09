@@ -12,9 +12,9 @@ local function DayLine(entry)
 end
 
 -- A line kept during the chat lockdown, with its hidden text shown live
--- (#94, see Receive.lua): "time [channel] sender: text". The text and sender
--- can only be joined to the rest, not read; should the client refuse even
--- that, the text shows on its own. Returns nil for other lines.
+-- (#94, see Receive.lua and C.LiveText). Should the client refuse even
+-- joining the hidden text to the rest, the text shows on its own. Returns nil
+-- for other lines.
 local function LiveLine(channel, entry)
 	local live = entry.pending and C.LiveLine(entry.pending)
 	if not live then
@@ -24,18 +24,7 @@ local function LiveLine(channel, entry)
 	if live.colorType then
 		r, g, b = C.TypeColor(live.colorType)
 	end
-	local ok, line = pcall(function()
-		local text = C.GREY .. C.Time(entry.time) .. "|r"
-		if entry.source then
-			local color = C.ColorCode(C.TypeColor(entry.sourceType or channel.chatType))
-			text = text .. " [" .. color .. entry.source .. "|r]"
-		end
-		if live.sender then
-			local color = C.ColorCode(C.TypeColor(entry.sourceType or channel.chatType))
-			text = text .. " " .. color .. live.sender .. "|r:"
-		end
-		return text .. " " .. live.text
-	end)
+	local ok, line = pcall(C.LiveText, channel, entry, live, C.TypeColor)
 	return ok and line or live.text, r, g, b
 end
 
@@ -78,6 +67,11 @@ function C.RenderMessages(channel)
 	if not channel then
 		return
 	end
+	-- Room for every stored line and a date line before each: a heading's
+	-- view (#78) holds the lines of all its channels, also those that arrive
+	-- while it is open.
+	local channels = channel.members and math.max(1, #channel.members) or 1
+	messages:SetMaxLines(channels * config.historyLimit * 2)
 	local previous
 	for _, entry in ipairs(channel.messages) do
 		C.ShowEntry(channel, previous, entry)
@@ -280,7 +274,7 @@ function C.RefreshSidebar()
 			ui.headings[headingCount] = heading
 			heading.key = entry.group
 			heading.selected = entry.group == C.state.selected
-			heading.text:SetText(entry.header:upper())
+			heading.text:SetText(C.Upper(entry.header))
 			heading.highlight:SetShown(heading.selected)
 			heading.marker:SetShown(heading.selected)
 			UpdateHeadingColor(heading)
@@ -334,7 +328,17 @@ function C.RefreshInput()
 	local active = C.state.typing and ACTIVE_CHAT_EDIT_BOX
 	input.hint:SetText(C.InputHint(C.Selected(), C.InLockdown()))
 	input.hint:SetShown(not active)
-	local info = active and ChatTypeInfo[active:GetChatType() or ""]
+	local info
+	if active then
+		local chatType = active:GetChatType()
+		-- A chat channel in its own color, like Blizzard's box header and the
+		-- sidebar row: Blizzard sets the box's channel target to its number.
+		local number = chatType == "CHANNEL" and active:GetChannelTarget()
+		info = number and ChatTypeInfo["CHANNEL" .. number]
+		if not (info and info.r) then
+			info = ChatTypeInfo[chatType or ""]
+		end
+	end
 	if info and info.r then
 		input.border:SetColor(info.r, info.g, info.b)
 	else
@@ -386,13 +390,8 @@ local function CreateMessages(frame)
 	lines:SetPoint("BOTTOMRIGHT", ui.input, "TOPRIGHT", 0, config.inputClipGap)
 	messages:EnableMouseWheel(true)
 	messages:SetScript("OnMouseWheel", function(self, delta)
-		for _ = 1, config.scrollStep do
-			if delta > 0 then
-				self:ScrollUp()
-			else
-				self:ScrollDown()
-			end
-		end
+		-- Wheel up (delta > 0) scrolls back, like ScrollUp.
+		self:ScrollByAmount(delta * config.scrollStep)
 	end)
 	messages:SetHyperlinksEnabled(true)
 	-- A click on a channel tag in Main writes to that channel, in a heading's

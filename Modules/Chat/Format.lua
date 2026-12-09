@@ -1,13 +1,15 @@
 local _, ns = ...
 
 local C = ns.ChatInternal
+local History = ns.ChatHistory
 
 -- Messages without a sender of their own (system notices, NPC speech, loot,
 -- achievements, ...) are stored as one finished line, worded like Blizzard's
 -- chat words them. `def.format` in config.events names the formatter.
 -- Each gets the chat type (event name without CHAT_MSG_), the message text,
--- the sender and the channel arguments; it returns the line, or nil when the
--- message isn't shown at all.
+-- the sender, the channel arguments, the channel definition and the
+-- Battle.net account id; it returns the line, or nil when the message isn't
+-- shown at all.
 
 local formatters = {}
 C.formatters = formatters -- for the tests
@@ -45,9 +47,25 @@ function formatters.get(chatType, text, sender)
 	return format(prefix, sender) .. text
 end
 
+-- "[Name]" as achievement and guild loot lines name the player, clickable
+-- like a sender's name (a whisper, or the menu on right click; Blizzard links
+-- it too), unless it is the player's own.
+local function NameTag(sender)
+	local tag = "[" .. PlayerName(sender) .. "]"
+	if not sender or sender == "" then
+		return tag
+	end
+	local realm = ns.OwnRealm()
+	local full = History.FullName(sender, realm)
+	if full == History.FullName(UnitName("player"), realm) then
+		return tag
+	end
+	return History.PlayerLink(full, tag)
+end
+
 -- Achievements name the player as "%s" inside the text.
 function formatters.name(_, text, sender)
-	local ok, line = pcall(format, text, "[" .. PlayerName(sender) .. "]")
+	local ok, line = pcall(format, text, NameTag(sender))
 	return ok and line or text
 end
 
@@ -57,7 +75,7 @@ function formatters.guildLoot(_, text, sender)
 	if not from then
 		return text
 	end
-	return text:sub(1, from - 1) .. "[" .. PlayerName(sender) .. "]" .. text:sub(to + 1)
+	return text:sub(1, from - 1) .. NameTag(sender) .. text:sub(to + 1)
 end
 
 function formatters.ignored(_, _, sender)
@@ -109,21 +127,34 @@ function formatters.noticeUser(_, token, sender, channelName, otherPlayer, chann
 	return format(template, channelIndex, channelName, sender)
 end
 
--- Battle.net notices arrive as a token (e.g. "FRIEND_ONLINE") plus the friend's
--- name; Blizzard's text for it is a global. Only the tokens listed in
--- `def.toast` are shown, others (requests, pending) take different arguments.
-function formatters.toast(_, token, sender, _, _, _, def)
-	local template = def.toast[token] and _G["BN_INLINE_TOAST_" .. token]
-	return template and format(template, sender)
+-- The sender of Battle.net notices is the friend's Real ID name (|K...|k),
+-- which only holds within a session: a saved line would name someone else
+-- after a relog. They are named by BattleTag instead, as their whisper
+-- channels are (History.Route), or neutrally when that can't be looked up.
+local function BattleNetName(bnetID)
+	local info = bnetID and not issecretvalue(bnetID) and C_BattleNet.GetAccountInfoByID(bnetID)
+	local battleTag = info and info.battleTag
+	if type(battleTag) == "string" and battleTag ~= "" then
+		return History.BattleTagName(battleTag)
+	end
+	return History.BATTLE_NET_LABEL
 end
 
-function formatters.broadcast(_, text, sender)
+-- Battle.net notices arrive as a token (e.g. "FRIEND_ONLINE") plus the friend;
+-- Blizzard's text for it is a global. Only the tokens listed in `def.toast`
+-- are shown, others (requests, pending) take different arguments.
+function formatters.toast(_, token, _, _, _, _, def, bnetID)
+	local template = def.toast[token] and _G["BN_INLINE_TOAST_" .. token]
+	return template and format(template, BattleNetName(bnetID))
+end
+
+function formatters.broadcast(_, text, _, _, _, _, _, bnetID)
 	if text == "" then
 		return nil
 	end
 	-- Cleaned up like Blizzard's chat does, so a broadcast stays on one line.
 	text = RemoveNewlines((RemoveExtraSpaces(text)))
-	return format(BN_INLINE_TOAST_BROADCAST, "[" .. sender .. "]", text)
+	return format(BN_INLINE_TOAST_BROADCAST, "[" .. BattleNetName(bnetID) .. "]", text)
 end
 
 function formatters.broadcastInform(_, text)
@@ -135,9 +166,9 @@ end
 
 -- Returns the finished line for a message of `def`, or nil when it isn't shown.
 -- A formatter failing (a missing global string) falls back to the raw text.
-function C.FormatLine(def, chatType, text, sender, channelName, otherPlayer, channelIndex)
+function C.FormatLine(def, chatType, text, sender, channelName, otherPlayer, channelIndex, bnetID)
 	local formatter = formatters[def.format]
-	local ok, line = pcall(formatter, chatType, text, sender, channelName, otherPlayer, channelIndex, def)
+	local ok, line = pcall(formatter, chatType, text, sender, channelName, otherPlayer, channelIndex, def, bnetID)
 	if not ok then
 		return text
 	end

@@ -206,4 +206,46 @@ C.Update()
 ns.ToggleChat()
 check(#heard == 2 and heard[1] == false and heard[2] == true, "chat visibility announced on change only")
 
+-- Deleting the open channel goes back to where the chat opens (Main); other
+-- channels leave the open one alone.
+do
+	local deleted = {}
+	C.store = {
+		Delete = function(_, key)
+			deleted[#deleted + 1] = key
+			return key ~= "guild"
+		end,
+		Ensure = function(_, key, opts)
+			C.store.ensured = { key = key, opts = opts }
+		end,
+	}
+	Reset()
+	state.selected = "whisper:Bob"
+	C.DeleteChannel("whisper:Bob")
+	check(state.selected == "main", "deleting the open channel opens Main")
+	C.DeleteChannel("party")
+	check(state.selected == "main" and #deleted == 2, "deleting another channel keeps the open one")
+	C.DeleteChannel("guild")
+	check(state.selected == "main", "a channel that can't be deleted changes nothing")
+
+	-- A click on a name opens the whisper channel with them and starts typing.
+	ns.ChatHistory = {
+		WhisperKey = function(name)
+			return "whisper:" .. name
+		end,
+	}
+	_G.Ambiguate = function(name)
+		return (name:gsub("%-.*", ""))
+	end
+	Reset()
+	typingStarted = 0
+	C.OpenWhisper("Bob-Realm")
+	local ensured = C.store.ensured
+	check(ensured.key == "whisper:Bob-Realm" and ensured.opts.target == "Bob-Realm", "the whisper channel exists")
+	check(ensured.opts.label == "Bob" and ensured.opts.kind == "whisper", "labelled by name")
+	check(state.selected == "whisper:Bob-Realm" and not C.hidden and state.manual, "opened by hand on it")
+	check(typingStarted >= 1, "typing into it")
+	C.store = nil
+end
+
 print("chat_visibility_test: ok")

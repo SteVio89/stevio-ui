@@ -72,9 +72,9 @@ function C.CreateCopyView(frame)
 			scroll:SetVerticalScroll(y + h - height)
 		end
 	end)
-	-- Ctrl+C is the end of the job: close once copied.
+	-- Ctrl+C (Cmd+C on a Mac) is the end of the job: close once copied.
 	edit:SetScript("OnKeyDown", function(_, key)
-		if key == "C" and IsControlKeyDown() then
+		if key == "C" and (IsControlKeyDown() or IsMetaKeyDown()) then
 			C_Timer.After(0, function()
 				copy:Hide()
 			end)
@@ -83,11 +83,16 @@ function C.CreateCopyView(frame)
 	copy:SetScript("OnHide", function()
 		edit:ClearFocus()
 	end)
+	-- Hiding the chat closes it: a child frame stays "shown" while its parent
+	-- is hidden, which kept the chat from hiding by itself and laid the old
+	-- transcript over new lines when it showed again.
+	frame:HookScript("OnHide", function()
+		copy:Hide()
+	end)
 	copy.edit = edit
 	ui.copy = copy
 
 	local button = CreateFrame("Button", nil, frame)
-	button:SetHeight(config.rowHeight)
 	button:SetPoint("TOPRIGHT", -6, 0)
 	button.text = ns.CreateFontString(button, config.sidebarFontSize - 3, "CENTER")
 	button.text:SetAllPoints()

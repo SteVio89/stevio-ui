@@ -33,6 +33,9 @@ check(C.Label({ key = "party", label = "Saved" }) == "Party", "fixed channels ar
 check(C.Label({ key = "progress", label = "x" }) == "Loot & Progress", "progress label")
 check(C.Label({ key = "whisper:Bob", label = "Bob" }) == "Bob", "other channels keep their saved label")
 check(C.Time(5) == "t5" and C.Day(5) == "d5", "time and day")
+check(C.Upper("Kanäle") == "KANÄLE", "umlauts in capitals: " .. C.Upper("Kanäle"))
+check(C.Upper("öüé àç") == "ÖÜÉ ÀÇ", "accented letters")
+check(C.Upper("straße ÷") == "STRAßE ÷", "ß and ÷ stay")
 print("labels ok")
 
 -- The background's opacity (#69) and the preview lines.
@@ -159,6 +162,22 @@ do
 	line, r, g, b = C.FormatEntry({ kind = "system" }, { time = 5, text = "Old." }, color)
 	check(line == grey .. "t5|r Old." and r == 1 and g == 1 and b == 1, "old system lines count as SYSTEM")
 
+	-- In the log's view (#78) finished lines link their channel too.
+	local log = { kind = "group", key = "group:log" }
+	line, r = C.FormatEntry(log, {
+		time = 5,
+		text = "Loot.",
+		colorType = "LOOT",
+		source = "Loot",
+		sourceKey = "progress",
+		sourceType = "LOOT",
+	}, color)
+	check(line == grey .. "t5|r [|Haddon:stevioui:channel:progress|hLoot|h] Loot." and r == 1, "log tag: " .. line)
+	local _, sr = C.FormatEntry(log, { time = 5, text = "Old.", source = "System", sourceType = "SYSTEM" }, function()
+		return 0.5, 0.5, 0.5
+	end)
+	check(sr == 0.5, "old system lines keep their color in the log")
+
 	line = C.FormatEntry(party, { time = 5, sender = "Bob", text = "waves.", emote = true }, color)
 	check(line == grey .. "t5|r |cff0000ffBob waves.|r", "emote: " .. line)
 	line = C.FormatEntry(party, { time = 5, text = "Bob dances.", emote = true }, color)
@@ -208,6 +227,17 @@ do
 		line == grey .. "t5|r [|Haddon:stevioui:channel:party|h|cffff0000Party|r|h] |cffff0000Bob|r: hi",
 		"line in Main links its channel: " .. line
 	)
+
+	-- Lines shown live during the chat lockdown read as they will once stored (#94).
+	local placeholder = { time = 5, pending = 3, text = "…", source = "Nearby", sourceType = "PARTY" }
+	line = C.LiveText(party, placeholder, { text = "waves.", sender = "Bob", emote = true }, color)
+	check(line == grey .. "t5|r [|cffff0000Nearby|r] |cff0000ffBob waves.|r", "live emote: " .. line)
+	line = C.LiveText(party, { time = 5, pending = 3 }, { text = "hi", sender = "Bob" }, color)
+	check(line == grey .. "t5|r |cffff0000Bob|r: hi", "live line: " .. line)
+	line = C.LiveText(party, { time = 5, pending = 3 }, { text = "Run!", sender = "Bob", tint = "GUILD" }, color)
+	check(line == grey .. "t5|r |cff00ff00Bob: Run!|r", "live yell: " .. line)
+	line = C.LiveText(party, { time = 5, pending = 3 }, { text = "Loot." }, color)
+	check(line == grey .. "t5|r Loot.", "live finished line: " .. line)
 end
 print("lines ok")
 
@@ -304,6 +334,20 @@ do
 	}
 	check(table.concat(lines, "|") == table.concat(expected, "|"), "sidebar sections: " .. table.concat(lines, "|"))
 	check(entries[4].channel.key == "c1", "zone rows keep their channel")
+
+	-- The next/previous channel keys go down the sidebar, not the store's order.
+	check(C.CycleKey(entries, "c1", 1) == "c4", "next of a zone row: the zone below it")
+	check(C.CycleKey(entries, "c4", 1) == "c2", "then into the next heading")
+	check(C.CycleKey(entries, "c4", -1) == "c1", "previous")
+	check(C.CycleKey(entries, "system", 1) == "main" and C.CycleKey(entries, "main", -1) == "system", "wraps")
+	check(C.CycleKey(entries, "group:channels", 1) == "c2", "from a heading: the first channel under it")
+	check(C.CycleKey(entries, "group:channels", -1) == "c4", "or the last above it")
+	check(C.CycleKey(entries, "group:name:general", -1) == "guild", "a heading's previous")
+	check(
+		C.CycleKey(entries, "gone", 1) == "main" and C.CycleKey(entries, nil, -1) == "system",
+		"unknown: first or last"
+	)
+	check(C.CycleKey({}, "main", 1) == nil, "no channels")
 	check(#C.SidebarEntries({}) == 0, "no channels, no headings")
 	check(C.SplitChannelLabel("Trade") == nil, "no zone")
 	local base, zone = C.SplitChannelLabel("General - Stormwind City")
@@ -366,5 +410,30 @@ do
 	C.state.selected, C.store = nil, nil
 end
 print("heading views ok")
+
+-- The badge's tooltip: unread lines by kind of channel (#96).
+do
+	local function Channel(kind, key, unread)
+		return { kind = kind, key = key, unread = unread }
+	end
+	local list = C.UnreadByKind({
+		Channel("main", "main", 9),
+		Channel("guild", "guild", 2),
+		Channel("whisper", "whisper:Bob", 1),
+		Channel("whisper", "whisper:Al", 0),
+		Channel("whisper", "whisper:Cy", 3),
+		Channel("public", "c1", 4),
+		Channel("other", "c2", 1),
+		Channel("system", "system", 0),
+	})
+	local lines = {}
+	for _, item in ipairs(list) do
+		lines[#lines + 1] = item.label .. "=" .. item.count
+	end
+	check(table.concat(lines, " ") == "Guild=2 Whispers=4 Channels=5", "unread by kind: " .. table.concat(lines, " "))
+	check(list[2].channel.key == "whisper:Bob", "colored like its first unread channel")
+	check(#C.UnreadByKind({ Channel("guild", "guild", 0) }) == 0, "nothing unread")
+end
+print("badge tooltip ok")
 
 print("chat shared tests passed")

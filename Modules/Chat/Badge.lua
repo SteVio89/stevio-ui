@@ -9,7 +9,25 @@ local C = ns.ChatInternal
 
 local badge
 
+-- On hover: how many lines are unread, by kind of channel (#96).
+local function ShowTooltip(owner)
+	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+	GameTooltip:SetText(ns.T("Chat", "Chat"))
+	local list = C.UnreadByKind(C.store:Sorted(config.kindOrder))
+	for _, item in ipairs(list) do
+		local r, g, b = C.ChannelColor(item.channel)
+		GameTooltip:AddDoubleLine(item.label, item.count, r, g, b, 1, 1, 1)
+	end
+	if #list == 0 then
+		GameTooltip:AddLine(ns.T("No unread messages", "Keine ungelesenen Nachrichten"), 1, 1, 1)
+	end
+	GameTooltip:Show()
+end
+
 function C.UpdateBadge()
+	if GameTooltip:IsOwned(badge) then
+		ShowTooltip(badge)
+	end
 	for _, segment in ipairs(config.badge.segments) do
 		local texture = badge.segments[segment.category]
 		local glow = badge.glows[segment.category]
@@ -51,5 +69,7 @@ function C.CreateBadge()
 		glow:Hide()
 		button.glows[segment.category] = glow
 	end
+	button:SetScript("OnEnter", ShowTooltip)
+	button:SetScript("OnLeave", GameTooltip_Hide)
 	badge = button
 end

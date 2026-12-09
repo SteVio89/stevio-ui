@@ -169,6 +169,10 @@ do
 	local left = lockdownStore:Get("party").messages[3]
 	check(left.text == "unreadable" and not left.pending and left.time == 4, "leftover placeholder marked")
 	check(not lockdownStore:Fill("party", 79, { text = "x" }), "forgotten placeholder isn't filled")
+
+	lockdownStore:Add("party", party, { time = 5, text = "|Kq3|k has come online." }, false)
+	lockdownStore:ForgetRealIDNames("Battle.net")
+	check(lockdownStore:Get("party").messages[4].text == "Battle.net has come online.", "saved Real ID name dropped")
 end
 print("placeholders ok")
 

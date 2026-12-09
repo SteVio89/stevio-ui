@@ -140,11 +140,17 @@ until it is needed, and as much as possible can be done from the keyboard.
   - "NPC" collects NPC and boss speech, "Loot & Progress" loot (also other
     players'), money, currencies, XP, honor, reputation, skill-ups,
     achievements and level-ups, and "System" everything else Blizzard's chat
-    shows (players coming online or going offline, AFK replies, channel
-    notices, ...) together with addon output: `/sui` replies open that
-    channel, other addons' output only counts as unread. "Notices" keeps
+    shows (players coming online or going offline, Battle.net friends named
+    by their BattleTag, AFK replies, channel notices, `/raidinfo` without
+    lockouts, the battleground's summary of who joined or left, ...) together
+    with addon output (also lines written straight into Blizzard's chat
+    window): `/sui` replies open that channel, other addons' output only
+    counts as unread. "Notices" keeps
     what other players craft nearby out of System: it never counts as unread
     or opens the chat. These four are read-only and coloured like Blizzard's chat.
+    Like in Blizzard's chat, message filters (Blizzard's own and other
+    addons' spam filters) can hide or change a line; lines hidden from addons
+    during the chat lockdown aren't filtered.
 
   The boxed input line at the bottom of the channel view writes to the shown
   channel; while empty it says where to ("Write to Bob ..."). Typing (Enter,
@@ -169,7 +175,8 @@ until it is needed, and as much as possible can be done from the keyboard.
   and community channels, NPC, Loot & Progress and System only count as unread
   unless their lines show in Main. Hidden by default, toggled by key or by the badge at the left
   screen edge, whose three segments light up on new whispers, group (party,
-  raid, instance) or guild messages. A new message doesn't pop up the hidden
+  raid, instance) or guild messages; hovering it lists the unread lines by
+  kind of channel. A new message doesn't pop up the hidden
   chat: it shows for a few seconds as a line of text where the chat sits,
   without a background (up to three, the newest at the bottom; a long message
   wraps, and older ones drop out once they no longer fit where the chat sits;
@@ -357,7 +364,6 @@ first login.
 | `/sui players reset` | Empty the player database (asks first) |
 | `/sui notes [item link]` | Toggle the notes window, or edit the note of that item |
 | `/sui wardrobe [set]` | List the wardrobe's sets, or put that set on |
-| `/sui chat` | List the chat channels with message and unread counts |
 | `/sui errors` | Show stevio-ui's logged Lua errors, kept across sessions (`/sui errors clear` empties the log) |
 | `/sui config` | Open the settings window (so does `/sui` alone) |
 | `/sui reset` | Reset all options to the defaults in code |

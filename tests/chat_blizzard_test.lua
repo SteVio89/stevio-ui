@@ -62,7 +62,9 @@ _G.ChatFrameUtil = {
 		box:SetAlpha(1)
 	end,
 	DeactivateChat = function(box)
-		_G.ACTIVE_CHAT_EDIT_BOX = nil
+		if _G.ACTIVE_CHAT_EDIT_BOX == box then
+			_G.ACTIVE_CHAT_EDIT_BOX = nil
+		end
 		box:SetAlpha(0.35)
 	end,
 }
@@ -72,7 +74,7 @@ _G.Enum = {
 }
 
 local ns = {
-	config = { chat = { showBlizzardChat = false, height = 300 } },
+	config = { chat = { height = 300 } },
 	layout = { chat = { point = "TOPLEFT" } },
 	ChatInternal = { state = {}, ui = {} },
 	SetEditModeSystem = Stub,
@@ -117,6 +119,11 @@ ChatFrameUtil.ActivateChat(editBox)
 check(#started == 1, "focused again while typing: still the same line")
 
 C.state.mainTarget = "guild"
+-- Another box deactivated while typing (a whisper window opening): Blizzard
+-- keeps the active box, so the line goes on.
+local otherBox = Widget()
+ChatFrameUtil.DeactivateChat(otherBox)
+check(C.state.typing and C.state.mainTarget == "guild", "another box deactivated: still typing")
 ChatFrameUtil.DeactivateChat(editBox)
 check(editBox.alpha == 0 and not editBox.mouse, "sent: the input box hides again")
 check(not C.state.typing and C.state.mainTarget == nil, "sent: a picked Main target is used up")

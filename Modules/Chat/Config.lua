@@ -66,7 +66,8 @@ ns.config.chat = {
 	enabled = true,
 
 	-- Written into the Edit Mode layout (Blizzard limits: width 250-800, height 120-800).
-	-- Width is a share of the screen so it adapts to resolution and UI scale.
+	-- Width is a share of the screen so it adapts to resolution and UI scale
+	-- (also when they change in game).
 	widthFraction = 1 / 3,
 	height = 300,
 
@@ -99,10 +100,6 @@ ns.config.chat = {
 	-- but above the input's border. Must be smaller than inputGap.
 	inputClipGap = 2,
 
-	-- Debugging aid: keeps Blizzard's chat visible right of the channel view
-	-- (gap in pixels) to compare which messages arrive.
-	showBlizzardChat = false,
-	blizzardChatGap = 8,
 	-- A line in System when the chat lockdown (boss fights, PvP, ...) starts
 	-- and ends: messages then show without names or links, and only Blizzard's
 	-- own targets (/p, /g, /w Name, R) can be written to (#94).

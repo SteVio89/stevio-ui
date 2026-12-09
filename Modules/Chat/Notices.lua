@@ -5,8 +5,8 @@ local C = ns.ChatInternal
 
 -- Lines Blizzard writes into its own chat window without a chat event (it
 -- answers these game events itself). The known ones are worded the same way
--- here and go to the channel named in config.notices; lines other code writes
--- straight into Blizzard's window are not picked up.
+-- here, through Blizzard's own display functions where it has public ones,
+-- and go to the channel named in config.notices.
 
 local function Add(def, text, colorType)
 	if not text or text == "" then
@@ -19,7 +19,20 @@ local function AddSystem(text)
 	Add(config.notices.system, text, "SYSTEM")
 end
 
--- Level-up text, a link to the level-up summary unless the game rules turn those off.
+-- Blizzard's display functions write into the chat frame they are given;
+-- this one takes their lines into channel `def` instead, so the wording
+-- follows Blizzard's.
+local function Sink(def, colorType)
+	return {
+		AddMessage = function(_, text)
+			Add(def, text, colorType)
+		end,
+	}
+end
+
+-- Level-up text, a link to the level-up summary unless the game rules turn
+-- those off. Worded here: Blizzard's ChatFrameUtil.DisplayLevelUp takes other
+-- arguments in the Classic chat code that may be loaded instead.
 local function OnLevelChanged(_, oldLevel, newLevel, real)
 	if not real or oldLevel == 0 or newLevel == 0 or newLevel <= oldLevel then
 		return
@@ -32,16 +45,11 @@ end
 
 -- /played only counts as unread: addons also ask for it silently at login.
 local function OnTimePlayed(_, totalTime, levelTime)
-	for _, pair in ipairs({ { TIME_PLAYED_TOTAL, totalTime }, { TIME_PLAYED_LEVEL, levelTime } }) do
-		local d, h, m, s = ChatFrameUtil.TimeBreakDown(pair[2])
-		AddSystem(format(pair[1], format(TIME_DAYHOURMINUTESECOND, d, h, m, s)))
-	end
+	ChatFrameUtil.DisplayTimePlayed(Sink(config.notices.system, "SYSTEM"), totalTime, levelTime)
 end
 
 local function OnGuildMotd(_, motd)
-	if motd and motd ~= "" then
-		Add(config.notices.guildMotd, format(GUILD_MOTD_TEMPLATE, motd), "GUILD")
-	end
+	ChatFrameUtil.DisplayGMOTD(Sink(config.notices.guildMotd, "GUILD"), motd)
 end
 
 -- Worded like Blizzard's chat (its helpers for this are local to its own file).
@@ -99,11 +107,13 @@ local handlers = {
 	NOTIFY_CHAT_SUPPRESSED = OnChatSuppressed,
 }
 
--- A notice failing (a global this client lacks) must not break the others.
+-- Their lines in Blizzard's window aren't taken a second time (C.OnAddMessage).
+C.noticeEvents = handlers
+
+-- A notice failing (a global this client lacks) doesn't break the others:
+-- the event dispatcher runs each handler protected.
 function C.SetupNotices()
 	for event, handler in pairs(handlers) do
-		ns.RegisterEvent(event, function(...)
-			ns.SafeCall(handler, ...)
-		end)
+		ns.RegisterEvent(event, handler)
 	end
 end
