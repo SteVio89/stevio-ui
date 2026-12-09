@@ -145,6 +145,10 @@ input line; our own input is gone.
   switch to that set; its slot stays empty instead of getting another macro.
 - `/sui bars Next` (any case) switches; with the action bars off, `/sui bars`
   says they are turned off.
+- Switching sets while in a vehicle or on an override bar (or switching
+  right after leaving one) leaves the vehicle's actions as they are; sets no
+  longer save or restore pages 11-12 (slots 121-144), also not from sets
+  saved before.
 
 ### Action button tints
 - Pressing an action key shows the flat pushed tint inside the button, also

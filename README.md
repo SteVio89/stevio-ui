@@ -74,7 +74,9 @@ until it is needed, and as much as possible can be done from the keyboard.
   of the bars (left click: next set, right click: previous set; or
   `/sui bars <name>`, or a key) switches all bars and pages at
   once, out of combat only; slots and keybindings stay the same, only the
-  spells, items and macros in them change. Leaving a set remembers what its
+  spells, items and macros in them change. Pages 11-12 (slots 121-144), which
+  the game fills for vehicles, possess and override bars, are left alone and
+  not saved. Leaving a set remembers what its
   bars hold, so a set is edited simply by changing the bars while it is active.
   A set used for the first time starts as a copy of the current bars. Sets are
   stored per character; actions that can't be placed right now (e.g. a talent
