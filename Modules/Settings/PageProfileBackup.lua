@@ -538,7 +538,9 @@ local function RenderShareCard(card, width)
 	card.exportText:SetWidth(half)
 	card.copy:ClearAllPoints()
 	card.copy:SetPoint("TOPLEFT", leftX, -(y + 22 + 64 + 10))
-	card.copyHint:SetText(Share.Summary(Count(StevioUIConfig.values), Count(bindings), Count(cvars)))
+	card.copyHint:SetText(
+		Share.Summary(Share.Counts({ values = StevioUIConfig.values, bindings = bindings, cvars = cvars }))
+	)
 
 	-- Import.
 	card.importTitle:ClearAllPoints()
