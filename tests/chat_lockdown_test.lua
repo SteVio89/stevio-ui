@@ -61,6 +61,7 @@ local ns = {
 				CHAT_MSG_WHISPER = { kind = "whisper", chatType = "WHISPER", merge = "whisper" },
 				CHAT_MSG_BN_WHISPER = { kind = "whisper", chatType = "BN_WHISPER", merge = "whisper", bnet = true },
 				CHAT_MSG_GUILD = { kind = "group", key = "guild", chatType = "GUILD" },
+				CHAT_MSG_YELL = { kind = "nearby", key = "nearby", chatType = "SAY", tint = "YELL" },
 			},
 			cityChannels = {},
 			autoShowDuration = 10,
@@ -140,6 +141,7 @@ check(#Messages("main") == 3 and Messages("main")[1].pending == 11, "placeholder
 local liveLine = C.LiveLine(11)
 check(liveLine and liveLine.text == SECRET and liveLine.sender == SECRET, "party line shown live")
 check(C.LiveLine(15) == nil, "Battle.net whisper not kept")
+check(not liveLine.emote and not liveLine.tint, "a party line is no emote")
 local inMain = Messages("main")[3]
 check(inMain.pending == 13 and inMain.source == "Whisper" and not inMain.sourceKey, "whisper shown live in Main")
 check(C.LiveLine(13).text == SECRET, "with its hidden text")
@@ -233,6 +235,12 @@ Guild("hi from game", "Bob-Realm", 20, false, { userID = 0 })
 check(guildLines[#guildLines].player == "Bob-Realm", "character in guild chat linked")
 check(not C.IsFromDiscord(nil) and not C.IsFromDiscord({ userID = SECRET }), "no or secret Discord info")
 print("letterbox and Discord ok")
+
+-- A yell during the lockdown shows live in the yell color, as it will once read.
+lockdown = true
+Event("CHAT_MSG_YELL", SECRET, SECRET, 21)
+check(C.LiveLine(21).tint == "YELL" and C.LiveLine(21).sender == SECRET, "live yell keeps its tint")
+lockdown = false
 
 -- A line in System when the lockdown starts and ends (#94).
 do

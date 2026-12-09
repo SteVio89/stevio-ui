@@ -12,9 +12,9 @@ local function DayLine(entry)
 end
 
 -- A line kept during the chat lockdown, with its hidden text shown live
--- (#94, see Receive.lua): "time [channel] sender: text". The text and sender
--- can only be joined to the rest, not read; should the client refuse even
--- that, the text shows on its own. Returns nil for other lines.
+-- (#94, see Receive.lua and C.LiveText). Should the client refuse even
+-- joining the hidden text to the rest, the text shows on its own. Returns nil
+-- for other lines.
 local function LiveLine(channel, entry)
 	local live = entry.pending and C.LiveLine(entry.pending)
 	if not live then
@@ -24,18 +24,7 @@ local function LiveLine(channel, entry)
 	if live.colorType then
 		r, g, b = C.TypeColor(live.colorType)
 	end
-	local ok, line = pcall(function()
-		local text = C.GREY .. C.Time(entry.time) .. "|r"
-		if entry.source then
-			local color = C.ColorCode(C.TypeColor(entry.sourceType or channel.chatType))
-			text = text .. " [" .. color .. entry.source .. "|r]"
-		end
-		if live.sender then
-			local color = C.ColorCode(C.TypeColor(entry.sourceType or channel.chatType))
-			text = text .. " " .. color .. live.sender .. "|r:"
-		end
-		return text .. " " .. live.text
-	end)
+	local ok, line = pcall(C.LiveText, channel, entry, live, C.TypeColor)
 	return ok and line or live.text, r, g, b
 end
 

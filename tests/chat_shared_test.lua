@@ -211,6 +211,17 @@ do
 		line == grey .. "t5|r [|Haddon:stevioui:channel:party|h|cffff0000Party|r|h] |cffff0000Bob|r: hi",
 		"line in Main links its channel: " .. line
 	)
+
+	-- Lines shown live during the chat lockdown read as they will once stored (#94).
+	local placeholder = { time = 5, pending = 3, text = "…", source = "Nearby", sourceType = "PARTY" }
+	line = C.LiveText(party, placeholder, { text = "waves.", sender = "Bob", emote = true }, color)
+	check(line == grey .. "t5|r [|cffff0000Nearby|r] |cff0000ffBob waves.|r", "live emote: " .. line)
+	line = C.LiveText(party, { time = 5, pending = 3 }, { text = "hi", sender = "Bob" }, color)
+	check(line == grey .. "t5|r |cffff0000Bob|r: hi", "live line: " .. line)
+	line = C.LiveText(party, { time = 5, pending = 3 }, { text = "Run!", sender = "Bob", tint = "GUILD" }, color)
+	check(line == grey .. "t5|r |cff00ff00Bob: Run!|r", "live yell: " .. line)
+	line = C.LiveText(party, { time = 5, pending = 3 }, { text = "Loot." }, color)
+	check(line == grey .. "t5|r Loot.", "live finished line: " .. line)
 end
 print("lines ok")
 

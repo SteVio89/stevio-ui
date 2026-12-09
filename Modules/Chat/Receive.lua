@@ -181,9 +181,10 @@ end
 
 -- The hidden text of those lines, shown live while the lockdown lasts (#94):
 -- addon code can't read, compare or save it, but the message frame can show
--- it. By chat line id: { text, sender, colorType } (secret values; `sender`
--- nil where the text names the sender, `colorType` the chat type whose color
--- the whole line takes, nil for white text). Never saved: the placeholder in
+-- it. By chat line id: { text, sender, colorType, emote, tint } (`text` and
+-- `sender` secret values; `sender` nil where the text names the sender,
+-- `colorType` the chat type whose color the whole line takes, nil for white
+-- text; `emote` and `tint` as in config.events). Never saved: the placeholder in
 -- the history gets the real line once the lockdown is over.
 local live = {}
 
@@ -197,6 +198,8 @@ local function KeepLive(def, event, lineID, text, sender)
 		text = text,
 		sender = not named and sender or nil,
 		colorType = def.textEmote and "EMOTE" or def.format and event:sub(10) or nil,
+		emote = not named and def.emote or nil,
+		tint = not named and def.tint or nil,
 	}
 end
 

@@ -91,6 +91,15 @@ local function Sender(entry, text)
 	return entry.player and History.PlayerLink(entry.player, text) or text
 end
 
+-- An emote ("Bob waves", `emote`) or yelled line ("Bob: Run!", `tint` the
+-- chat type whose color it takes) colored as a whole, in the emote color
+-- unless tinted. Joined with `..` only, so it also takes the hidden text of
+-- the chat lockdown (C.LiveText).
+function C.TintedBody(sender, text, emote, tint, color)
+	local body = sender and (sender .. (emote and " " or ": ") .. text) or text
+	return C.ColorCode(color(tint or "EMOTE")) .. body .. "|r"
+end
+
 -- A message line of `channel` as shown in the channel view:
 -- "time [channel] sender: text"; the channel only shows in "Other" and Main
 -- (where a click on it writes to that channel), the sender
@@ -113,16 +122,34 @@ function C.FormatEntry(channel, entry, color)
 		source = History.ChannelLink(entry.sourceKey, source)
 	end
 	if entry.emote or entry.tint then
-		local body = entry.sender and (Sender(entry, entry.sender) .. (entry.emote and " " or ": ") .. entry.text)
-			or entry.text
 		local tag = source and (" [" .. source .. "]") or ""
-		return stamp .. tag .. " " .. C.ColorCode(color(entry.tint or "EMOTE")) .. body .. "|r"
+		local sender = entry.sender and Sender(entry, entry.sender)
+		return stamp .. tag .. " " .. C.TintedBody(sender, entry.text, entry.emote, entry.tint, color)
 	end
 	-- In Main and "Other" the sender takes the color of the channel the line
 	-- came from, so names stand out from the white text there too.
 	local senderType = entry.sourceType or channel.chatType
 	local sender = entry.sender and Sender(entry, C.ColorCode(color(senderType)) .. entry.sender .. "|r")
 	return History.Line(entry, stamp, source, sender)
+end
+
+-- A line kept during the chat lockdown (`entry`, its placeholder) with its
+-- hidden text `live` ({ text, sender, emote, tint }, see Receive.lua), worded
+-- like C.FormatEntry words the line once it can be read. The hidden text and
+-- sender can only be joined to the rest with `..`, not read or compared.
+function C.LiveText(channel, entry, live, color)
+	local text = C.GREY .. C.Time(entry.time) .. "|r"
+	local sourceColor = C.ColorCode(color(entry.sourceType or channel.chatType))
+	if entry.source then
+		text = text .. " [" .. sourceColor .. entry.source .. "|r]"
+	end
+	if live.emote or live.tint then
+		return text .. " " .. C.TintedBody(live.sender, live.text, live.emote, live.tint, color)
+	end
+	if live.sender then
+		text = text .. " " .. sourceColor .. live.sender .. "|r:"
+	end
+	return text .. " " .. live.text
 end
 
 -- Names of the fixed channels, in the client's language; the saved label
