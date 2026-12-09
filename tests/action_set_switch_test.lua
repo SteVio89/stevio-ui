@@ -126,7 +126,7 @@ local ns = {
 	end,
 }
 ns.PrintLine, ns.Notify = ns.Print, ns.Print
-for _, name in ipairs({ "SetPoint", "CreatePanel", "CreateFontString", "RegisterEvent" }) do
+for _, name in ipairs({ "SetPoint", "LayoutPosition", "CreatePanel", "CreateFontString", "RegisterEvent" }) do
 	ns[name] = function()
 		return stub
 	end
