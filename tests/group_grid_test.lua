@@ -58,7 +58,7 @@ do
 	check(ns.LayoutPosition("targetBuffs").y > ns.LayoutPosition("targetAuras").y, "buffs above the debuffs")
 	check(ns.LayoutPosition("focus").x == -335, "focus left of the grid")
 	check(ns.LayoutPosition("focus").y == ns.layout.focus.y, "y as it is")
-	check(ns.LayoutPosition("player") == ns.layout.player, "other positions as they are")
+	check(ns.LayoutPosition("player").x == ns.layout.player.x, "other positions as they are")
 	ns.config.group.spacing = 5
 	check(ns.LayoutPosition("targetAuras").x == math.ceil((8 * 80 + 7 * 5) / 2) + 4, "follows the spacing")
 	ns.config.group.spacing = SPACING

@@ -70,4 +70,52 @@ for i, filter in ipairs(shipped) do
 end
 print("shipped filters ok")
 
+-- The container gets the row wrap and the spacing between rows; without a
+-- line size (group cells) it never wraps.
+do
+	_G.AnchorUtil = { FlowDirection = { Right = 1, Down = -1, Up = 1 } }
+	local function Container()
+		local calls = {}
+		local container = setmetatable({ calls = calls }, {
+			__index = function(_, method)
+				return function(_, ...)
+					calls[method] = { ... }
+				end
+			end,
+		})
+		return container
+	end
+	local created
+	_G.CreateFrame = function()
+		created = Container()
+		return created
+	end
+	local function Create(extra)
+		local options = {
+			place = function() end,
+			flowAnchor = "BOTTOMLEFT",
+			growth = 1,
+			key = "buffs",
+			filter = "HELPFUL",
+			max = 16,
+			spacing = 2,
+		}
+		for key, value in pairs(extra) do
+			options[key] = value
+		end
+		ns.CreateAuraContainer({}, options)
+		return created.calls
+	end
+	local calls = Create({ wrap = 1, maxLineSize = 160 })
+	check(calls.SetFlowLayoutMaximumLineSize[1] == 160, "line size set")
+	check(calls.SetFlowLayoutGrowthDirection[2] == 1, "rows grow up")
+	local group = calls.AddAuraGroup[3]
+	check(group.layout.elementSpacing == 2 and group.layout.lineSpacing == 2, "rows as far apart as icons")
+	calls = Create({})
+	check(calls.SetFlowLayoutMaximumLineSize == nil, "no line size: one row")
+	check(calls.SetFlowLayoutGrowthDirection[2] == -1, "wraps down by default")
+	_G.AnchorUtil = nil
+	print("container ok")
+end
+
 print("aura filter tests passed")

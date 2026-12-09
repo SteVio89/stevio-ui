@@ -252,4 +252,21 @@ do
 end
 print("backup and restore ok")
 
+-- A wish set again replaces the first one; once the layout is in place an
+-- update writes it, before that the first apply does.
+do
+	ns, calls, _, Fire = Load({ layouts = {}, activeLayout = 1 }, true)
+	ns.UpdateEditModeLayout()
+	check(#calls.saves == 0, "no update before the layout is in place")
+	ns.SetEditModeSystem(0, 1, { point = "BOTTOM", y = 50 }, { [0] = 1 })
+	Fire("EDIT_MODE_LAYOUTS_UPDATED")
+	ns.ApplyEditModeLayout()
+	check(calls.saves[1].layouts[3].systems[1].anchorInfo.offsetY == 50, "the later wish wins")
+	ns.SetEditModeSystem(0, 1, { point = "BOTTOM", y = 60 }, { [0] = 1 })
+	ns.UpdateEditModeLayout()
+	check(#calls.saves == 2, "saved again")
+	check(calls.saves[2].layouts[3].systems[1].anchorInfo.offsetY == 60, "updated position written")
+end
+print("update ok")
+
 print("edit mode layout tests passed")

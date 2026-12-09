@@ -5,15 +5,30 @@ local config = ns.config.tooltip
 
 -- Only the default anchor moves, via Edit Mode; tooltips anchored to their
 -- owner (action buttons, bags) stay where Blizzard puts them. The position is
--- derived from the minimap, whose size is itself computed at login, so this
--- module must be enabled after the minimap one. The mark toolbar on top of
--- the map stays uncovered.
-local function MarkBarHeight()
-	local marks = ns.config.marks
-	if not marks or marks.enabled == false then
-		return 0
+-- derived from the minimap's corner (its size and the mark toolbar's offset
+-- above it, worked out by the minimap module), so this module must be
+-- enabled after the minimap one. The mark toolbar on top of the map stays
+-- uncovered.
+local function TooltipBottom(mapLayout, mapSize, marksY, marks, gap)
+	local above = mapLayout.y + mapSize
+	if marks and marks.enabled ~= false then
+		local _, barHeight = ns.MarkSymbols.BarSize(marks)
+		above = above + marksY + barHeight
 	end
-	return ns.layout.marks.y + marks.buttonSize + 2 * marks.padding
+	return above + gap
+end
+
+local function PlaceDefaultAnchor(corner)
+	local mapLayout = ns.layout.minimap
+	local size, marksY = Minimap:GetHeight(), ns.layout.marks.y
+	if corner then
+		size, marksY = corner.size, corner.marksY
+	end
+	ns.SetEditModeSystem(Enum.EditModeSystem.HudTooltip, nil, {
+		point = "BOTTOMRIGHT",
+		x = mapLayout.x,
+		y = TooltipBottom(mapLayout, size, marksY, ns.config.marks, config.gapAboveMinimap),
+	})
 end
 
 -- Blizzard sets its colors on every backdrop change; the hook follows each one.
@@ -32,10 +47,7 @@ function Tooltip:OnEnable()
 		ThemeBackdrop(GameTooltip)
 	end
 
-	local mapLayout = ns.layout.minimap
-	ns.SetEditModeSystem(Enum.EditModeSystem.HudTooltip, nil, {
-		point = "BOTTOMRIGHT",
-		x = mapLayout.x,
-		y = mapLayout.y + Minimap:GetHeight() + MarkBarHeight() + config.gapAboveMinimap,
-	})
+	PlaceDefaultAnchor(ns.MinimapCorner())
+	-- The minimap module writes the changed Edit Mode layout afterwards.
+	ns.OnMinimapCornerChanged(PlaceDefaultAnchor)
 end

@@ -104,21 +104,31 @@ local function CreateButton(position, symbol)
 	return button
 end
 
+-- On the map's top edge, or higher where the minimap module moved it up
+-- above the target's auras (ns.MinimapCorner; nil with that module off).
+local function PlaceBar(corner)
+	local layout = ns.layout.marks
+	ns.SetPoint(bar, {
+		point = layout.point,
+		relativePoint = layout.relativePoint,
+		x = layout.x,
+		y = corner and corner.marksY or layout.y,
+	}, Minimap)
+end
+
 function Marks:OnEnable()
 	bar = CreateFrame("Frame", "StevioUI_MarkBar", UIParent)
-	local count = #Symbols.LIST + 1
-	bar:SetSize(
-		count * config.buttonSize + (count - 1) * config.buttonGap + 2 * config.padding,
-		config.buttonSize + 2 * config.padding
-	)
+	bar:SetSize(Symbols.BarSize(config))
 	-- No glass edge: its light line reads as a second border (#77).
 	ns.CreatePanel(bar, { edge = false })
-	ns.SetPoint(bar, ns.layout.marks, Minimap)
+	PlaceBar(ns.MinimapCorner())
+	-- Called out of combat: the bar holds secure buttons.
+	ns.OnMinimapCornerChanged(PlaceBar)
 
 	for position, symbol in ipairs(Symbols.LIST) do
 		CreateButton(position, symbol)
 	end
-	CreateButton(count, nil)
+	CreateButton(#Symbols.LIST + 1, nil)
 
 	ns.RegisterEvent("PLAYER_TARGET_CHANGED", UpdateTargetMarks)
 	ns.RegisterEvent("RAID_TARGET_UPDATE", UpdateTargetMarks)

@@ -301,7 +301,7 @@ end
 local function CreateButton()
 	local b = CreateFrame("Button", "StevioUI_ActionSetButton", UIParent)
 	b:SetSize(config.setButtonWidth, config.setButtonHeight)
-	ns.SetPoint(b, ns.layout.actionSets)
+	ns.SetPoint(b, ns.LayoutPosition("actionSets"))
 	ns.CreatePanel(b)
 	-- The name above the middle, the set dots below it (UpdateButton).
 	b.text = ns.CreateFontString(b, 10, "CENTER")

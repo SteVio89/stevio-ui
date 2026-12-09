@@ -869,8 +869,8 @@ local pathLabels = {
 	["actionBars.iconSize"] = {
 		nil,
 		nil,
-		"Edit Mode size of the bars. The layout is made for 80 %; other sizes may overlap.",
-		"Größe der Leisten im Bearbeitungsmodus. Das Layout ist für 80 % gemacht; andere Größen können überlappen.",
+		"Edit Mode size of the bars. What sits around them moves along, unless you placed it yourself.",
+		"Größe der Leisten im Bearbeitungsmodus. Was um sie herum sitzt, rückt mit, außer du hast es selbst platziert.",
 	},
 	["actionBars.iconPadding"] = {
 		nil,

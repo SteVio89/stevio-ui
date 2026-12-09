@@ -34,7 +34,8 @@ until it is needed, and as much as possible can be done from the keyboard.
   bars with health text ("12.3k · 87%"), own cast bars with spell name and
   remaining time (focus has a smaller one), combo point segments, your own
   debuffs on the target in a row above it and all of the target's buffs
-  (also another player's) in rows of eight above those.
+  (also another player's) in rows of eight above those; hovering one shows
+  its tooltip.
 - **Group grid** – up to 40 players; class colours, the name at the top left
   (dark on priests, rogues and hunters), tank and healer icons at the top
   right, up to three debuffs on the right (dispellable ones first, with a blue
@@ -79,7 +80,8 @@ until it is needed, and as much as possible can be done from the keyboard.
   opens when the cursor reaches the top of the screen), in a clickable grid
   below its other rows (`minimapButtons` in the notch options). The zone name
   and the time sit on a dark fade along the map's top edge (`showZone`,
-  `showClock`). The tracking icon stays at the top left, the mail icon moves
+  `showClock`); the time, here and in the notch island, follows Blizzard's
+  clock options (12 or 24 hours, local or server time). The tracking icon stays at the top left, the mail icon moves
   to the lower right corner, the vehicle leave button sits below the map.
   `,` hides the whole lower right corner (the map with its icons, the mark
   toolbar and the micro menu) and shows it again; the choice is kept across
@@ -96,8 +98,9 @@ until it is needed, and as much as possible can be done from the keyboard.
   unit's tooltip there (`unitFrames` in the tooltip options).
 - **Objective tracker** – hidden at login (`shownOnLogin`), toggled with `-`
   or the badge at the right screen edge, placed below the auras.
-- **Mark toolbar** – shown on top of the minimap, right aligned,
-  with the default tooltip position above it: the eight raid symbols (skull
+- **Mark toolbar** – shown on top of the minimap, right aligned (or higher,
+  above the target's auras, where it would cover them on narrow screens or
+  at a high UI scale), with the default tooltip position above it: the eight raid symbols (skull
   first) and a clear button. Left click puts the symbol on the target or
   takes it off again (the target's symbol has an accent edge, the others are
   muted until hovered and dimmed while there is nothing to mark), left click
@@ -276,7 +279,13 @@ until it is needed, and as much as possible can be done from the keyboard.
   tooltip warns, and deleting one warns in the chat (`warnings`); the game
   doesn't let addons block those. Every tooltip names the item's sets. A key
   puts on the next set; sets are stored per character.
-- **Auras** – Blizzard's own, compacted to two rows of buffs and two rows of debuffs in the top right corner, with the objective tracker below them.
+- **Auras** – Blizzard's own, compacted to two rows of buffs and two rows of
+  debuffs in the top right corner, both ending at the same right edge, with
+  the two right edge bars and the objective tracker below them. Blizzard's
+  external defensives (when its option is on) go right below the debuffs.
+  Changing the aura or action bar icon sizes in the settings moves what
+  depends on them (debuffs, bars, tracker, unit frames, group grid), except
+  positions you set yourself.
 - **Damage meter** – Blizzard's damage and healing meter (`damageMeterEnabled`
   in the profile), 390×210 on the left below the chat, with the loot ticker
   between it and the bags. It hides while the chat is hidden and comes back
