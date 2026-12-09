@@ -90,6 +90,104 @@ check(not Plan.IsWorn(heal, Where), "not worn")
 check(not Plan.IsWorn({}, Where), "empty set is not worn")
 print("worn ok")
 
+-- The set worn now, for the key that puts on the next one (#125): an item
+-- in the bank or missing doesn't stop a set from counting as worn.
+check(Plan.IsWornReachable({ HEADSLOT = I("helm"), NECKSLOT = I("gone") }, Where), "missing item aside")
+check(Plan.IsWornReachable({ HEADSLOT = I("helm"), SECONDARYHANDSLOT = I("shield") }, Where), "bank item aside")
+check(not Plan.IsWornReachable(heal, Where), "an item in the bags is not worn")
+check(not Plan.IsWornReachable({ NECKSLOT = I("gone") }, Where), "nothing worn at all")
+local healMissing = { items = { HEADSLOT = I("helm"), NECKSLOT = I("gone") } }
+local full = { items = { HEADSLOT = I("helm"), FINGER1SLOT = I("ringA") } }
+local tank = { items = { MAINHANDSLOT = I("staff") } }
+check(Plan.CurrentIndex({ healMissing, tank }, Where) == 1, "worn apart from a missing item")
+check(Plan.CurrentIndex({ healMissing, full }, Where) == 2, "a set worn completely comes first")
+check(Plan.CurrentIndex({ tank }, Where) == nil, "none worn")
+print("current set ok")
+
+-- The put-on loop (#124, #127), driven by a made-up game: `script` lists
+-- what each pass returns ({ pending, asking }) and, for a question, the
+-- answer and whether its dialog shows.
+local MAX = 6
+local function Run(passResult, answerOf)
+	local run = { passes = 0, declined = {}, refused = {} }
+	local steps, question, cleared = 0, nil, 0
+	while steps < 100 do
+		steps = steps + 1
+		if question then
+			question.answer, question.shown = answerOf(question, steps)
+			local action, clear = Plan.AfterQuestion(run, question, question.shown, MAX)
+			if clear then
+				cleared = cleared + 1
+			end
+			if action == "finish" then
+				return "finish", run, steps, cleared
+			end
+			if action ~= "wait" then
+				question = nil
+			end
+		end
+		if not question then
+			local pending, asking = passResult(run)
+			local action = Plan.AfterPass(run, pending, asking, MAX)
+			if action == "ask" then
+				question = { slot = asking.slot, guid = asking.guid }
+			elseif action == "finish" then
+				return "finish", run, steps, cleared, pending
+			end
+		end
+	end
+	return "endless", run, steps, cleared
+end
+
+-- Everything goes on in the first pass.
+local result, run, steps = Run(function()
+	return 0, nil
+end)
+check(result == "finish" and run.passes == 1 and steps == 1, "done in one pass")
+
+-- Items stay locked: at most MAX passes.
+result, run = Run(function()
+	return 2, nil
+end)
+check(result == "finish" and run.passes == MAX, "locked items: stops after the last pass")
+
+-- An unbound item: asked, answered yes, then nothing left.
+local wearing = false
+result, run = Run(function()
+	if wearing then
+		return 0, nil
+	end
+	return 1, { slot = "HEADSLOT", guid = "helm" }
+end, function(_, step)
+	wearing = step > 2
+	return step > 2 and "yes" or nil, true
+end)
+check(result == "finish" and run.passes == 1 and next(run.refused) == nil, "bind question answered yes")
+
+-- Answered no: the item is left off, the slot reported.
+result, run = Run(function(r)
+	if r.declined.helm then
+		return 0, nil
+	end
+	return 1, { slot = "HEADSLOT", guid = "helm" }
+end, function()
+	return "no", true
+end)
+check(result == "finish" and run.declined.helm and run.refused.HEADSLOT, "bind question answered no")
+
+-- The game refuses the item every time without asking (full bags, too low
+-- a level): it used to be tried again every 0.3 s for ever.
+local _, cleared, pending
+result, run, _, cleared, pending = Run(function()
+	return 1, { slot = "MAINHANDSLOT", guid = "staff" }
+end, function()
+	return nil, false
+end)
+check(result == "finish", "a silent refusal ends")
+check(run.passes == MAX and cleared == MAX, "after the last pass, the cursor emptied each time")
+check(pending == nil and next(run.refused) == nil, "finished from the question, nothing reported as refused")
+print("put-on loop ok")
+
 -- Bank helpers.
 check(table.concat(Plan.Fetch(heal, Where), ",") == "shield", "fetch")
 local store = Store.New(nil)

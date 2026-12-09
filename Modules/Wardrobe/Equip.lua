@@ -101,14 +101,13 @@ end
 
 -- Putting a set on ------------------------------------------------------------------
 
--- The game's "Equipping this item will bind it to you" dialogs (EQUIP_BIND,
--- EQUIP_BIND_REFUNDABLE, EQUIP_BIND_TRADEABLE, ...).
+-- The game's "Equipping this item will bind it to you" dialogs
+-- (Blizzard_StaticPopup_Game/Mainline/GameDialogDefs.lua).
+local BIND_DIALOGS = { "EQUIP_BIND", "EQUIP_BIND_REFUNDABLE", "EQUIP_BIND_TRADEABLE" }
+
 local function BindDialogShown()
-	if not (StaticPopup_Visible and StaticPopupDialogs) then
-		return false
-	end
-	for which in pairs(StaticPopupDialogs) do
-		if type(which) == "string" and which:find("^EQUIP_BIND") and StaticPopup_Visible(which) then
+	for _, which in ipairs(BIND_DIALOGS) do
+		if StaticPopup_Visible(which) then
 			return true
 		end
 	end
@@ -235,33 +234,33 @@ function Equip.PutOn(index)
 		end
 		-- A bind question is open: wait for the player's answer.
 		if question then
-			if not question.answer and BindDialogShown() then
+			local action, clearCursor = Plan.AfterQuestion(run, question, BindDialogShown(), MAX_PASSES)
+			if action == "wait" then
 				C_Timer.After(PASS_DELAY, Step)
 				return
 			end
-			if question.answer == "no" then
-				run.declined[question.guid] = true
-				run.refused[question.slot] = true
-			elseif not question.answer then
-				-- The game didn't ask after all, or the dialog went away
-				-- unanswered: counts as a pass, and the cursor is emptied.
-				run.passes = run.passes + 1
-				if CursorHasItem() then
-					ClearCursor()
-				end
-			end
 			question = nil
+			-- The game didn't ask after all, or the dialog went away
+			-- unanswered: the item goes back.
+			if clearCursor and CursorHasItem() then
+				ClearCursor()
+			end
+			if action == "finish" then
+				-- The game kept refusing an item without asking (#124).
+				running = nil
+				Items.Scan()
+				local moves, unreachable = Plan.Moves(set.items, Items.Where)
+				Finish(set, #Plan.Pass(moves, Items.Binds, run.declined), unreachable, run.refused)
+				return
+			end
 		end
 		local pending, unreachable, asking = Pass(set, run.declined)
-		if asking then
-			-- A pass that ends in a question doesn't count: one question per
-			-- pass, however many unbound items the set has.
+		local action = Plan.AfterPass(run, pending, asking, MAX_PASSES)
+		if action == "ask" then
+			-- One question per pass, however many unbound items the set has.
 			question = { slot = asking.slot, guid = asking.guid }
 			C_Timer.After(PASS_DELAY, Step)
-			return
-		end
-		run.passes = run.passes + 1
-		if pending == 0 or run.passes >= MAX_PASSES then
+		elseif action == "finish" then
 			running = nil
 			Finish(set, pending, unreachable, run.refused)
 		else
@@ -272,7 +271,8 @@ function Equip.PutOn(index)
 end
 
 -- Puts on the set after the one worn now (the first if none is), so a key
--- switches between two sets.
+-- switches between two sets. A set counts as worn here even with an item in
+-- the bank or missing, or the key would put it on again and again (#125).
 function Equip.PutOnNext()
 	local count = #Equip.store:Sets()
 	if count == 0 then
@@ -280,7 +280,7 @@ function Equip.PutOnNext()
 		return
 	end
 	Items.Scan()
-	local worn = Equip.WornIndex()
+	local worn = Plan.CurrentIndex(Equip.store:Sets(), Items.Where)
 	Equip.PutOn(worn and (worn % count + 1) or 1)
 end
 
