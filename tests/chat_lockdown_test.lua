@@ -338,4 +338,85 @@ do
 end
 print("lockdown notes ok")
 
+-- Lines written straight into Blizzard's main chat window (#78) go to System,
+-- unless they belong to an event taken already; print() isn't taken twice.
+do
+	_G.GUILD_MOTD_TEMPLATE = "Guild Message of the Day: %s"
+	ns.SafeCall = function(fn, ...)
+		return pcall(fn, ...)
+	end
+	config.print = { kind = "system", key = "system", chatType = "SYSTEM", readOnly = true, focus = true }
+	C.noticeEvents = { TIME_PLAYED_MSG = true }
+	-- Blizzard's window: OnEvent runs ConfigEventHandler first, then writes.
+	local scripts = {}
+	local frame = {
+		ConfigEventHandler = function() end,
+		AddMessage = function() end,
+		HookScript = function(_, script, hook)
+			scripts[script] = hook
+		end,
+	}
+	_G.hooksecurefunc = function(target, name, hook)
+		local original = target[name]
+		target[name] = function(...)
+			original(...)
+			hook(...)
+		end
+	end
+	_G.DEFAULT_CHAT_FRAME = frame
+	C.SetupChatFrameCapture()
+	local function OnEvent(event, line)
+		frame:ConfigEventHandler(event)
+		if line then
+			frame:AddMessage(line, 1, 1, 0, 1)
+		end
+		scripts.OnEvent(frame, event)
+	end
+	local system = Messages("system")
+	local count = #system
+
+	frame:AddMessage("Addon says hi", 1, 1, 0)
+	check(#system == count + 1 and system[#system].text == "Addon says hi", "another addon's line in System")
+	check(system[#system].colorType == "SYSTEM", "in the system color")
+	OnEvent("CHAT_MSG_SYSTEM", "Bob has come online.")
+	OnEvent("TIME_PLAYED_MSG", "Total time played: 1 day")
+	check(#system == count + 1, "lines of events taken already aren't taken again")
+	OnEvent("UPDATE_INSTANCE_INFO", "You are not saved to any instances.")
+	check(system[#system].text == "You are not saved to any instances.", "Blizzard's lines without a chat event")
+	frame:AddMessage("Guild Message of the Day: raid at 8")
+	check(
+		system[#system].text ~= "Guild Message of the Day: raid at 8",
+		"the message of the day is a notice of its own"
+	)
+	count = #system
+	frame:AddMessage(SECRET)
+	check(#system == count and C.store:Get("system").unread > 0, "a secret line only counts as unread")
+
+	-- print() writes through the window: taken there, not again by the print hook.
+	local function Print(...)
+		frame:AddMessage(table.concat({ ... }, " "))
+		C.OnPrint(...)
+	end
+	count = #system
+	Print("hello", 42)
+	check(#system == count + 1 and system[#system].text == "hello 42", "a print taken once")
+	C.OnPrint("elsewhere") -- a print handler that doesn't write into the window
+	check(#system == count + 2 and system[#system].text == "elsewhere", "a print not written there still shows")
+	ns.printing = true
+	Print("/sui answer")
+	ns.printing = false
+	check(system[#system].text == "/sui answer" and #system == count + 3, "our own print")
+
+	-- A line failing to be taken doesn't loop through an error printed to chat.
+	local receiveLine = C.ReceiveLine
+	C.ReceiveLine = function()
+		frame:AddMessage("error!")
+		error("broken")
+	end
+	frame:AddMessage("breaks")
+	C.ReceiveLine = receiveLine
+	check(system[#system].text == "/sui answer", "no loop")
+end
+print("chat window lines ok")
+
 print("chat lockdown tests passed")

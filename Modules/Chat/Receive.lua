@@ -429,20 +429,97 @@ function C.SetupLockdown()
 	end)
 end
 
+-- Lines written straight into Blizzard's main chat window (#78): other
+-- addons' DEFAULT_CHAT_FRAME:AddMessage, print(), Blizzard's own lines without
+-- a chat event (/raidinfo without lockouts, the battleground's summary of who
+-- joined, unknown slash commands, ...). That window is never shown, so they go
+-- to System. Lines it writes for an event taken here already are left out:
+-- chat messages (C.OnChatMessage, or left out on purpose) and the notices
+-- (Notices.lua). `chatFrameEvent` is the event the window is handling.
+local chatFrameEvent
+-- The last line taken, so print() (which writes through AddMessage) doesn't
+-- add it again; SECRET_LINE for one that was secret.
+local lastCaptured
+local SECRET_LINE = {}
+local capturing = false
+
+local function TakenElsewhere(event)
+	return event:sub(1, 8) == "CHAT_MSG" or C.noticeEvents[event] ~= nil
+end
+
+-- The message of the day is a notice of its own (Notices.lua); Blizzard's
+-- window also writes it when it registers for it late (UPDATE_CHAT_WINDOWS).
+local function IsMotd(text)
+	local prefix = GUILD_MOTD_TEMPLATE and GUILD_MOTD_TEMPLATE:match("^(.-)%%s")
+	return prefix ~= nil and prefix ~= "" and text:sub(1, #prefix) == prefix
+end
+
+local function Capture(text)
+	-- Ours (/sui replies, see ns.Print) open System; everything else only
+	-- counts as unread there.
+	local def = ns.printing and config.print or config.notices.system
+	if issecretvalue(text) then
+		lastCaptured = SECRET_LINE
+		C.Receive(def, def.key, def, nil)
+		return
+	end
+	if type(text) == "number" then
+		text = tostring(text)
+	end
+	if type(text) ~= "string" or text == "" or IsMotd(text) then
+		return
+	end
+	lastCaptured = text
+	C.ReceiveLine(def, text, "SYSTEM")
+end
+
+-- AddMessage on Blizzard's main chat window (`text` and what follows).
+function C.OnAddMessage(_, text)
+	if capturing or (chatFrameEvent and TakenElsewhere(chatFrameEvent)) then
+		return
+	end
+	-- A line failing here mustn't come back through an error printed to chat.
+	capturing = true
+	ns.SafeCall(Capture, text)
+	capturing = false
+end
+
+-- Blizzard's chat window handles each event in OnEvent, starting with
+-- ConfigEventHandler: the event is known from there until OnEvent is through.
+function C.SetupChatFrameCapture()
+	local frame = DEFAULT_CHAT_FRAME
+	hooksecurefunc(frame, "ConfigEventHandler", function(_, event)
+		chatFrameEvent = event
+	end)
+	frame:HookScript("OnEvent", function()
+		chatFrameEvent = nil
+	end)
+	hooksecurefunc(frame, "AddMessage", C.OnAddMessage)
+end
+
 -- Addon output (print()) normally lands in Blizzard's chat, which is never
 -- shown; it goes to the System channel instead. Our own (/sui replies, see
 -- ns.Print) opens it, since it answers something just typed; other addons'
--- output only counts as unread.
+-- output only counts as unread. print() writes through Blizzard's main chat
+-- window, where it is taken already (C.OnAddMessage); this only takes it when
+-- another print handler sends it elsewhere.
 function C.OnPrint(...)
+	local captured = lastCaptured
+	lastCaptured = nil
 	local def = ns.printing and config.print or config.notices.system
 	local parts = {}
 	for i = 1, select("#", ...) do
 		local value = select(i, ...)
 		if issecretvalue(value) then
-			C.Receive(def, def.key, def, nil)
+			if captured ~= SECRET_LINE then
+				C.Receive(def, def.key, def, nil)
+			end
 			return
 		end
 		parts[i] = tostring(value)
 	end
-	C.ReceiveLine(def, table.concat(parts, " "), "SYSTEM")
+	local line = table.concat(parts, " ")
+	if line ~= captured then
+		C.ReceiveLine(def, line, "SYSTEM")
+	end
 end

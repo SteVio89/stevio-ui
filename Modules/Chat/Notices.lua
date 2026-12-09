@@ -107,6 +107,9 @@ local handlers = {
 	NOTIFY_CHAT_SUPPRESSED = OnChatSuppressed,
 }
 
+-- Their lines in Blizzard's window aren't taken a second time (C.OnAddMessage).
+C.noticeEvents = handlers
+
 -- A notice failing (a global this client lacks) doesn't break the others:
 -- the event dispatcher runs each handler protected.
 function C.SetupNotices()

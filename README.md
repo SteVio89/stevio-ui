@@ -126,10 +126,16 @@ until it is needed, and as much as possible can be done from the keyboard.
     players'), money, currencies, XP, honor, reputation, skill-ups,
     achievements and level-ups, and "System" everything else Blizzard's chat
     shows (players coming online or going offline, Battle.net friends named
-    by their BattleTag, AFK replies, channel notices, ...) together with addon output: `/sui` replies open that
-    channel, other addons' output only counts as unread. "Notices" keeps
+    by their BattleTag, AFK replies, channel notices, `/raidinfo` without
+    lockouts, the battleground's summary of who joined or left, ...) together
+    with addon output (also lines written straight into Blizzard's chat
+    window): `/sui` replies open that channel, other addons' output only
+    counts as unread. "Notices" keeps
     what other players craft nearby out of System: it never counts as unread
     or opens the chat. These four are read-only and coloured like Blizzard's chat.
+    Like in Blizzard's chat, message filters (Blizzard's own and other
+    addons' spam filters) can hide or change a line; lines hidden from addons
+    during the chat lockdown aren't filtered.
 
   The boxed input line at the bottom of the channel view writes to the shown
   channel; while empty it says where to ("Write to Bob ..."). Typing (Enter,

@@ -309,6 +309,7 @@ function Chat:OnEnable()
 	ns.RegisterEvent("DISPLAY_SIZE_CHANGED", ApplyWidthSoon)
 
 	C.SetupBlizzardChat()
+	C.SetupChatFrameCapture()
 	C.SetupInput()
 	C.SetupNotices()
 	C.SetupLockdown()
