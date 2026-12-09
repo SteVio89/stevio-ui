@@ -373,8 +373,8 @@ local labels = {
 	popupMaxPlayers = {
 		"Popup up to (players)",
 		"Fenster bis (Spieler)",
-		"Larger groups get a chat line instead of the rating popup.",
-		"Größere Gruppen bekommen statt des Bewertungsfensters eine Chatzeile.",
+		"Larger groups first only say how many players there are to rate, with a button to rate them all in parts of this size.",
+		"Größere Gruppen nennen erst nur, wie viele Spieler zu bewerten sind, mit einem Knopf, um alle in Teilen dieser Größe zu bewerten.",
 	},
 	powerHeight = { "Power height", "Ressourcenhöhe" },
 	prefix = { "Prefix", "Präfix" },
@@ -1090,8 +1090,8 @@ local pathLabels = {
 	["players.popupAfterGroup"] = {
 		nil,
 		nil,
-		"After leaving a group, a popup to rate its players.",
-		"Nach dem Verlassen einer Gruppe ein Fenster, um die Mitspieler zu bewerten.",
+		"After leaving a group, a popup to rate its players (once out of combat).",
+		"Nach dem Verlassen einer Gruppe ein Fenster, um die Mitspieler zu bewerten (sobald du nicht mehr im Kampf bist).",
 	},
 	["players.joinReminder"] = {
 		nil,

@@ -12,7 +12,7 @@ local DAY = 24 * 60 * 60
 
 -- When a session ends: its stop, now while it is open.
 local function Stop(session, now)
-	return session.stop or (session.open and now) or session.start or 0
+	return Store.SessionStop(session, now) or 0
 end
 
 -- Rolls ----------------------------------------------------------------------

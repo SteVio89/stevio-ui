@@ -269,10 +269,11 @@ until it is needed, and as much as possible can be done from the keyboard.
   overall and per role. Each player's page also shows the groups and time
   together, the items they won in your groups (from the roll history, also
   per session) and how often they chose Need, Greed or Pass; the tooltip shows
-  the loot line too (`lootInTooltip`). After leaving a group a small popup
-  offers to rate its players ("Later" closes it), and a rated or noted player
+  the loot line too (`lootInTooltip`). After leaving a group (once out of combat) a
+  small popup offers to rate its players ("Later" closes it; a large group
+  first says how many, with "Rate all"), and a rated or noted player
   joining your group gets a chat line. "Player info" in the chat's name menu
-  opens a player. Players without a rating or note are deleted after 90 days
+  and in the right-click menus of players opens a player. Players without a rating or note are deleted after 90 days
   (`keepUnratedDays`); rated ones stay.
   *Blocked guilds* (`blockedGuilds`, Lua patterns in the Players options):
   players seen in such a guild are marked in the players list for good, also
@@ -282,7 +283,8 @@ until it is needed, and as much as possible can be done from the keyboard.
 - **Notes** – a window (`/sui notes`) with two
   tabs. *Items*: free text per item type, shown in its tooltip; Alt+right-click an
   item in your bags or bank (or drop it on the list) to write or remove it.
-  *Notes*: plain notes. All notes are account-wide.
+  *Notes*: plain notes. All notes are account-wide. The window opens where
+  it was dragged to.
 - **Wardrobe** – gear sets (e.g. "Heal" and "Tank" for a dual-spec paladin)
   as a mannequin beside the bags, or beside the bank while it is open: one
   tab per set, the slots like on the character sheet (without shirt and
@@ -359,11 +361,6 @@ first login.
 
 | Command | Action |
 | --- | --- |
-| `/sui test 1-40` | Preview the group grid with that many players (e.g. 5, 10, 25, 40); `/sui test` alone turns it off |
-| `/sui loot` | Preview the loot ticker with a few items from your bags |
-| `/sui news` | Show two sample items in the news band |
-| `/sui rolls` | Preview two roll cards (with an item from your bags) and the roll history with made-up entries |
-| `/sui roll [1-5]` | Simulate group loot rolls without a group: that many drops from your bags, made-up group members roll along, the buttons work but don't really roll; `/sui roll history` shows the simulated results in the history window (not saved) |
 | `/sui bars [name\|number\|next]` | List the action sets or switch to one |
 | `/sui bars missing` | List the actions the active set could not place |
 | `/sui bars forget` | Drop those actions from the active set |
@@ -377,6 +374,17 @@ first login.
 | `/sui export` | Export your current bindings and settings as a profile (also saved to `StevioUIExport` in the WTF folder) |
 | `/sui apply` | Re-apply the profile |
 | `/sui restore` | Restore the settings from before stevio-ui, delete its Edit Mode layout and disable it |
+
+For trying things out and troubleshooting (listed apart on the settings
+window's start page as well):
+
+| Command | Action |
+| --- | --- |
+| `/sui test 1-40` | Preview the group grid with that many players (e.g. 5, 10, 25, 40); `/sui test` alone turns it off |
+| `/sui loot` | Preview the loot ticker with a few items from your bags |
+| `/sui news` | Show two sample items in the news band |
+| `/sui rolls` | Preview two roll cards (with an item from your bags) and the roll history with made-up entries |
+| `/sui roll [1-5]` | Simulate group loot rolls without a group: that many drops from your bags, made-up group members roll along, the buttons work but don't really roll; `/sui roll history` shows the simulated results in the history window (not saved) |
 
 `/sui` alone opens the settings window, whose start page lists all commands;
 an unknown command lists them in the chat. `config`, `reset`, `export`,

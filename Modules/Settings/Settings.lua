@@ -67,21 +67,20 @@ end
 -- ends up with exactly the bindings in code.
 local function ApplyBindingsNow(bindings, bindingSet)
 	bindingSet = bindingSet or Enum.BindingSet.Account
-	local changed = false
+	local boundKeys = {}
 	for index = 1, GetNumBindings() do
 		for _, key in ipairs(ns.GetBindingKeys(index)) do
-			if bindings[key] == nil then
-				SetBinding(key)
-				changed = true
-			end
+			boundKeys[#boundKeys + 1] = key
 		end
 	end
-	for key, command in pairs(bindings) do
-		if GetBindingAction(key) ~= command then
-			SetBinding(key, command)
-			changed = true
-		end
+	local unbind, bind = Model.BindingChanges(boundKeys, GetBindingAction, bindings)
+	for _, key in ipairs(unbind) do
+		SetBinding(key)
 	end
+	for _, entry in ipairs(bind) do
+		SetBinding(entry.key, entry.command)
+	end
+	local changed = #unbind > 0 or #bind > 0
 	if changed or GetCurrentBindingSet() ~= bindingSet then
 		SaveBindings(bindingSet)
 	end
@@ -166,6 +165,12 @@ local function OnCVarChanged(_, name)
 		return
 	end
 	name = ns.KnownCVarName(name)
+	-- A raid variant (Blizzard's raid graphics) follows its base while
+	-- mirroring: an override of it would never take effect (#161).
+	local managed = ns.Overrides.Merge(config.profile.cvars, StevioUIConfig.cvars)
+	if config.mirrorRaidCVars and ns.CVarInfo.RaidBase(name, managed) then
+		return
+	end
 	StevioUIConfig.cvars[name] = Model.CVarOverrideFor(value, defaultValue, config.profile.cvars[name])
 end
 
@@ -213,6 +218,14 @@ function SettingsModule:OnEnable()
 	-- An override of a CVar that is ignored now (one a module sets itself)
 	-- would otherwise be applied, and reported, on every login.
 	Model.RemoveIgnoredCVars(StevioUIConfig.cvars, config.ignoredCVars)
+	-- Raid variants captured before #161 while mirroring: they never took
+	-- effect and the graphics page can't show them.
+	if config.mirrorRaidCVars then
+		ns.CVarInfo.RemoveMirroredVariants(
+			StevioUIConfig.cvars,
+			ns.Overrides.Merge(config.profile.cvars or {}, StevioUIConfig.cvars)
+		)
+	end
 	enabled = true
 	TryApply()
 

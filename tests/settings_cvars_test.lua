@@ -100,4 +100,27 @@ rows = Info.Rows(profile, overrides, opts)
 check(#rows == 1 and rows[1].rows[1].name == "lockActionBars", "found by technical name")
 print("rows ok")
 
+-- #163: a CVar's description by any spelling, raid variants included.
+local water, isRaid = Info.Lookup("RAIDWaterDetail")
+check(water == Info.CVARS.waterDetail and isRaid, "raid variant in another case")
+water, isRaid = Info.Lookup("WATERDETAIL")
+check(water == Info.CVARS.waterDetail and not isRaid, "base in another case")
+check(Info.Lookup("mysteryCVar") == nil and Info.Lookup("RAIDmystery") == nil, "unknown")
+print("lookup ok")
+
+-- #161: while mirroring, overrides of raid variants whose base is managed
+-- never take effect and are dropped; others stay.
+local own = { RAIDfarclip = "2000", RAIDWaterDetail = "1", RAIDlonely = "1", farclip = "4000" }
+local managed = { farclip = "6000", waterDetail = "2", RAIDfarclip = "6000" }
+for name, value in pairs(own) do
+	managed[name] = value
+end
+local removed = Info.RemoveMirroredVariants(own, managed)
+check(table.concat(removed, ",") == "RAIDWaterDetail,RAIDfarclip", "dropped: " .. table.concat(removed, ","))
+check(own.RAIDlonely == "1" and own.farclip == "4000" and own.RAIDfarclip == nil, "the rest stays")
+-- Mirror gives every raid variant its base's value, also in another case.
+mirrored = Info.Mirror({ farclip = "4000", RAIDfarclip = "2000", waterDetail = "2", RAIDWaterDetail = "0" })
+check(mirrored.RAIDfarclip == "4000" and mirrored.RAIDWaterDetail == "2", "mirrored")
+print("mirrored variants ok")
+
 print("settings cvars tests passed")

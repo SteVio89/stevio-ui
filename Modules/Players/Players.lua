@@ -15,7 +15,7 @@ local PW = ns.PlayerWidgets
 local config = ns.config.players
 local T = ns.T
 
-local NOTE_COLOR = "|cffd9d999"
+local NOTE_COLOR = W.NOTE_COLOR
 local WARN_COLOR = "|cffff5050"
 
 -- Sessions that ended while in the current group, for the popup on leaving it.
@@ -195,7 +195,23 @@ local function EndSession(name, now)
 	ended[#ended + 1] = { name = name, session = session }
 end
 
+-- Groups left whose players are still to rate, each a list of
+-- { name, class, session }, waiting for the end of a fight (#136, #146).
+local toRate = {}
+
+-- Shows the groups waiting to be rated, one after the other.
+local function OfferRatings()
+	local groups = toRate
+	toRate = {}
+	for _, entries in ipairs(groups) do
+		ns.PlayersPopup.Show(entries)
+	end
+end
+
 -- You left the group: offers to rate its players whose sessions are unrated.
+-- Not during a fight (a kick or a disband while mobs are still on you): the
+-- popup would take clicks in the middle of the screen, so it waits until
+-- the fight is over.
 local function FinishGroup()
 	local entries = {}
 	for _, entry in ipairs(ended) do
@@ -208,16 +224,8 @@ local function FinishGroup()
 	if #entries == 0 or not config.popupAfterGroup then
 		return
 	end
-	if #entries > config.popupMaxPlayers then
-		ns.Print(
-			T(
-				"%d players from your group to rate: /sui players",
-				"%d Spieler aus deiner Gruppe zu bewerten: /sui players"
-			):format(#entries)
-		)
-	else
-		ns.PlayersPopup.Show(entries)
-	end
+	toRate[#toRate + 1] = entries
+	ns.RunAfterCombat(OfferRatings)
 end
 
 -- Brings the sessions in line with the group: opens one for each member,
@@ -425,7 +433,7 @@ local RESET_DIALOG = "STEVIOUI_RESET_PLAYERS"
 -- everyone had just joined.
 function Players.ResetDatabase()
 	local count = Players.store:Reset()
-	ended = {}
+	ended, toRate = {}, {}
 	Sync()
 	ns.PlayersWindow.Reset()
 	ns.Print(T("Player database emptied (%d players).", "Spieler-Datenbank geleert (%d Spieler)."):format(count))
@@ -459,7 +467,8 @@ end
 -- API for other modules --------------------------------------------------------
 
 -- Opens the player database on a player ("Name-Realm" or "Name"), e.g. from
--- the chat's name menu; false while the module is off.
+-- the chat's name menu; false while the module is off. A player not in the
+-- database yet is only saved with the first edit on their page (#138).
 function ns.OpenPlayerNote(fullName)
 	if not Players.active then
 		return false
@@ -468,9 +477,56 @@ function ns.OpenPlayerNote(fullName)
 	if not name then
 		return false
 	end
-	Players.store:Ensure(name, nil, time())
 	ns.PlayersWindow.Open(name)
 	return true
+end
+
+-- "Player info" in Blizzard's right-click menus of players: the unit frames,
+-- group and raid members, friends and guild members (#145). The menus are
+-- tagged "MENU_UNIT_<which>" (Blizzard_UnitPopupShared).
+local UNIT_MENUS = { "PARTY", "RAID_PLAYER", "RAID", "PLAYER", "FRIEND", "GUILD" }
+
+-- The stored name of the player a unit menu is about; nil when it isn't a
+-- player, is you or the name is secret.
+local function MenuPlayerKey(contextData)
+	local unit = contextData and contextData.unit
+	if unit and not issecretvalue(unit) then
+		local isPlayer = UnitIsPlayer(unit)
+		if issecretvalue(isPlayer) or not isPlayer or UnitIsUnit(unit, "player") then
+			return nil
+		end
+		return UnitKey(unit)
+	end
+	-- Without a unit (friends, guild) the menu split the name into name and
+	-- surname, the part UnitName gives as its second value.
+	local name, surname = contextData and contextData.name, contextData and contextData.surname
+	if not name or issecretvalue(name) or issecretvalue(surname) or name == "" then
+		return nil
+	end
+	if surname and surname ~= "" then
+		name = name .. "-" .. surname
+	end
+	local key = Key(name)
+	return key ~= UnitKey("player") and key or nil
+end
+
+local function AddUnitMenuEntries()
+	if not (Menu and Menu.ModifyMenu) then
+		return
+	end
+	local function AddEntry(_, root, contextData)
+		local name = Players.active and MenuPlayerKey(contextData)
+		if not name then
+			return
+		end
+		root:CreateDivider()
+		root:CreateButton(T("Player info", "Spielerinfo"), function()
+			ns.OpenPlayerNote(name)
+		end)
+	end
+	for _, which in ipairs(UNIT_MENUS) do
+		Menu.ModifyMenu("MENU_UNIT_" .. which, AddEntry)
+	end
 end
 
 -- Players used to live in the notes (StevioUINotes.players, before #74):
@@ -536,6 +592,7 @@ function Players:OnEnable()
 	TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, AddUnitLines)
 
 	CreateNotchButton()
+	AddUnitMenuEntries()
 end
 
 -- /sui players toggles the window; /sui players <name> opens that player;

@@ -242,9 +242,29 @@ local function IsColorLike(value)
 	return ns.EditorModel.IsColor("color", value)
 end
 
+-- Whether a table has exactly the keys of `default`.
+local function SameKeys(default, value)
+	for key in pairs(default) do
+		if value[key] == nil then
+			return false
+		end
+	end
+	for key in pairs(value) do
+		if default[key] == nil then
+			return false
+		end
+	end
+	return true
+end
+
 -- Whether `value` may replace `default`: the same kind of value, colours with
--- components between 0 and 1, lists as lists.
-local function Fits(default, value)
+-- components between 0 and 1, lists as lists. A table that isn't a list
+-- (the main chat's channel switches) is saved whole with all its keys, and
+-- Overrides.Put replaces the live table in place: one with keys missing
+-- would wipe the rest (a whole module's config, #160), so it needs exactly
+-- the default's keys. List entries may leave keys out, like the defaults'
+-- own entries do.
+local function Fits(default, value, whole)
 	if type(default) ~= type(value) then
 		return false
 	end
@@ -258,9 +278,11 @@ local function Fits(default, value)
 		return false
 	end
 	if not Overrides.IsList(default) then
-		-- A table saved as a whole: every key it has must fit.
+		if whole and not SameKeys(default, value) then
+			return false
+		end
 		for key, inner in pairs(value) do
-			if default[key] == nil or not Fits(default[key], inner) then
+			if default[key] == nil or not Fits(default[key], inner, whole) then
 				return false
 			end
 		end
@@ -277,6 +299,21 @@ local function Fits(default, value)
 		end
 	end
 	return true
+end
+
+-- Whether an encoded path is hidden from the window, lies below a hidden one
+-- or holds one (a whole table that would replace it).
+local function TouchesHidden(encoded)
+	for hidden in pairs(ns.EditorModel.HIDDEN) do
+		if
+			hidden == encoded
+			or encoded:sub(1, #hidden + 1) == hidden .. "/"
+			or hidden:sub(1, #encoded + 1) == encoded .. "/"
+		then
+			return true
+		end
+	end
+	return false
 end
 
 -- Checks an imported text. `ctx`: defaults (the code's roots), isIgnored(name)
@@ -321,9 +358,9 @@ function Share.Import(text, ctx)
 		local default = (#path >= 2) and Overrides.Get(ctx.defaults, path) or nil
 		if path[1] ~= "config" and path[1] ~= "layout" or default == nil then
 			Skip(encoded, T("unknown", "unbekannt"))
-		elseif ns.EditorModel.HIDDEN[Overrides.Encode(Overrides.Prefix(path, math.min(3, #path)))] then
+		elseif TouchesHidden(Overrides.Encode(path)) then
 			Skip(encoded, T("not shareable", "nicht teilbar"))
-		elseif not Fits(default, value) then
+		elseif not Fits(default, value, true) then
 			Skip(encoded, T("wrong kind of value", "falsche Art von Wert"))
 		else
 			result.values[#result.values + 1] = { path = path, encoded = encoded, value = value }

@@ -227,11 +227,45 @@ local function DropItem()
 	end
 end
 
+-- The drop target only takes the mouse while an item is held, so the list
+-- stays clickable.
+local function UpdateDrop()
+	frame.drop:EnableMouse(GetCursorInfo() == "item")
+end
+
+-- Where the window was dragged to, kept account-wide with the notes (#159).
+local function SavePosition()
+	local point, _, relativePoint, x, y = frame:GetPoint()
+	CurrentStore().db.window = { point = point, relativePoint = relativePoint, x = x, y = y }
+end
+
+local function RestorePosition()
+	local saved = CurrentStore().db.window
+	frame:ClearAllPoints()
+	if type(saved) == "table" and saved.point then
+		frame:SetPoint(saved.point, UIParent, saved.relativePoint or saved.point, saved.x or 0, saved.y or 0)
+	else
+		frame:SetPoint("CENTER")
+	end
+end
+
 local function CreateWindow()
 	frame = ns.CreateWindow("StevioUI_Notes", { movable = true })
 	frame:SetSize(config.window.width, config.window.height)
-	frame:SetPoint("CENTER")
-	frame:SetScript("OnShow", Window.Refresh)
+	RestorePosition()
+	frame:SetScript("OnDragStop", function(self)
+		self:StopMovingOrSizing()
+		SavePosition()
+	end)
+	-- The cursor is only watched while the window is open.
+	frame:SetScript("OnShow", function()
+		ns.RegisterEvent("CURSOR_CHANGED", UpdateDrop)
+		UpdateDrop()
+		Window.Refresh()
+	end)
+	frame:SetScript("OnHide", function()
+		ns.UnregisterEvent("CURSOR_CHANGED", UpdateDrop)
+	end)
 
 	local title = ns.CreateFontString(frame, 14)
 	title:SetPoint("TOPLEFT", 12, -10)
@@ -290,10 +324,6 @@ local function CreateWindow()
 	frame.drop:SetFrameLevel(frame.list:GetFrameLevel() + 20)
 	frame.drop:SetScript("OnReceiveDrag", DropItem)
 	frame.drop:SetScript("OnMouseUp", DropItem)
-	-- Only takes the mouse while an item is held, so the list stays clickable.
-	frame.drop:SetScript("OnUpdate", function(self)
-		self:EnableMouse(GetCursorInfo() == "item")
-	end)
 
 	local detail = CreateFrame("Frame", nil, frame)
 	detail:SetPoint("TOPLEFT", frame.list, "TOPRIGHT", 16, 0)

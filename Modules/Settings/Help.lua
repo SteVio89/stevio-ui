@@ -7,7 +7,9 @@ local _, ns = ...
 local Help = {}
 ns.SettingsHelp = Help
 
--- { command, arguments, english, german } in the order shown.
+-- { command, arguments, english, german, demo } in the order shown. `demo`
+-- marks commands to try things out or look into problems: they come last,
+-- under their own heading, so the everyday ones stand out (#166).
 Help.COMMANDS = {
 	{ "config", "", "Opens this window (so does /sui alone).", "Öffnet dieses Fenster (auch /sui allein)." },
 	{
@@ -15,6 +17,7 @@ Help.COMMANDS = {
 		"5|10|25|40",
 		"Fills the group grid with test players; without a number it ends.",
 		"Füllt das Gruppenraster mit Testspielern; ohne Zahl endet die Vorschau.",
+		true,
 	},
 	{
 		"bars",
@@ -45,14 +48,16 @@ Help.COMMANDS = {
 		"[1-5|history]",
 		"Simulates loot rolls with items from your bags.",
 		"Simuliert Beutewürfe mit Gegenständen aus deinen Taschen.",
+		true,
 	},
-	{ "rolls", "", "Shows sample roll cards and history.", "Zeigt Beispiel-Würfelkarten und den Verlauf." },
-	{ "loot", "", "Shows sample lines in the loot ticker.", "Zeigt Beispielzeilen im Beuteticker." },
+	{ "rolls", "", "Shows sample roll cards and history.", "Zeigt Beispiel-Würfelkarten und den Verlauf.", true },
+	{ "loot", "", "Shows sample lines in the loot ticker.", "Zeigt Beispielzeilen im Beuteticker.", true },
 	{
 		"news",
 		"",
 		"Shows two sample items in the news band.",
 		"Zeigt zwei Beispielmeldungen im Nachrichtenband.",
+		true,
 	},
 	{
 		"apply",
@@ -86,15 +91,28 @@ Help.COMMANDS = {
 	},
 }
 
--- "/sui test 5|10|25|40" and the explanation in the client's language.
+local function Line(command)
+	local text = "/sui " .. command[1]
+	if command[2] ~= "" then
+		text = text .. " " .. command[2]
+	end
+	return { command = text, text = ns.T(command[3], command[4]) }
+end
+
+-- "/sui test 5|10|25|40" and the explanation in the client's language: the
+-- everyday commands, then a heading ({ heading = text }) and the demo and
+-- troubleshooting ones.
 function Help.Lines()
-	local lines = {}
+	local lines, demo = {}, {}
 	for _, command in ipairs(Help.COMMANDS) do
-		local text = "/sui " .. command[1]
-		if command[2] ~= "" then
-			text = text .. " " .. command[2]
+		local list = command[5] and demo or lines
+		list[#list + 1] = Line(command)
+	end
+	if #demo > 0 then
+		lines[#lines + 1] = { heading = ns.T("Trying out & troubleshooting", "Ausprobieren & Fehlersuche") }
+		for _, line in ipairs(demo) do
+			lines[#lines + 1] = line
 		end
-		lines[#lines + 1] = { command = text, text = ns.T(command[3], command[4]) }
 	end
 	return lines
 end

@@ -303,6 +303,20 @@ Window.Select("Player2-Realm")
 Window.Select("Player1-Realm")
 print("page ok")
 
+-- #138: a player opened by name who isn't saved yet shows an empty page and
+-- is only saved with the first edit.
+Window.Open("Nobody")
+check(Window.state.selected == "Nobody" and store:Player("Nobody") == nil, "shown, not saved")
+check(StevioUI_Players.shown, "still open")
+store:SetVerdict("Nobody", "like", now)
+Window.RenderContent()
+check(Window.state.selected == "Nobody" and store:Player("Nobody").verdict == "like", "saved with the edit")
+store:Forget("Nobody")
+Window.Select("Player1-Realm")
+Window.RenderContent()
+check(Window.state.selected == "Player1-Realm", "another player")
+print("unsaved player ok")
+
 -- Arrow keys and typing.
 StevioUI_Players.scripts.OnKeyDown(StevioUI_Players, "DOWN")
 StevioUI_Players.scripts.OnKeyDown(StevioUI_Players, "UP")
@@ -323,7 +337,81 @@ for _ = 1, #groups do
 	ns.PlayersPopup.Next()
 end
 check(not StevioUI_PlayersPopup.shown, "closed after the last group")
+
+-- A rating, a role, a comment and a verdict from the popup's first row.
+local entries = groups[1].entries
+ns.PlayersPopup.Show(entries)
+local row = StevioUI_PlayersPopup.rows.frames[1]
+row.stars.stars[4].scripts.OnClick()
+check(entries[1].session.stars == 4, "rated from the popup")
+row.role.scripts.OnClick(row.role)
+row.comment.edit:SetText("Good")
+row.comment.edit.scripts.OnTextChanged(row.comment.edit, true)
+check(entries[1].session.comment == "Good", "comment saved")
+row.verdict.buttons[1].scripts.OnClick(row.verdict.buttons[1])
+check(store:Player(entries[1].name).verdict == "like", "verdict saved")
+check(StevioUI_PlayersPopup.close.label.text == "Done", "done after rating")
+
+-- #146: another group left meanwhile waits behind the shown one.
+ns.PlayersPopup.Show(groups[2].entries)
+check(StevioUI_PlayersPopup.title.text:find("(1/2)", 1, true), "queued behind")
+ns.PlayersPopup.Next()
+check(StevioUI_PlayersPopup.title.text:find("(2/2)", 1, true), "then shown")
+ns.PlayersPopup.Next()
+check(not StevioUI_PlayersPopup.shown, "both done")
+
+-- A group larger than popupMaxPlayers first says how many, then rates them
+-- in parts of popupMaxPlayers.
+local raid = {}
+for index = 1, 23 do
+	local player = store:Player(("Player%d-Realm"):format(index))
+	raid[index] = { name = player.name, class = player.class, session = player.sessions[1] }
+end
+ns.PlayersPopup.Show(raid)
+check(StevioUI_PlayersPopup.prompt.shown and StevioUI_PlayersPopup.rateAll.shown, "prompt for a large group")
+check(StevioUI_PlayersPopup.prompt.text:find("23 players"), "says how many")
+check(not StevioUI_PlayersPopup.rows.frames[1].shown, "no rows yet")
+StevioUI_PlayersPopup.rateAll.scripts.OnClick()
+check(not StevioUI_PlayersPopup.prompt.shown, "prompt gone")
+check(StevioUI_PlayersPopup.title.text:find("(1/3)", 1, true), "in three parts")
+local rows = StevioUI_PlayersPopup.rows.frames
+check(rows[10].shown and not (rows[11] and rows[11].shown), "ten rows")
+ns.PlayersPopup.Next()
+ns.PlayersPopup.Next()
+check(StevioUI_PlayersPopup.rows.frames[3].shown and not StevioUI_PlayersPopup.rows.frames[4].shown, "the rest")
+ns.PlayersPopup.Next()
+check(not StevioUI_PlayersPopup.shown, "all parts done")
 print("popup ok")
+
+-- #144: the texts shared with tooltips and chat lines.
+local PW = ns.PlayerWidgets
+local today = now - 3600
+check(PW.When(nil, now) == "", "no time")
+check(PW.When(today, now) == os.date("%H:%M", today), "today: the time")
+check(PW.When(now - DAY, now) == PW.Weekday(now - DAY), "yesterday: the weekday")
+check(PW.When(now - 3 * DAY, now) == PW.Weekday(now - 3 * DAY), "this week: the weekday")
+check(PW.When(now - 30 * DAY, now) == ns.FormatDate(now - 30 * DAY), "this year: the date")
+check(PW.When(now - 400 * DAY, now) == ns.FormatDate(now - 400 * DAY, true), "older: with the year")
+local stats = { wins = 0, rollCount = 0, rolls = { need = 0, greed = 0, transmog = 0, pass = 0 } }
+check(PW.LootText(stats) == nil, "nothing to tell")
+stats.wins = 2
+check(PW.LootText(stats) == "Won 2 items", "wins only")
+stats.rolls.need, stats.rolls.greed, stats.rollCount = 1, 3, 4
+check(PW.LootText(stats) == "Won 2 items · Need 25% · Greed 75% (4 rolls)", "shares and rolls")
+check(PW.VerdictText({}) == nil, "no verdict, no tags")
+check(PW.VerdictText({ verdict = "avoid", tags = { "Rude", "AFK" } }) == "Avoid · Rude, AFK", "verdict and tags")
+check(PW.VerdictText({ tags = { "Nice" } }) == "Nice", "tags only")
+local liked = PW.VerdictText({ verdict = "like" }, true)
+check(liked:find("^|cff") and liked:find("Play again|r", 1, true), "colored")
+check(PW.BlockReason({}) == nil, "not marked")
+check(PW.BlockReason({ blocked = { guild = "Bad", pattern = "bad" } }) == 'guild <Bad> (matches "bad")', "marked")
+check(
+	PW.BlockReason({ guild = "Other", blocked = { guild = "Bad", pattern = "bad" } })
+		== 'guild <Bad> (matches "bad"), since seen in <Other>',
+	"seen elsewhere since"
+)
+check(PW.Rating({ average = 4.25, count = 3 }):find("4.3 (3)", 1, true), "rating")
+print("texts ok")
 
 -- After emptying the database the window shows the overview of nothing.
 store:Reset()

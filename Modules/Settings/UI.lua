@@ -12,13 +12,7 @@ local Pages = ns.ConfigPages
 local UI = {}
 ns.SettingsUI = UI
 
-UI.T = ns.T
-
 -- Values ---------------------------------------------------------------------
-
-function UI.Roots()
-	return ns.overrideRoots
-end
 
 function UI.Value(path)
 	return Overrides.Get(ns.overrideRoots, path)
@@ -66,8 +60,13 @@ local function Track(path, label, live, before)
 end
 
 -- Writes `value` at `path` and saves it as an override (or drops the
--- override when it is the default again).
+-- override when it is the default again). Without `live` the metadata says
+-- whether the setting takes effect at once, so no caller (a module reset,
+-- an import, a deviation's reset) can put it on the reload bar (#147).
 local function Write(path, value, label, live)
+	if live == nil then
+		live = Meta.Lookup(path).live
+	end
 	local before = UI.Value(path)
 	if Overrides.Equal(before, value) then
 		return false
@@ -77,7 +76,6 @@ local function Write(path, value, label, live)
 	Track(path, label, live, before)
 	return true
 end
-UI.Write = Write
 
 -- Sets the value of a settings item (Meta.Items).
 function UI.Set(item, value)
@@ -218,6 +216,26 @@ function UI.PendingChanges()
 		end
 	end
 	return count, names
+end
+
+-- The names joined with " · ", cut to at most `max` bytes plus " …" when
+-- longer. A character the cut goes through is dropped whole, so the text
+-- stays valid UTF-8.
+function UI.ShortList(names, max)
+	local text = table.concat(names, " · ")
+	if #text <= max then
+		return text
+	end
+	text = text:sub(1, max)
+	local lead, tail = text:match("([\192-\255])([\128-\191]*)$")
+	if lead then
+		local byte = lead:byte()
+		local needs = byte >= 240 and 3 or byte >= 224 and 2 or 1
+		if #tail < needs then
+			text = text:sub(1, #text - #tail - 1)
+		end
+	end
+	return text .. " …"
 end
 
 -- Items ----------------------------------------------------------------------

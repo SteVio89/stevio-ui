@@ -356,4 +356,11 @@ check(#store.db.recentTags == 0 and store.db.loggedOut == nil and store.db.windo
 check(store:Reset() == 0, "empty again")
 print("reset ok")
 
+-- When a session ends: its stop, now while open, else its start.
+check(Store.SessionStop({ start = 10, stop = 20 }, 99) == 20, "stopped")
+check(Store.SessionStop({ start = 10, open = true }, 99) == 99, "open ends now")
+check(Store.SessionStop({ start = 10 }, 99) == 10, "no stop: its start")
+check(Store.SessionStop({}, 99) == nil, "nothing known")
+print("session stop ok")
+
 print("players store tests passed")

@@ -192,6 +192,7 @@ _G.StaticPopupDialogs = {}
 _G.YES, _G.NO, _G.OKAY = "Yes", "No", "Okay"
 _G.MenuUtil = { CreateContextMenu = function() end }
 
+_G.Enum = { BindingSet = { Account = 1, Character = 2 } }
 _G.C_Timer = {
 	After = function(_, fn)
 		fn()
@@ -391,6 +392,93 @@ check(StevioUIConfig.values["config/group/nameFontSize"] == nil, "override remov
 check(UI.PendingChanges() == 0, "back at the start value")
 print("rows ok")
 
+-- #147: live settings never go on the reload bar, also not through a module
+-- reset, a deviation's reset or an import.
+local function Item(module, metaKey)
+	for _, item in ipairs(UI.Items(Pages.Module(module))) do
+		if item.metaKey == metaKey then
+			return item
+		end
+	end
+end
+local width = Item("news", "news.width")
+check(width and width.meta.live, "news width is live")
+UI.Set(width, width.meta.max)
+check(UI.PendingChanges() == 0 and StevioUIConfig.values["config/news/width"], "live, saved")
+UI.ResetModule(Pages.Module("news"))
+check(StevioUIConfig.values["config/news/width"] == nil, "module reset")
+check(UI.PendingChanges() == 0, "module reset of a live setting: no reload")
+UI.Set(width, width.meta.max)
+UI.ResetPath("config/news/width", width.label)
+check(StevioUIConfig.values["config/news/width"] == nil and UI.PendingChanges() == 0, "path reset: no reload")
+UI.WriteMany({ { path = width.path, value = width.meta.max, label = width.label } })
+check(StevioUIConfig.values["config/news/width"] and UI.PendingChanges() == 0, "import: no reload")
+UI.ResetPath("config/news/width", width.label)
+-- Not live: a module reset of a changed setting waits for a reload.
+local size = Item("group", "group.nameFontSize")
+UI.WriteMany({ { path = size.path, value = 13, label = size.label } })
+check(UI.PendingChanges() == 1, "import of a normal setting waits")
+UI.ResetModule(Pages.Module("group"))
+check(UI.PendingChanges() == 0 and StevioUIConfig.values["config/group/nameFontSize"] == nil, "and back")
+print("live ok")
+
+-- The reload bar's names, cut without breaking a character.
+check(UI.ShortList({ "A", "B" }, 90) == "A · B", "short enough")
+check(UI.ShortList({ "abcdef" }, 4) == "abcd …", "cut")
+check(UI.ShortList({ "abcä" }, 4) == "abc …", "inside ä: dropped whole")
+check(UI.ShortList({ "abäc" }, 4) == "abä …", "after ä: kept")
+check(UI.ShortList({ "a€" }, 3) == "a …", "inside a three-byte character")
+print("short list ok")
+
+-- #163: CVar values as the pages show them.
+local Info = ns.CVarInfo
+check(Info.ValueText(nil, "3") == "3" and Info.ValueText(Info.Lookup("farclip"), nil) == "–", "plain and none")
+check(Info.ValueText((Info.Lookup("RAIDWaterDetail")), "2") ~= "2", "select shown by its label")
+check(Info.ValueText((Info.Lookup("lockActionBars")), "1") == "an", "switch")
+print("cvar texts ok")
+
+-- #148: the group preview builds its cells once, and again only once the
+-- settings rest, not at every step of a slider drag.
+local builds, timers, clock = 0, {}, 0
+ns.CreateGroupSamples = function()
+	builds = builds + 1
+	local cells = {}
+	for index = 1, 4 do
+		cells[index] = CreateFrame("Frame")
+	end
+	return cells, 80, 50
+end
+_G.GetTime = function()
+	return clock
+end
+local after = C_Timer.After
+_G.C_Timer.After = function(delay, fn)
+	timers[#timers + 1] = { at = clock + delay, fn = fn }
+end
+local function RunTimers()
+	while #timers > 0 do
+		local timer = table.remove(timers, 1)
+		clock = math.max(clock, timer.at)
+		timer.fn()
+	end
+end
+Window.Open("module", "group")
+RunTimers()
+check(builds == 1, "built once: " .. builds)
+for step = 1, 10 do
+	ns.config.group.nameFontSize = 10 + step
+	clock = clock + 0.05
+	Window.Render()
+end
+check(builds == 1, "not while dragging")
+RunTimers()
+check(builds == 2, "once it rests: " .. builds)
+ns.config.group.nameFontSize = 11
+Window.Render()
+RunTimers()
+_G.C_Timer.After, ns.CreateGroupSamples = after, nil
+print("group preview ok")
+
 -- Positions, switches, lists and colors.
 row = RowOf("layout.group")
 row.control.onChange({ y = 200 })
@@ -569,6 +657,11 @@ local profilePage = StevioUI_Settings.pages.profile
 check(profilePage.shown, "profile page")
 check(profilePage.profile.when.text:find("zugestimmt"), "consent time")
 check(profilePage.backup.title.text:find("Sicherung vom"), "backup date: " .. profilePage.backup.title.text)
+check(profilePage.backup.parts[2].text:find("%(Account%)"), "account bindings")
+StevioUIState.backup.bindingSet, StevioUIState.backup.accountBindings = Enum.BindingSet.Character, {}
+Window.Render()
+check(profilePage.backup.parts[2].text:find("Charakter und Account"), "both sets: " .. profilePage.backup.parts[2].text)
+StevioUIState.backup.bindingSet, StevioUIState.backup.accountBindings = nil, nil
 local deviationRows = profilePage.deviations.rows.frames
 check(#deviationRows >= 3, "deviations listed")
 check(deviationRows[1].entry.kind == "value" and deviationRows[1].change.text:find("12"), "a value first")
@@ -605,6 +698,24 @@ check(
 check(profilePage.share.preview.text:find("Übernommen"), "taken over")
 profilePage.danger.button.scripts.OnClick(profilePage.danger.button)
 check(popups[#popups].name == "STEVIOUI_RESET_CONFIG", "reset asks first")
+-- #150: own CVars outside the profile go back to the game default.
+local setCVars, reloaded = {}, false
+_G.SetCVar = function(name, value)
+	setCVars[#setCVars + 1] = name .. "=" .. tostring(value)
+end
+local reload = _G.ReloadUI
+_G.ReloadUI = function()
+	reloaded = true
+end
+ns.config.settings.profile.cvars = { farclip = "6000" }
+StevioUIConfig.cvars = { farclip = "4000", ownThing = "1" }
+StaticPopupDialogs.STEVIOUI_RESET_CONFIG.OnAccept()
+check(
+	#setCVars == 1 and setCVars[1]:find("^ownThing="),
+	"unmanaged CVar back to default: " .. table.concat(setCVars, ",")
+)
+check(next(StevioUIConfig.cvars) == nil and next(StevioUIConfig.values) == nil and reloaded, "reset and reloaded")
+_G.ReloadUI, _G.SetCVar = reload, nil
 profilePage.backup.restore.scripts.OnClick(profilePage.backup.restore)
 check(popups[#popups].name == "STEVIOUI_RESTORE_BACKUP", "restore asks first")
 Window.Open("profile", "share")

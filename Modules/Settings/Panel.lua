@@ -10,6 +10,23 @@ local T = ns.T
 local RESET_DIALOG = "STEVIOUI_RESET_CONFIG"
 ns.RESET_CONFIG_DIALOG = RESET_DIALOG
 
+-- Everything back to the code, then a reload. Own CVars outside the profile
+-- go back to the game default first: after the reload nothing manages them
+-- any more, like a single one reset on the graphics page. After combat, so
+-- the CVars and the reload happen together.
+local function ResetAll()
+	local profileCVars = ns.config.settings.profile.cvars or {}
+	for _, name in ipairs(ns.SettingsModel.UnmanagedCVars(StevioUIConfig.cvars, profileCVars)) do
+		local default = C_CVar.GetCVarDefault(name)
+		if default ~= nil then
+			SetCVar(name, default)
+		end
+	end
+	-- Cleared after the CVars: one captured meanwhile goes too.
+	StevioUIConfig.values, StevioUIConfig.bindings, StevioUIConfig.cvars = {}, {}, {}
+	ReloadUI()
+end
+
 StaticPopupDialogs[RESET_DIALOG] = {
 	text = T(
 		"Reset all stevio-ui options, your own keys and game settings to the defaults in code and reload the UI? The backup is kept.",
@@ -18,8 +35,7 @@ StaticPopupDialogs[RESET_DIALOG] = {
 	button1 = YES,
 	button2 = NO,
 	OnAccept = function()
-		StevioUIConfig.values, StevioUIConfig.bindings, StevioUIConfig.cvars = {}, {}, {}
-		ReloadUI()
+		ns.RunAfterCombat(ResetAll)
 	end,
 	timeout = 0,
 	whileDead = true,

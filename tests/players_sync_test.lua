@@ -67,11 +67,21 @@ _G.GetRealZoneText = function()
 	return zone
 end
 _G.hooksecurefunc = function() end
+_G.UnitIsUnit = function(a, b)
+	return a == b
+end
+local unitMenus = {}
+_G.Menu = {
+	ModifyMenu = function(tag, callback)
+		unitMenus[tag] = callback
+	end,
+}
 _G.TooltipDataProcessor = { AddTooltipPostCall = function() end }
 _G.Enum = { TooltipDataType = { Unit = 2 } }
 
-local handlers, module = {}, nil
-local popups, printed = {}, {}
+local handlers, module, command = {}, nil, nil
+local inCombat, afterCombat = false, {}
+local popups, printed, opened = {}, {}, {}
 local ns = {
 	config = {},
 	T = function(english)
@@ -82,7 +92,16 @@ local ns = {
 		module = table
 		return table
 	end,
-	RegisterModuleCommand = function() end,
+	RegisterModuleCommand = function(_, _, handler)
+		command = handler
+	end,
+	RunAfterCombat = function(fn)
+		if inCombat then
+			afterCombat[#afterCombat + 1] = fn
+		else
+			fn()
+		end
+	end,
 	RegisterEvent = function(event, handler)
 		handlers[event] = handler
 	end,
@@ -94,8 +113,15 @@ local ns = {
 			popups[#popups + 1] = entries
 		end,
 	},
-	PlayersWindow = { Refresh = function() end, Reset = function() end },
+	PlayersWindow = {
+		Refresh = function() end,
+		Reset = function() end,
+		Open = function(name)
+			opened[#opened + 1] = name or false
+		end,
+	},
 	NotesWidgets = {
+		NOTE_COLOR = "|cffd9d999",
 		ClassColored = function(name)
 			return name
 		end,
@@ -145,6 +171,31 @@ Fire("GROUP_ROSTER_UPDATE")
 check(not bob.sessions[1].open and bob.sessions[1].stop == 1300, "session closed on leaving")
 check(#popups == 1 and popups[1][1].name == "Bob", "popup after leaving")
 print("roster ok")
+
+-- #136: leaving in a fight: the popup waits until the fight is over.
+inGroup, party, popups = true, { { name = "Lou", role = "HEALER" }, { name = "Kim", role = "TANK" } }, {}
+now = 1310 + 400
+Fire("GROUP_ROSTER_UPDATE")
+inCombat, inGroup, party = true, false, {}
+now = 1800
+Fire("GROUP_ROSTER_UPDATE")
+check(#popups == 0 and #afterCombat == 1, "no popup in combat")
+inCombat = false
+afterCombat[1]()
+afterCombat = {}
+check(#popups == 1 and #popups[1] == 2, "shown after the fight")
+popups = {}
+-- Without popupAfterGroup nothing is offered.
+ns.config.players.popupAfterGroup = false
+inGroup, party = true, { { name = "Kim", role = "TANK" } }
+now = 1800 + 400
+Fire("GROUP_ROSTER_UPDATE")
+inGroup, party = false, {}
+now = 1850 + 400
+Fire("GROUP_ROSTER_UPDATE")
+check(#popups == 0, "popup turned off")
+ns.config.players.popupAfterGroup = true
+print("combat ok")
 
 -- #86: a player you avoid joins: a red line, also without rating or note.
 bob.verdict = "avoid"
@@ -316,5 +367,60 @@ local gus = module.store:Player("Gus-Faraway")
 check(StevioUIPlayers.version == 2 and #gus.wins == 2, "upgraded and merged")
 check(gus.wins[1].choice == "transmog" and gus.wins[2].choice == nil, "choice from the roll history")
 print("upgrade ok")
+
+-- #138, #144: /sui players with a name opens it without saving it; reset
+-- asks first; nothing toggles the window.
+local shownDialog, toggled = nil, 0
+_G.StaticPopup_Show = function(which)
+	shownDialog = which
+end
+ns.PlayersWindow.Toggle = function()
+	toggled = toggled + 1
+end
+opened = {}
+command("  Bbo ")
+check(opened[1] == "Bbo" and module.store:Player("Bbo") == nil, "opened, not saved")
+command("reset")
+check(shownDialog == "STEVIOUI_RESET_PLAYERS", "reset asks first")
+command("")
+check(toggled == 1 and #opened == 1, "toggles the window")
+module.active = false
+check(ns.OpenPlayerNote("Bob") == false, "not while the module is off")
+module.active = true
+print("command ok")
+
+-- #145: "Player info" in Blizzard's unit menus, for players only.
+local function MenuEntries(tag, contextData)
+	local root = { entries = {} }
+	function root:CreateDivider() end
+	function root:CreateButton(text, onClick)
+		self.entries[#self.entries + 1] = { text = text, onClick = onClick }
+	end
+	unitMenus[tag](nil, root, contextData)
+	return root.entries
+end
+check(unitMenus.MENU_UNIT_PARTY and unitMenus.MENU_UNIT_RAID_PLAYER and unitMenus.MENU_UNIT_FRIEND, "menus hooked")
+inGroup, party = true, { { name = "Hal", role = "TANK" } }
+local entries = MenuEntries("MENU_UNIT_PARTY", { unit = "party1" })
+check(#entries == 1 and entries[1].text == "Player info", "entry for a party member")
+opened = {}
+entries[1].onClick()
+check(opened[1] == "Hal", "opens the player")
+check(#MenuEntries("MENU_UNIT_PLAYER", { unit = "player" }) == 0, "not for yourself")
+_G.UnitIsPlayer = function()
+	return false
+end
+check(#MenuEntries("MENU_UNIT_PARTY", { unit = "party1" }) == 0, "not for an NPC")
+_G.UnitIsPlayer = function(unit)
+	return UnitExists(unit)
+end
+entries = MenuEntries("MENU_UNIT_FRIEND", { name = "Ivy", surname = "Stone" })
+entries[1].onClick()
+check(opened[2] == "Ivy-Stone", "a friend by name and surname")
+module.active = false
+check(#MenuEntries("MENU_UNIT_FRIEND", { name = "Ivy" }) == 0, "nothing while the module is off")
+module.active = true
+inGroup, party = false, {}
+print("unit menus ok")
 
 print("players sync tests passed")

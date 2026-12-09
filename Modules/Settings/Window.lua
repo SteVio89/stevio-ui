@@ -167,14 +167,6 @@ end
 
 local MAX_NAMES = 90
 
-local function ShortList(names)
-	local text = table.concat(names, " · ")
-	if #text > MAX_NAMES then
-		text = text:sub(1, MAX_NAMES):gsub("[\128-\191]*$", ""):gsub("[\192-\255]$", "") .. " …"
-	end
-	return text
-end
-
 local function UpdateReloadBar()
 	local count, names = UI.PendingChanges()
 	local shown = count > 0 and not UI.reloadDismissed
@@ -184,7 +176,7 @@ local function UpdateReloadBar()
 			count == 1 and T("1 change takes effect after a reload", "1 Änderung wirkt nach dem Neuladen")
 				or T("%d changes take effect after a reload", "%d Änderungen wirken nach dem Neuladen"):format(count)
 		)
-		frame.reload.names:SetText(ShortList(names))
+		frame.reload.names:SetText(UI.ShortList(names, MAX_NAMES))
 	end
 	local bottom = shown and RELOAD_HEIGHT or 0
 	frame.side:SetPoint("BOTTOMLEFT", 0, bottom)
@@ -211,11 +203,8 @@ local function CreateReloadBar()
 	bar.names:SetPoint("LEFT", bar.title, "RIGHT", 12, 0)
 	local now = ns.SettingsControls.Button(bar, T("Reload now", "Jetzt neu laden"), ReloadUI, 26)
 	now:SetPoint("RIGHT", -PAD + 8, 0)
+	-- Stays active after hovering: the kit's button keeps its state.
 	now:SetActive(true)
-	now:SetScript("OnLeave", function(self)
-		self:SetActive(true)
-		GameTooltip_Hide()
-	end)
 	local later = ns.SettingsControls.Button(bar, T("Later", "Später"), function()
 		UI.reloadDismissed = true
 		UpdateReloadBar()
@@ -551,10 +540,6 @@ end
 -- Scrolls the page to `offset` (a section's top).
 function Window.ScrollTo(offset)
 	frame.content:ScrollTo(offset)
-end
-
-function Window.IsShown()
-	return frame ~= nil and frame:IsShown()
 end
 
 -- The gear in the notch island.

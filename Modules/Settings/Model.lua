@@ -81,6 +81,63 @@ function Model.AddUnknownProfileBindings(current, commands, profileBindings)
 	return current
 end
 
+-- Applying and restoring (#164) ---------------------------------------------
+
+-- What applying `bindings` (key -> command) changes in the client, strictly:
+-- `boundKeys` lists the keys bound now, `actionOf(key)` gives a key's
+-- command. Returns the keys to unbind (bound now, not in `bindings`) and the
+-- { key, command } to bind (not bound to that command yet), both sorted.
+function Model.BindingChanges(boundKeys, actionOf, bindings)
+	local unbind, seen = {}, {}
+	for _, key in ipairs(boundKeys) do
+		if bindings[key] == nil and not seen[key] then
+			seen[key] = true
+			unbind[#unbind + 1] = key
+		end
+	end
+	local bind = {}
+	for key, command in pairs(bindings) do
+		if actionOf(key) ~= command then
+			bind[#bind + 1] = { key = key, command = command }
+		end
+	end
+	table.sort(unbind)
+	table.sort(bind, function(a, b)
+		return a.key < b.key
+	end)
+	return unbind, bind
+end
+
+-- The values /sui restore gives the CVars stevio-ui manages (`managed`: name
+-- -> anything): the backup's value, else (a backup older than the CVar's
+-- place in the profile) `defaultOf(name)`. CVars it never managed are left
+-- out, so they stay as they are.
+function Model.RestoreCVarValues(managed, backupCVars, defaultOf)
+	local values = {}
+	for name in pairs(managed) do
+		local value = backupCVars[name]
+		if value == nil then
+			value = defaultOf(name)
+		end
+		values[name] = value
+	end
+	return values
+end
+
+-- The overrides (name -> value) of CVars outside the profile, sorted: with
+-- the override gone stevio-ui no longer manages them, so a reset has to
+-- put them back to the game default itself (#150).
+function Model.UnmanagedCVars(overrides, profileCVars)
+	local names = {}
+	for name in pairs(overrides) do
+		if profileCVars[name] == nil then
+			names[#names + 1] = name
+		end
+	end
+	table.sort(names)
+	return names
+end
+
 -- Export ---------------------------------------------------------------------
 
 -- Whether CVar `name` matches one of `patterns` (Lua patterns).
