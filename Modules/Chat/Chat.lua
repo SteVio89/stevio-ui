@@ -210,18 +210,14 @@ function C.PickMainTarget(key)
 	C.RefreshSidebar()
 end
 
+-- The next or previous channel as the sidebar lists them.
 function C.CycleChannel(step)
 	if not C.store then
 		return
 	end
-	local channels = C.store:Sorted(config.kindOrder)
-	local keys = {}
-	for i, channel in ipairs(channels) do
-		keys[i] = channel.key
-	end
-	local index = ns.ChatHistory.NextIndex(keys, state.selected, step)
-	if index then
-		C.Select(keys[index])
+	local key = C.CycleKey(C.SidebarEntries(C.store:Sorted(config.kindOrder)), state.selected, step)
+	if key then
+		C.Select(key)
 	end
 end
 

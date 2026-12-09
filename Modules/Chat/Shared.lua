@@ -322,6 +322,33 @@ function C.SidebarEntries(channels)
 	return entries
 end
 
+-- The channel `step` (1: next, -1: previous) rows on from `selected` in the
+-- sidebar's order (`entries`, see C.SidebarEntries), wrapping around, so the
+-- channel keys go down the list as it shows. Headings are passed over; from a
+-- heading's view the next channel is the first under it, the previous the
+-- last above it. nil without channels.
+function C.CycleKey(entries, selected, step)
+	local keys, position = {}, nil
+	for _, entry in ipairs(entries) do
+		if entry.channel then
+			keys[#keys + 1] = entry.channel.key
+			if entry.channel.key == selected then
+				position = #keys
+			end
+		elseif selected ~= nil and entry.group == selected then
+			-- As if on the channel above it (next) or below it (previous).
+			position = step > 0 and #keys or #keys + 1
+		end
+	end
+	if #keys == 0 then
+		return nil
+	end
+	if not position then
+		return keys[History.NextIndex(keys, selected, step)]
+	end
+	return keys[(position - 1 + step) % #keys + 1]
+end
+
 -- A click on a heading opens all channels under it as one (#78): the lines
 -- of each, merged in the order they came, named by their row's label like
 -- the lines in Main. Such a view is keyed by its heading's `group`.

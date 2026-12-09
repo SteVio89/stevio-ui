@@ -304,6 +304,20 @@ do
 	}
 	check(table.concat(lines, "|") == table.concat(expected, "|"), "sidebar sections: " .. table.concat(lines, "|"))
 	check(entries[4].channel.key == "c1", "zone rows keep their channel")
+
+	-- The next/previous channel keys go down the sidebar, not the store's order.
+	check(C.CycleKey(entries, "c1", 1) == "c4", "next of a zone row: the zone below it")
+	check(C.CycleKey(entries, "c4", 1) == "c2", "then into the next heading")
+	check(C.CycleKey(entries, "c4", -1) == "c1", "previous")
+	check(C.CycleKey(entries, "system", 1) == "main" and C.CycleKey(entries, "main", -1) == "system", "wraps")
+	check(C.CycleKey(entries, "group:channels", 1) == "c2", "from a heading: the first channel under it")
+	check(C.CycleKey(entries, "group:channels", -1) == "c4", "or the last above it")
+	check(C.CycleKey(entries, "group:name:general", -1) == "guild", "a heading's previous")
+	check(
+		C.CycleKey(entries, "gone", 1) == "main" and C.CycleKey(entries, nil, -1) == "system",
+		"unknown: first or last"
+	)
+	check(C.CycleKey({}, "main", 1) == nil, "no channels")
 	check(#C.SidebarEntries({}) == 0, "no channels, no headings")
 	check(C.SplitChannelLabel("Trade") == nil, "no zone")
 	local base, zone = C.SplitChannelLabel("General - Stormwind City")
