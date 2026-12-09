@@ -439,7 +439,7 @@ local function PreviewLines(result)
 end
 
 local function CopyHint()
-	return IsMacClient and IsMacClient() and T("Cmd+C copies", "Cmd+C kopiert") or T("Ctrl+C copies", "Strg+C kopiert")
+	return T("%s copies", "%s kopiert"):format(ns.ShortcutKey("C"))
 end
 
 local function CreateShareCard(page)

@@ -18,8 +18,8 @@ local function CreateWindow()
 	local title = ns.CreateFontString(frame, 12)
 	title:SetPoint("TOPLEFT", 10, -10)
 	title:SetText(
-		ns.T("%s – select all and copy (Cmd+A, Cmd+C)", "%s – alles markieren und kopieren (Cmd+A, Cmd+C)")
-			:format(addonName)
+		ns.T("%s – select all and copy (%s, %s)", "%s – alles markieren und kopieren (%s, %s)")
+			:format(addonName, ns.ShortcutKey("A"), ns.ShortcutKey("C"))
 	)
 
 	local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")

@@ -169,7 +169,12 @@ local function CreateHeader(page)
 			{
 				T("Copy name", "Namen kopieren"),
 				function()
-					StaticPopup_Show(COPY_DIALOG, T("Ctrl+C copies the name.", "Strg+C kopiert den Namen."), nil, name)
+					StaticPopup_Show(
+						COPY_DIALOG,
+						T("%s copies the name.", "%s kopiert den Namen."):format(ns.ShortcutKey("C")),
+						nil,
+						name
+					)
 				end,
 			},
 			{
