@@ -165,7 +165,7 @@ local function RenderItemRow(row, itemID)
 end
 
 local function RenderNoteRow(row, note)
-	local title = Store.Title(note.text)
+	local title = ns.FirstLine(note.text)
 	row.left:SetText(title ~= "" and title or T("(empty)", "(leer)"))
 	row.right:SetText(W.Date(note.changed))
 end

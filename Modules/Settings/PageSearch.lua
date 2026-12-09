@@ -59,7 +59,7 @@ local function Render(page, query, width)
 	end
 	local entries = Search.Entries(UI.Items)
 	local result = Search.Run(entries, query, ValueOf)
-	local shownQuery = query:match("^%s*(.-)%s*$")
+	local shownQuery = ns.Trim(query)
 	if result.total == 1 then
 		page.title:SetText(T("1 match for “%s”", "1 Treffer für „%s“"):format(shownQuery))
 	else

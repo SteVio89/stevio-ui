@@ -24,6 +24,10 @@ end
 -- namespace table, and returns that namespace.
 local function loadAddonFile(path, ns)
 	ns = ns or {}
+	-- The client loads Core/Text.lua's pure helpers before any module.
+	if path ~= "Core/Text.lua" and not ns.Trim then
+		assert(loadfile("Core/Text.lua"))("stevio-ui", ns)
+	end
 	assert(loadfile(path))("stevio-ui", ns)
 	return ns
 end

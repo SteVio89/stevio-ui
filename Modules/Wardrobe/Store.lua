@@ -30,10 +30,7 @@ function Store.New(db)
 	return setmetatable({ db = db }, Store)
 end
 
-local function Trimmed(text)
-	text = text and text:match("^%s*(.-)%s*$") or ""
-	return text ~= "" and text or nil
-end
+local Trimmed = ns.TrimOrNil
 
 function Store:Sets()
 	return self.db.sets

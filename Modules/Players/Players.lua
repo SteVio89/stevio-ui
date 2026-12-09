@@ -176,7 +176,7 @@ local function Remind(player)
 	parts[#parts + 1] = PW.VerdictText(player, not avoid)
 	parts[#parts + 1] = PW.SummaryText(player) or T("not rated", "nicht bewertet")
 	if player.note then
-		parts[#parts + 1] = (avoid and "" or NOTE_COLOR) .. Store.Title(player.note) .. (avoid and "" or "|r")
+		parts[#parts + 1] = (avoid and "" or NOTE_COLOR) .. ns.FirstLine(player.note) .. (avoid and "" or "|r")
 	end
 	local text = T("In your group: %s", "In deiner Gruppe: %s"):format(table.concat(parts, " · "))
 	ns.Print(avoid and (WARN_COLOR .. text .. "|r") or text)
@@ -553,7 +553,7 @@ end
 -- /sui players reset empties the database (after asking).
 ns.RegisterModuleCommand("players", "players", function(input)
 	-- The whole input: WoW Forever's names have a space ("First Last").
-	local name = input:match("^%s*(.-)%s*$")
+	local name = ns.Trim(input)
 	if name == "" then
 		name = nil
 	end

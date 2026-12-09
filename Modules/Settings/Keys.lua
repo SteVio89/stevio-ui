@@ -165,7 +165,7 @@ function Keys.Rows(actions, profile, overrides, filter, query)
 		table.insert(conflictsOf[conflict.ownCommand], conflict)
 	end
 
-	query = query and ns.SettingsSearch.Lower(query:match("^%s*(.-)%s*$")) or ""
+	query = query and ns.SettingsSearch.Lower(ns.Trim(query)) or ""
 	local counts = { all = 0, own = 0, conflicts = 0, unbound = 0 }
 	local groups, byCategory = {}, {}
 	for _, action in ipairs(actions) do

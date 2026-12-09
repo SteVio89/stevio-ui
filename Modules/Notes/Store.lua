@@ -20,10 +20,7 @@ function Store.New(db)
 	return setmetatable({ db = db }, Store)
 end
 
-local function Trimmed(text)
-	text = text and text:match("^%s*(.-)%s*$") or ""
-	return text ~= "" and text or nil
-end
+local Trimmed = ns.TrimOrNil
 
 -- Items --------------------------------------------------------------------
 
@@ -93,9 +90,4 @@ function Store:Notes(filter)
 		return (a.changed or 0) > (b.changed or 0)
 	end)
 	return list
-end
-
--- The first non-empty line of a text, for lists.
-function Store.Title(text)
-	return (text or ""):match("^%s*([^\n]-)%s*\n") or (text or ""):match("^%s*(.-)%s*$")
 end

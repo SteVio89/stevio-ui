@@ -316,10 +316,7 @@ function Store.Rate(session, stars)
 	session.stars = stars
 end
 
-local function Trimmed(text)
-	text = text and text:match("^%s*(.-)%s*$") or ""
-	return text ~= "" and text or nil
-end
+local Trimmed = ns.TrimOrNil
 
 function Store.SetComment(session, text)
 	session.comment = Trimmed(text)
@@ -625,11 +622,6 @@ end
 -- "4.3": an average with one decimal.
 function Store.FormatAverage(average)
 	return ("%.1f"):format(math.floor(average * 10 + 0.5) / 10)
-end
-
--- The first non-empty line of a text, for lists.
-function Store.Title(text)
-	return (text or ""):match("^%s*([^\n]-)%s*\n") or (text or ""):match("^%s*(.-)%s*$")
 end
 
 -- Bosses (#74) ---------------------------------------------------------------

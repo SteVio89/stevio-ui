@@ -612,7 +612,7 @@ function Info.Rows(profile, overrides, opts)
 	for name in pairs(overrides) do
 		names[name] = true
 	end
-	local query = opts.query and ns.SettingsSearch.Lower(opts.query:match("^%s*(.-)%s*$")) or ""
+	local query = opts.query and ns.SettingsSearch.Lower(ns.Trim(opts.query)) or ""
 	local counts = { all = 0, own = 0 }
 	for _, group in ipairs(Info.GROUPS) do
 		counts[group.key] = 0
