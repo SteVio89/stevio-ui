@@ -43,6 +43,11 @@ StaticPopupDialogs[RESTORE_DIALOG] = {
 -- state: showAll (deviations), exportKeys, exportCVars, importText
 local state = { exportKeys = false, exportCVars = false, importText = "" }
 
+-- "12/24/25, 18:05" ("24.12.25, 18:05" in German).
+local function DateAndTime(stamp)
+	return ns.FormatDate(stamp, true) .. date(", %H:%M", stamp)
+end
+
 local function When(stamp)
 	if not stamp then
 		return T("unknown", "unbekannt")
@@ -51,7 +56,7 @@ local function When(stamp)
 	if today then
 		return T("today, %s", "heute, %s"):format(date("%H:%M", stamp))
 	end
-	return date(T("%m/%d/%y, %H:%M", "%d.%m.%y, %H:%M"), stamp)
+	return DateAndTime(stamp)
 end
 
 local function Count(map)
@@ -213,10 +218,7 @@ local function RenderBackupCard(card, width)
 	local backup = StevioUIState and StevioUIState.backup
 	if backup then
 		card.title:SetText(
-			backup.time
-					and T("Backup of %s", "Sicherung vom %s"):format(
-						date(T("%m/%d/%y, %H:%M", "%d.%m.%y, %H:%M"), backup.time)
-					)
+			backup.time and T("Backup of %s", "Sicherung vom %s"):format(DateAndTime(backup.time))
 				or T("Backup (date unknown)", "Sicherung (Datum unbekannt)")
 		)
 	else

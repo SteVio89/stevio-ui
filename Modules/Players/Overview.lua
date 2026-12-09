@@ -403,12 +403,12 @@ local function CreateDaysCard(parent)
 			column.fill:SetVertexColor(accent[1], accent[2], accent[3], index == count and 1 or 0.7)
 			-- Noon of that day, so a daylight saving change can't shift the date.
 			local day = today - (count - index) * 86400 + 43200
-			column.label = ("%s %s"):format(PW.Weekday(day), date("%d.%m.", day))
+			column.label = ("%s %s"):format(PW.Weekday(day), ns.FormatDate(day))
 			column.count = value
 		end
 		self.columns:HideFrom(count + 1)
-		self.first:SetText(date("%d.%m.", today - (count - 1) * 86400 + 43200))
-		self.middle:SetText(date("%d.%m.", today - math.floor(count / 2) * 86400 + 43200))
+		self.first:SetText(ns.FormatDate(today - (count - 1) * 86400 + 43200))
+		self.middle:SetText(ns.FormatDate(today - math.floor(count / 2) * 86400 + 43200))
 		self.last:SetText(T("today", "heute"))
 		return 150
 	end

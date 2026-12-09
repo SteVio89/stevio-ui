@@ -16,7 +16,7 @@ function W.ClassColored(name, class)
 end
 
 function W.Date(time)
-	return time and date("%d.%m.%y", time) or ""
+	return time and ns.FormatDate(time, true) or ""
 end
 
 function W.Button(parent, text, width)

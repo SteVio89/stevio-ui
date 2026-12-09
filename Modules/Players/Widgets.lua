@@ -91,9 +91,9 @@ function PW.When(time, now)
 	elseif age == "yesterday" or age == "week" then
 		return PW.Weekday(time)
 	elseif date("%Y", time) == date("%Y", now) then
-		return date("%d.%m.", time)
+		return ns.FormatDate(time)
 	end
-	return date("%d.%m.%y", time)
+	return ns.FormatDate(time, true)
 end
 
 -- Where a session was: "Deadmines, Stockade", "Westfall · open world" or

@@ -35,7 +35,7 @@ local function LinkColor(link)
 end
 
 local function FormatDate(time)
-	return date("%d.%m. %H:%M", time)
+	return ns.FormatDate(time) .. date(" %H:%M", time)
 end
 
 local function Shown()

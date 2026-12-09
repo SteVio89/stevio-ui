@@ -715,7 +715,7 @@ local function CreateSessionCard(page)
 	function card:Set(player, session)
 		self.session = session
 		local now = Window().Now()
-		self.date:SetText(date("%d.%m.", session.start))
+		self.date:SetText(ns.FormatDate(session.start))
 		self.day:SetText(("%s · %s"):format(PW.Weekday(session.start), date("%Y", session.start)))
 		local title, sub = SessionTitle(session)
 		self.title:SetText(title .. (sub and (K.Hex("textMuted") .. " · " .. sub .. "|r") or ""))
