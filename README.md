@@ -37,10 +37,13 @@ until it is needed, and as much as possible can be done from the keyboard.
   (also another player's) in rows of eight above those.
 - **Group grid** – up to 40 players; class colours, the name at the top left
   (dark on priests, rogues and hunters), tank and healer icons at the top
-  right, up to three debuffs on the right (dispellable ones first, with a blue
-  edge), your own HoTs and buffs at the bottom left, resource, incoming heals
+  right (main tank and main assist instead, when set in a raid), up to three
+  debuffs on the right (dispellable ones first, with a blue edge), your own
+  HoTs and buffs at the bottom left, a small badge at the bottom right for a
+  ready check answer, a pending summon or resurrection, resource, incoming heals
   and absorb shields, range, death ("DEAD"/"OFFLINE"), aggro and target highlight.
-  Left-click a cell to target that player, right-click for their menu.
+  Left-click a cell to target that player, right-click for their menu; the
+  ping key works on cells like on Blizzard's raid frames.
 - **Keyboard healing** – the arrow keys (`keys` in the keyboard healing
   options; they lose their normal binding) move a cursor over the group grid and set
   your real target, so heals can be cast without a mouse. Works in combat.

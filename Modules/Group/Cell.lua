@@ -23,6 +23,9 @@ local CELL_LAYOUT = {
 	debuffY = -16,
 	ownX = 4,
 	ownY = -31,
+	-- The status badge (ready check, summon, resurrection) at the bottom right.
+	statusX = -3,
+	statusY = 2,
 }
 ns.GROUP_CELL_LAYOUT = CELL_LAYOUT
 
@@ -173,6 +176,67 @@ local function UpdateRole(cell)
 	UnitFrameUtil.UpdateUnitFrameRoleIcon(cell)
 end
 
+-- Blizzard's raid frame icons for the status badge.
+local STATUS_ATLAS = {
+	ready = "UI-LFG-ReadyMark-Raid",
+	notready = "UI-LFG-DeclineMark-Raid",
+	waiting = "UI-LFG-PendingMark-Raid",
+	summon = "RaidFrame-Icon-SummonPending",
+	resurrect = "RaidFrame-Icon-Rez",
+}
+
+-- Like Blizzard's raid frames, a finished ready check stays this many seconds.
+local READY_CHECK_DECAY = 11
+
+-- nil, "active" or "finished" (its result still shows).
+local readyCheck
+
+-- Group members' states are readable; a secret one (should that ever
+-- happen) counts as nothing to show.
+local function Readable(value)
+	if issecretvalue(value) then
+		return nil
+	end
+	return value
+end
+
+-- What the badge shows: a ready check answer first, as it concerns everyone
+-- at once, then a pending summon, then a pending resurrection.
+local function StatusIconKey(readyStatus, summonPending, resurrecting)
+	if readyStatus == "ready" or readyStatus == "notready" or readyStatus == "waiting" then
+		return readyStatus
+	elseif summonPending then
+		return "summon"
+	elseif resurrecting then
+		return "resurrect"
+	end
+	return nil
+end
+
+local function UpdateStatusIcon(cell)
+	local unit = cell.unit
+	local summonPending = Readable(C_IncomingSummon.HasIncomingSummon(unit))
+		and Readable(C_IncomingSummon.IncomingSummonStatus(unit)) == Enum.SummonStatus.Pending
+	local key = StatusIconKey(cell.readyStatus, summonPending, Readable(UnitHasIncomingResurrection(unit)))
+	local badge = cell.statusBadge
+	if key then
+		badge.icon:SetAtlas(STATUS_ATLAS[key])
+		badge:Show()
+	else
+		badge:Hide()
+	end
+end
+
+-- The answer is read while the check runs and kept while its result shows.
+local function UpdateStatus(cell)
+	if readyCheck == "active" then
+		cell.readyStatus = Readable(GetReadyCheckStatus(cell.unit))
+	elseif not readyCheck then
+		cell.readyStatus = nil
+	end
+	UpdateStatusIcon(cell)
+end
+
 -- The name comes first so a failing update further down can't leave the
 -- previous occupant's name on the cell.
 local function UpdateAll(cell)
@@ -187,6 +251,7 @@ local function UpdateAll(cell)
 	UpdateTarget(cell)
 	UpdateThreat(cell)
 	UpdateRole(cell)
+	UpdateStatus(cell)
 end
 
 local unitEvents = {
@@ -273,6 +338,49 @@ ns.RegisterEvent("GROUP_ROSTER_UPDATE", function()
 	end
 end)
 
+local function ForEachCellWithUnit(update)
+	for _, cell in ipairs(cells) do
+		if cell.unit then
+			update(cell)
+		end
+	end
+end
+
+local readyCheckRound = 0
+
+ns.RegisterEvent("READY_CHECK", function()
+	readyCheck = "active"
+	readyCheckRound = readyCheckRound + 1
+	ForEachCellWithUnit(UpdateStatus)
+end)
+ns.RegisterEvent("READY_CHECK_CONFIRM", function()
+	ForEachCellWithUnit(UpdateStatus)
+end)
+-- Whoever didn't answer counts as not ready, like on Blizzard's raid frames.
+ns.RegisterEvent("READY_CHECK_FINISHED", function()
+	readyCheck = "finished"
+	local round = readyCheckRound
+	ForEachCellWithUnit(function(cell)
+		if cell.readyStatus == "waiting" then
+			cell.readyStatus = "notready"
+		end
+		UpdateStatusIcon(cell)
+	end)
+	C_Timer.After(READY_CHECK_DECAY, function()
+		if round == readyCheckRound then
+			readyCheck = nil
+			ForEachCellWithUnit(UpdateStatus)
+		end
+	end)
+end)
+-- They name the unit, in whichever token variant; every cell checks its own.
+ns.RegisterEvent("INCOMING_RESURRECT_CHANGED", function()
+	ForEachCellWithUnit(UpdateStatusIcon)
+end)
+ns.RegisterEvent("INCOMING_SUMMON_CHANGED", function()
+	ForEachCellWithUnit(UpdateStatusIcon)
+end)
+
 local function OnEvent(cell, event)
 	-- Defensive: SetUnit unregisters all events when the unit goes away.
 	if not cell.unit then
@@ -284,6 +392,8 @@ end
 
 local function SetUnit(cell, unit)
 	cell.unit = unit
+	-- A finished check's result belongs to the previous unit.
+	cell.readyStatus = nil
 	cell:UnregisterAllEvents()
 	if not unit then
 		cell.nameText:SetText("")
@@ -337,6 +447,7 @@ ns.GroupCell = {
 	IsPlayerCell = IsPlayerCell,
 	UpdateRange = UpdateRange,
 	UpdateThreat = UpdateThreat,
+	StatusIconKey = StatusIconKey,
 	RefreshAllCells = RefreshAllCells,
 }
 
@@ -463,7 +574,21 @@ function ns.BuildGroupCell(cell)
 	cell.roleIcon:SetSize(config.roleIconSize, config.roleIconSize)
 	cell.roleIcon:SetPoint("TOPRIGHT", CELL_LAYOUT.roleX, CELL_LAYOUT.roleY)
 	cell.roleIcon:Hide()
-	cell.optionTable = { displayRoleIcon = true, textureMap = { DAMAGER = "" } }
+	-- In a raid, main tank and main assist show instead (Blizzard's raid frame icons).
+	cell.optionTable = { displayRoleIcon = true, displayRaidRoleIcon = true, textureMap = { DAMAGER = "" } }
+
+	-- Ready check, a pending summon or resurrection: Blizzard's raid frame
+	-- icons on a small dark badge, like the aura icons (UpdateStatusIcon).
+	local badge = CreateFrame("Frame", nil, cell.health)
+	badge:SetSize(config.statusIconSize, config.statusIconSize)
+	badge:SetPoint("BOTTOMRIGHT", CELL_LAYOUT.statusX, CELL_LAYOUT.statusY)
+	badge:SetFrameLevel(cell.health:GetFrameLevel() + 2)
+	ns.CreateBackground(badge, palette.cell)
+	ns.CreateBorder(badge)
+	badge.icon = badge:CreateTexture(nil, "ARTWORK")
+	badge.icon:SetAllPoints()
+	badge:Hide()
+	cell.statusBadge = badge
 end
 
 -- Adds a Blizzard aura container (see CreateAuraGroup) to the cell. Each is

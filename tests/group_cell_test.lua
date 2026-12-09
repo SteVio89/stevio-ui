@@ -60,6 +60,21 @@ _G.C_ClassColor = {
 	end,
 }
 _G.AnchorUtil = { FlowDirection = {} }
+_G.Enum = { SummonStatus = { Pending = 1 } }
+_G.C_IncomingSummon = {
+	HasIncomingSummon = function(unit)
+		return Field(unit, "summon", nil) ~= nil
+	end,
+	IncomingSummonStatus = function(unit)
+		return Field(unit, "summon", 0)
+	end,
+}
+_G.UnitHasIncomingResurrection = function(unit)
+	return Field(unit, "rez", false)
+end
+_G.GetReadyCheckStatus = function(unit)
+	return Field(unit, "ready", nil)
+end
 _G.UnitFrameUtil = { UpdateUnitFrameRoleIcon = function() end }
 local now = 1
 _G.GetTime = function()
@@ -72,7 +87,8 @@ _G.C_Timer = {
 	end,
 }
 
--- A frame that takes any call; the ones the tests read are recorded.
+-- A frame that takes any call; the ones the tests read are recorded. Its
+-- numbers (frame levels) are fakes too and take arithmetic.
 local function Fake(fields)
 	return setmetatable(fields or {}, {
 		__index = function()
@@ -80,7 +96,14 @@ local function Fake(fields)
 				return Fake()
 			end
 		end,
+		__add = function()
+			return Fake()
+		end,
 	})
+end
+
+_G.CreateFrame = function()
+	return Fake()
 end
 
 local events = {}
@@ -190,6 +213,14 @@ check(Threat(3) == true and Threat(2) == true, "aggro")
 check(Threat(1) == false and Threat(nil) == false, "no aggro")
 check(Threat(SECRET) == false, "secret threat")
 
+-- StatusIconKey: a ready check answer first, then summon, then resurrection.
+local Key = GroupCell.StatusIconKey
+check(Key("ready", true, true) == "ready", "ready check first")
+check(Key("waiting") == "waiting" and Key("notready") == "notready", "every answer")
+check(Key(nil, true, true) == "summon", "summon before resurrection")
+check(Key(nil, false, true) == "resurrect", "resurrection")
+check(Key(nil, false, false) == nil and Key("unknown") == nil, "nothing to show")
+
 -- The glue: a cell built by InitGroupCell, with the hooks it installs.
 local function Cell()
 	local hooks, attributes, registered = {}, {}, {}
@@ -268,5 +299,48 @@ other.attributes.unit = nil
 events.GROUP_ROSTER_UPDATE()
 timers[1]()
 check(rawget(other, "unit") == nil, "hidden cell that lost its unit catches up")
+
+-- The badge: a pending summon shows; a ready check takes over and its
+-- result stays after the check, those who didn't answer as not ready.
+local function Badge(target)
+	local shown = {}
+	target.statusBadge = {
+		icon = {
+			SetAtlas = function(_, atlas)
+				shown.atlas = atlas
+			end,
+		},
+		Show = function()
+			shown.visible = true
+		end,
+		Hide = function()
+			shown.visible = false
+		end,
+	}
+	return shown
+end
+units.raid1 = { summon = 1 }
+local badgeCell = Cell()
+local badge = Badge(badgeCell)
+badgeCell:SetAttribute("unit", "raid1")
+check(badge.visible and badge.atlas == "RaidFrame-Icon-SummonPending", "pending summon")
+units.raid1.summon = SECRET
+events.INCOMING_SUMMON_CHANGED()
+check(badge.visible == false, "secret summon shows nothing")
+
+units.raid1.ready = "waiting"
+events.READY_CHECK()
+check(badge.visible and badge.atlas == "UI-LFG-PendingMark-Raid", "ready check waiting")
+units.raid1.ready = nil
+timers = {}
+events.READY_CHECK_FINISHED()
+check(badge.visible and badge.atlas == "UI-LFG-DeclineMark-Raid", "no answer is not ready")
+check(#timers == 1, "the result fades later")
+timers[1]()
+check(badge.visible == false, "result gone after the delay")
+
+units.raid1.rez = true
+events.INCOMING_RESURRECT_CHANGED()
+check(badge.visible and badge.atlas == "RaidFrame-Icon-Rez", "pending resurrection")
 
 print("group cell tests passed")

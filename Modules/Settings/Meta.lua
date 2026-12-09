@@ -133,6 +133,7 @@ M["group.powerHeight"] = Slider("layout", 0, 8, 1, "px")
 M["group.spacing"] = Slider("layout", 0, 10, 1, "px")
 M["group.rowsUpToGroup"] = Stepper("layout", 1, 8)
 M["group.roleIconSize"] = Slider("layout", 6, 20, 1, "px")
+M["group.statusIconSize"] = Slider("layout", 6, 20, 1, "px")
 M["group.debuffsMax"] = {
 	section = "auras",
 	control = "segmented",
