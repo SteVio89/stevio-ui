@@ -199,14 +199,18 @@ until it is needed, and as much as possible can be done from the keyboard.
   doesn't allow is greyed out, its reason shows on hover. Several drops stack
   up, rolls still to answer on top. Once you rolled, the card shrinks to the
   result: the winner ("You win" in green) and the three best rolls plus
-  yours, filled in from the loot history; after a pass it is dimmed. It fades
+  yours (ranked like the game picks the winner: Need, then Transmog, then
+  Greed, then the number), filled in from the loot history; after a pass it
+  is dimmed. On a bind-on-pickup item the card stays open until you confirm
+  in Blizzard's dialog, so after Cancel you can still choose. It fades
   out 15 seconds after the winner is known (not while the cursor is on it);
   ✕ closes it earlier. Hover shows the item, shift-click links it. The dice
   button in the players window's title bar opens the roll history in the loot ticker's
   place: every decided roll, newest first, under a header per boss
   (boss · instance · date); a click on a drop lists everyone's choice and
   number. It has a search (item, boss or player), a "Mine" filter (drops you
-  rolled on or won) and a Clear button; the history is kept per character.
+  rolled on or won) and a Clear button (cleared drops don't come back after
+  a `/reload`); the history is kept per character.
   `replaceBlizzardRolls = false` brings Blizzard's popup back (after
   `/reload`); the cards then appear once you rolled there.
 - **News band** – a thin band below the notch that only shows while there
