@@ -35,8 +35,10 @@ ns.config.group = {
 	otherHealColor = { 21 / 255, 89 / 255, 72 / 255, 1 },
 	absorbColor = { 1, 1, 1, 0.35 },
 
-	-- Top right, for tanks and healers only.
+	-- Top right, for tanks and healers only (main tank and main assist in a raid).
 	roleIconSize = 10,
+	-- Bottom right: ready check answers, a pending summon or resurrection.
+	statusIconSize = 11,
 
 	-- "RAID" means "the player can dispel it"; those come first, with a blue edge.
 	dispellableFilter = "HARMFUL|RAID",

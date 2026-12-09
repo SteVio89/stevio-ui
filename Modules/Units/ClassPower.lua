@@ -44,6 +44,7 @@ local function OnEvent(container, event, _, powerToken)
 	end
 end
 
+-- Returns the container, which the player's cast bar hangs below.
 function ns.CreateClassPower(playerFrame)
 	local container = CreateFrame("Frame", nil, UIParent)
 	container:SetPoint("TOPLEFT", playerFrame, "BOTTOMLEFT", 0, -config.gap)
@@ -72,4 +73,5 @@ function ns.CreateClassPower(playerFrame)
 	container:RegisterEvent("COMBO_TARGET_CHANGED")
 	container:SetScript("OnEvent", OnEvent)
 	UpdateVisibility(container)
+	return container
 end

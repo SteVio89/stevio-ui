@@ -41,7 +41,8 @@ ns.config.units = {
 
 	combatIconSize = 16,
 
-	-- Target of target has no change event, so it's polled.
+	-- Target of target has no unit events of its own, so it's polled (and
+	-- updated at once when the target or its target changes).
 	pollInterval = 0.2,
 
 	-- Spell name on the left, remaining seconds on the right; the bar is in

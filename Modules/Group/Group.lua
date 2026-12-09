@@ -63,6 +63,9 @@ local function CreateHeader(groupIndex)
 	header:SetAttribute("showRaid", true)
 	header:SetAttribute("showParty", groupIndex == 1)
 	header:SetAttribute("showPlayer", true)
+	-- A group never has more; it also caps PrecreateCells at five cells when
+	-- the header already has members (after a /reload in a raid).
+	header:SetAttribute("unitsPerColumn", UNITS_PER_GROUP)
 
 	-- Copied onto each cell by the header itself, which keeps working in combat.
 	header:SetAttribute("_initialAttributeNames", "*type1,*type2")
@@ -91,11 +94,30 @@ function ns.GetHighestUsedGroup()
 	return ns.HighestGroup(subgroups)
 end
 
--- Alpha instead of Hide because headers are secure and may be in combat lockdown.
-function ns.SetLiveGroupAlpha(alpha)
+local liveGroupHidden = false
+
+-- Invisible cells still take the mouse, so the hidden grid also stops
+-- reacting to it. One named function reading the current state, so calls
+-- queued in combat collapse into one that can't leave a stale state behind.
+local function SyncLiveGroupMouse()
 	for _, header in ipairs(ns.groupHeaders or {}) do
-		header:SetAlpha(alpha)
+		for slot = 1, UNITS_PER_GROUP do
+			local cell = header:GetAttribute("child" .. slot)
+			if cell then
+				cell:EnableMouse(not liveGroupHidden)
+			end
+		end
 	end
+end
+
+-- For the /sui test preview. Alpha instead of Hide because headers are secure
+-- and may be in combat lockdown; the mouse follows once combat ends.
+function ns.SetLiveGroupHidden(hidden)
+	liveGroupHidden = hidden
+	for _, header in ipairs(ns.groupHeaders or {}) do
+		header:SetAlpha(hidden and 0 or 1)
+	end
+	ns.RunAfterCombat(SyncLiveGroupMouse)
 end
 
 function Group:OnEnable()

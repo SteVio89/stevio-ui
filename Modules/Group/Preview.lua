@@ -73,9 +73,9 @@ end
 -- Dispellable debuffs first (as many as the live cell's group takes), then
 -- the others, together at most config.debuffsMax.
 local function ShowDebuffs(cell, dispellable, other)
-	local dispellableMax = math.min(ns.GROUP_CELL_LAYOUT.dispellableMax, config.debuffsMax)
+	local dispellableMax, otherMax = ns.GetGroupDebuffSplit()
 	dispellable = math.min(dispellable, dispellableMax)
-	other = math.min(other, config.debuffsMax - dispellableMax)
+	other = math.min(other, otherMax)
 	for i, icon in ipairs(cell.debuffIcons) do
 		if i <= dispellable then
 			ShowIcon(icon, DISPELLABLE_ICON, config.dispelColor)
@@ -200,7 +200,7 @@ local function ShowPreview(count)
 		cell:SetShown(index <= count)
 	end
 	preview.container:Show()
-	ns.SetLiveGroupAlpha(0)
+	ns.SetLiveGroupHidden(true)
 	if ns.OnGroupPreviewChanged then
 		ns.OnGroupPreviewChanged(preview.cells, count, mode)
 	end
@@ -210,7 +210,7 @@ local function HidePreview()
 	if preview then
 		preview.container:Hide()
 	end
-	ns.SetLiveGroupAlpha(1)
+	ns.SetLiveGroupHidden(false)
 	if ns.OnGroupPreviewChanged then
 		ns.OnGroupPreviewChanged(nil)
 	end

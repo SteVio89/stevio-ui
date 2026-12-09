@@ -39,4 +39,11 @@ check(asked == nil, "secret level never compared")
 
 check(ns.UNIT_CHANGE_EVENTS.target == "PLAYER_TARGET_CHANGED", "target change event")
 
+-- The player's power takes the frequent event, every other frame the throttled one.
+local ListensTo = modules.units.ListensTo
+check(ListensTo("player", "UNIT_POWER_FREQUENT") and not ListensTo("player", "UNIT_POWER_UPDATE"), "player power")
+check(ListensTo("target", "UNIT_POWER_UPDATE") and not ListensTo("target", "UNIT_POWER_FREQUENT"), "target power")
+check(ListensTo("player", "UNIT_HEALTH") and ListensTo("pet", "UNIT_MAXPOWER"), "other unit events")
+check(not ListensTo("player", "PLAYER_REGEN_DISABLED"), "global events are registered elsewhere")
+
 print("unit level tests passed")

@@ -115,6 +115,7 @@ local eventUpdaters = {
 	end,
 	UNIT_MAXHEALTH = UpdateHealth,
 	UNIT_POWER_UPDATE = UpdatePower,
+	UNIT_POWER_FREQUENT = UpdatePower,
 	UNIT_MAXPOWER = UpdatePower,
 	UNIT_DISPLAYPOWER = UpdatePowerType,
 	UNIT_FACTION = UpdateHealthColor,
@@ -129,6 +130,16 @@ local eventUpdaters = {
 	PLAYER_REGEN_DISABLED = UpdateCombat,
 	PLAYER_REGEN_ENABLED = UpdateCombat,
 }
+
+-- Your own power moves smoothly with the frequent event, like Blizzard's
+-- player mana bar; every other frame takes the throttled one. Which unit
+-- events a frame registers.
+function Units.ListensTo(unit, event)
+	if event == "UNIT_POWER_UPDATE" or event == "UNIT_POWER_FREQUENT" then
+		return event == (unit == "player" and "UNIT_POWER_FREQUENT" or "UNIT_POWER_UPDATE")
+	end
+	return event:find("^UNIT_") ~= nil
+end
 
 local function OnEvent(frame, event)
 	local updater = eventUpdaters[event]
@@ -219,10 +230,15 @@ local function CreateUnitFrame(spec)
 	end
 
 	if unit == "targettarget" then
+		-- Health and the rest are polled; a new target or a new target of the
+		-- target updates right away instead of up to one poll later.
 		frame:SetScript("OnUpdate", OnPollUpdate)
+		frame:RegisterEvent("PLAYER_TARGET_CHANGED")
+		frame:RegisterUnitEvent("UNIT_TARGET", "target")
+		frame:SetScript("OnEvent", UpdateAll)
 	else
 		for event in pairs(eventUpdaters) do
-			if event:find("^UNIT_") then
+			if Units.ListensTo(unit, event) then
 				frame:RegisterUnitEvent(event, unit)
 			end
 		end
@@ -268,16 +284,18 @@ function Units:OnEnable()
 
 	-- Any of these may have been removed from the list in the options panel;
 	-- a cast bar then sits below the unit's own frame instead.
+	-- Without the pet frame the player's cast bar goes below the combo points,
+	-- which hang below the player frame (hidden for other classes, still the anchor).
 	local frames = self.frames
 	if frames.player then
-		ns.CreateClassPower(frames.player)
-		ns.CreateCastBar("player", frames.player, frames.pet or frames.player, "RIGHT")
+		local classPower = ns.CreateClassPower(frames.player)
+		ns.CreateCastBar("player", frames.player, frames.pet or classPower, "RIGHT")
 	end
 	if frames.target then
 		ns.CreateCastBar("target", frames.target, frames.targettarget or frames.target, "LEFT")
 	end
-	if self.frames.focus then
-		ns.CreateCastBar("focus", self.frames.focus, self.frames.focus, "RIGHT", {
+	if frames.focus then
+		ns.CreateCastBar("focus", frames.focus, frames.focus, "RIGHT", {
 			height = config.castBar.focusHeight,
 			fontSize = config.castBar.focusFontSize,
 		})

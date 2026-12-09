@@ -435,6 +435,7 @@ local labels = {
 	},
 	right = { "Right", "Rechts" },
 	roleIconSize = { "Role icon size", "Rollensymbol-Größe" },
+	statusIconSize = { "Status icon size", "Statussymbol-Größe" },
 	rollHeight = { "Roll row height", "Zeilenhöhe Würfe" },
 	rolls = { "Loot rolls", "Beutewürfe" },
 	rowGap = { "Row gap", "Zeilenabstand" },
@@ -779,8 +780,14 @@ local pathLabels = {
 	["group.roleIconSize"] = {
 		nil,
 		nil,
-		"Tank and healer icon at the top right.",
-		"Tank- und Heilersymbol oben rechts.",
+		"Tank and healer icon at the top right; in a raid main tank and main assist instead.",
+		"Tank- und Heilersymbol oben rechts; im Schlachtzug stattdessen Haupttank und Hauptassistent.",
+	},
+	["group.statusIconSize"] = {
+		nil,
+		nil,
+		"Ready check answer, pending summon or resurrection at the bottom right.",
+		"Antwort auf den Bereitschaftscheck, ausstehende Beschwörung oder Wiederbelebung unten rechts.",
 	},
 	["group.iconSize"] = { "Icon size", "Symbolgröße", "Size of the debuff icons.", "Größe der Debuff-Symbole." },
 	["group.ownAuraSize"] = {
