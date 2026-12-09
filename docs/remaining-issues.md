@@ -169,6 +169,8 @@ input line; our own input is gone.
 - The objective tracker is made invisible at login, but really hidden only
   after our Edit Mode layout is applied. Check `/console taintLog 1` shows no
   blocked action for the right-side action bars.
+- With no tracked quests, toggling the tracker on (or `shownOnLogin`) shows
+  no empty tracker frame; tracking a quest afterwards shows it as usual.
 - Edit Mode: with five account layouts already, a chat line asks to delete
   one instead of saving a sixth. Our layout is saved only once Blizzard has
   the layouts (`EditModeManagerFrame:IsInitialized()` at entering the world).

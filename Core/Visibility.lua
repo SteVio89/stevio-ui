@@ -20,15 +20,24 @@ local _, ns = ...
 --   alpha changes until then), e.g. ns.OnEditModeLayoutApplied for a frame
 --   that must leave Blizzard's default position first. It is called with
 --   the first SetHidden.
+-- - canShow(frame): when it returns false, showing leaves the frame as it is
+--   instead of showing it, for a frame Blizzard itself keeps hidden while
+--   it has nothing to show. Hiding always hides.
 function ns.ManageShown(frames, opts)
 	opts = opts or {}
 	local hidden, applying = false, false
 	local ready = not opts.waitUntil
 
+	local function SetFrameShown(frame)
+		if hidden or not opts.canShow or opts.canShow(frame) then
+			frame:SetShown(not hidden)
+		end
+	end
+
 	local function ApplyShown()
 		applying = true
 		for _, frame in ipairs(frames) do
-			frame:SetShown(not hidden)
+			SetFrameShown(frame)
 		end
 		applying = false
 	end
@@ -38,7 +47,7 @@ function ns.ManageShown(frames, opts)
 		for _, frame in ipairs(frames) do
 			frame:SetAlpha(hidden and 0 or 1)
 			if ready and opts.immediate and not (InCombatLockdown() and frame:IsProtected()) then
-				frame:SetShown(not hidden)
+				SetFrameShown(frame)
 			end
 		end
 		applying = false

@@ -120,4 +120,23 @@ controller:SetHidden(false)
 check(waited.shown and waited.alpha == 1, "shown again")
 print("wait until ok")
 
+-- canShow: showing leaves a frame alone while it has nothing to show;
+-- hiding still hides.
+local hasContent = false
+local empty = Frame(false)
+controller = ns.ManageShown({ empty }, {
+	canShow = function()
+		return hasContent
+	end,
+})
+controller:SetHidden(true)
+check(not empty.shown, "hidden while empty")
+controller:SetHidden(false)
+check(not empty.shown and empty.alpha == 1, "not shown while empty")
+controller:SetHidden(true)
+hasContent = true
+controller:SetHidden(false)
+check(empty.shown, "shown once it has content")
+print("can show ok")
+
 print("visibility tests passed")
