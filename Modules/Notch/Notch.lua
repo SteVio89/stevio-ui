@@ -181,7 +181,7 @@ end
 
 local function TimeCell(cell)
 	cell.label:SetText(L.time)
-	cell.value:SetText(date("%H:%M"))
+	cell.value:SetText(ns.ClockText())
 end
 
 local function SystemCell(cell)

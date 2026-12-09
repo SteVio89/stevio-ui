@@ -699,3 +699,9 @@ function ns.CreateAuraContainer(parent, options)
 	container:SetEnabled(true)
 	return container
 end
+
+-- The time as Blizzard's clock shows it: 12 or 24 hours and local or server
+-- time, as set in its clock options (GameTime_GetTime).
+function ns.ClockText()
+	return (GameTime_GetTime(true))
+end

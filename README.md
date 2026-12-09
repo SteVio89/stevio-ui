@@ -80,7 +80,8 @@ until it is needed, and as much as possible can be done from the keyboard.
   opens when the cursor reaches the top of the screen), in a clickable grid
   below its other rows (`minimapButtons` in the notch options). The zone name
   and the time sit on a dark fade along the map's top edge (`showZone`,
-  `showClock`). The tracking icon stays at the top left, the mail icon moves
+  `showClock`); the time, here and in the notch island, follows Blizzard's
+  clock options (12 or 24 hours, local or server time). The tracking icon stays at the top left, the mail icon moves
   to the lower right corner, the vehicle leave button sits below the map.
   `,` hides the whole lower right corner (the map with its icons, the mark
   toolbar and the micro menu) and shows it again; the choice is kept across

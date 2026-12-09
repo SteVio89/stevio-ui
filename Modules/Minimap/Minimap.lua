@@ -183,10 +183,11 @@ local function CreateHeader()
 		local r, g, b = unpack(palette.text)
 		clock:SetTextColor(r, g, b, 0.8)
 		local function UpdateClock()
-			clock:SetText(date("%H:%M"))
+			clock:SetText(ns.ClockText())
 		end
 		UpdateClock()
-		C_Timer.NewTicker(10, UpdateClock)
+		-- Every second, so a new minute shows when it starts.
+		C_Timer.NewTicker(1, UpdateClock)
 	end
 
 	if config.showZone then
