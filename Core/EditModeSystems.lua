@@ -8,10 +8,11 @@ local _, ns = ...
 local Systems = {}
 ns.EditModeSystems = Systems
 
--- Edit Mode stores many sizes as steps above a minimum, e.g. icon sizes as
--- steps of 10 above 50%.
+-- Edit Mode stores many sizes as whole steps above a minimum, e.g. icon
+-- sizes as steps of 10 above 50%. A value between two steps (an imported
+-- setting isn't snapped to the slider) goes to the nearest one.
 function ns.EditModeStep(value, minimum, step)
-	return (value - minimum) / step
+	return math.floor((value - minimum) / step + 0.5)
 end
 
 function Systems.Find(layoutInfo, system, systemIndex)
