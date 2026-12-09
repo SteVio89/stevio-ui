@@ -191,4 +191,19 @@ PeekAt("system")
 ns.ToggleChat()
 check(C.hidden and state.selected == "system", "focus channel in the open chat stays")
 
+-- Modules following the chat (the damage meter, #111) hear of each change once.
+local heard = {}
+ns.SafeCall = function(fn, ...)
+	return pcall(fn, ...)
+end
+ns.OnChatVisibility(function(hidden)
+	heard[#heard + 1] = hidden
+end)
+Reset()
+C.Update()
+ns.ToggleChat()
+C.Update()
+ns.ToggleChat()
+check(#heard == 2 and heard[1] == false and heard[2] == true, "chat visibility announced on change only")
+
 print("chat_visibility_test: ok")

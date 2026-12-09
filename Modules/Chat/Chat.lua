@@ -70,6 +70,27 @@ function C.Peek(key)
 	C.ShowChannel(key)
 end
 
+-- Other modules that follow the chat's visibility (the damage meter hides
+-- with it, #111): each listener is called with whether the chat is hidden,
+-- once when the chat is set up and then on every change. Registered while the
+-- modules enable, before the chat (see stevio-ui.toc).
+local visibilityListeners = {}
+local announcedHidden
+
+function ns.OnChatVisibility(fn)
+	visibilityListeners[#visibilityListeners + 1] = fn
+end
+
+local function AnnounceVisibility()
+	if C.hidden == announcedHidden then
+		return
+	end
+	announcedHidden = C.hidden
+	for _, fn in ipairs(visibilityListeners) do
+		ns.SafeCall(fn, C.hidden)
+	end
+end
+
 function C.Update()
 	local wasHidden = C.hidden
 	C.hidden = not (state.manual or state.typing or state.autoTimer)
@@ -101,6 +122,7 @@ function C.Update()
 	end
 	C.RefreshSidebar()
 	C.UpdateBadge()
+	AnnounceVisibility()
 end
 
 local function IsMouseOverChat()
