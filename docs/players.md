@@ -73,12 +73,20 @@ Every group is recorded, guild members and friends included.
   mark. The others stay forever, with all their sessions.
 - **After leaving a group** a small popup lists the players of that group with
   role, stars, a comment field and the verdict switch, and a "Later" button.
-  Larger groups than `popupMaxPlayers` get a chat line instead.
+  It waits until you are out of combat (#136), and a group left while another
+  is still shown waits behind it. Larger groups than `popupMaxPlayers` first
+  only say how many players there are, with "Rate all N", which shows them in
+  parts of `popupMaxPlayers` one after the other (#146). The popup is built
+  from the kit like the window (#139).
+- **Opening a player by name** (`/sui players Name`, "Player info") who isn't
+  in the database yet shows an empty page; the player is only saved with the
+  first edit, so a typo leaves nothing behind (#138).
 - **Shown:** the player's tooltip (verdict and tags, e.g. `Avoid · Needs on
   everything, Rage quit`, then `★ 3.8 · Healer 4.3 (3) · DPS 2.0 (1)` and the
   note), a chat line when a player with a rating, note, verdict or tags joins
   your group (red for avoided players, like marked ones), and "Player info"
-  in the chat name menu.
+  in the chat name menu and in Blizzard's right-click menus of players (unit
+  frames, group and raid members, friends, guild; #145).
 
 ## Bosses and group stats
 
@@ -201,6 +209,11 @@ overlap the player's), each opening their page.
 - Tooltip lines appear on player tooltips (rating, loot, note, marked).
 - The popup after leaving a group, the notch button and "Player info" in the
   chat name menu.
+- Leaving a group in combat: the popup comes once the fight is over. Leaving
+  a raid larger than `popupMaxPlayers`: "Rate all N" shows it in parts.
+- "Player info" in the right-click menus of the target frame, party and raid
+  frames, the group grid, friends and guild members opens the right player;
+  not on yourself or NPCs.
 - The dice button in the window's title bar opens and closes the roll history;
   it is gone with `rolls.enabled = false`.
 - The redesigned window (#86): see docs/remaining-issues.md, "Players window".

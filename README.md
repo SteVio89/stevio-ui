@@ -239,10 +239,11 @@ until it is needed, and as much as possible can be done from the keyboard.
   overall and per role. Each player's page also shows the groups and time
   together, the items they won in your groups (from the roll history, also
   per session) and how often they chose Need, Greed or Pass; the tooltip shows
-  the loot line too (`lootInTooltip`). After leaving a group a small popup
-  offers to rate its players ("Later" closes it), and a rated or noted player
+  the loot line too (`lootInTooltip`). After leaving a group (once out of combat) a
+  small popup offers to rate its players ("Later" closes it; a large group
+  first says how many, with "Rate all"), and a rated or noted player
   joining your group gets a chat line. "Player info" in the chat's name menu
-  opens a player. Players without a rating or note are deleted after 90 days
+  and in the right-click menus of players opens a player. Players without a rating or note are deleted after 90 days
   (`keepUnratedDays`); rated ones stay.
   *Blocked guilds* (`blockedGuilds`, Lua patterns in the Players options):
   players seen in such a guild are marked in the players list for good, also
