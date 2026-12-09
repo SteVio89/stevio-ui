@@ -124,18 +124,29 @@ local function Decorate(button, mode)
 end
 
 -- Blizzard's frames holding item buttons: the bags (combined or single) and
--- the bank.
+-- the bank (one panel for the character and the warband bank).
 local function Frames()
-	local frames = { ContainerFrameCombinedBags, BankPanel, AccountBankPanel }
+	local frames = { ContainerFrameCombinedBags, BankPanel }
 	for index = 1, NUM_CONTAINER_FRAMES or 13 do
 		frames[#frames + 1] = _G["ContainerFrame" .. index]
 	end
 	return frames
 end
 
+-- The item buttons a frame shows. Blizzard's two enumerators differ: the
+-- bags yield (index, button), the bank's pool yields (button, true).
+function Bags.ItemButtons(frame)
+	local buttons = {}
+	for key, value in frame:EnumerateValidItems() do
+		buttons[#buttons + 1] = type(key) == "table" and key or value
+	end
+	return buttons
+end
+
+-- IsVisible, not IsShown: the bank panel stays "shown" inside the closed bank.
 local function DecorateFrame(frame, mode)
-	if frame and frame:IsShown() and frame.EnumerateValidItems then
-		for _, button in frame:EnumerateValidItems() do
+	if frame and frame:IsVisible() and frame.EnumerateValidItems then
+		for _, button in ipairs(Bags.ItemButtons(frame)) do
 			Decorate(button, mode)
 		end
 	end

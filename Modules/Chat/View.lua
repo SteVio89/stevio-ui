@@ -12,9 +12,9 @@ local function DayLine(entry)
 end
 
 -- A line kept during the chat lockdown, with its hidden text shown live
--- (#94, see Receive.lua): "time [channel] sender: text". The text and sender
--- can only be joined to the rest, not read; should the client refuse even
--- that, the text shows on its own. Returns nil for other lines.
+-- (#94, see Receive.lua and C.LiveText). Should the client refuse even
+-- joining the hidden text to the rest, the text shows on its own. Returns nil
+-- for other lines.
 local function LiveLine(channel, entry)
 	local live = entry.pending and C.LiveLine(entry.pending)
 	if not live then
@@ -24,18 +24,7 @@ local function LiveLine(channel, entry)
 	if live.colorType then
 		r, g, b = C.TypeColor(live.colorType)
 	end
-	local ok, line = pcall(function()
-		local text = C.GREY .. C.Time(entry.time) .. "|r"
-		if entry.source then
-			local color = C.ColorCode(C.TypeColor(entry.sourceType or channel.chatType))
-			text = text .. " [" .. color .. entry.source .. "|r]"
-		end
-		if live.sender then
-			local color = C.ColorCode(C.TypeColor(entry.sourceType or channel.chatType))
-			text = text .. " " .. color .. live.sender .. "|r:"
-		end
-		return text .. " " .. live.text
-	end)
+	local ok, line = pcall(C.LiveText, channel, entry, live, C.TypeColor)
 	return ok and line or live.text, r, g, b
 end
 
@@ -78,6 +67,11 @@ function C.RenderMessages(channel)
 	if not channel then
 		return
 	end
+	-- Room for every stored line and a date line before each: a heading's
+	-- view (#78) holds the lines of all its channels, also those that arrive
+	-- while it is open.
+	local channels = channel.members and math.max(1, #channel.members) or 1
+	messages:SetMaxLines(channels * config.historyLimit * 2)
 	local previous
 	for _, entry in ipairs(channel.messages) do
 		C.ShowEntry(channel, previous, entry)
@@ -280,7 +274,7 @@ function C.RefreshSidebar()
 			ui.headings[headingCount] = heading
 			heading.key = entry.group
 			heading.selected = entry.group == C.state.selected
-			heading.text:SetText(entry.header:upper())
+			heading.text:SetText(C.Upper(entry.header))
 			heading.highlight:SetShown(heading.selected)
 			heading.marker:SetShown(heading.selected)
 			UpdateHeadingColor(heading)
@@ -334,7 +328,17 @@ function C.RefreshInput()
 	local active = C.state.typing and ACTIVE_CHAT_EDIT_BOX
 	input.hint:SetText(C.InputHint(C.Selected(), C.InLockdown()))
 	input.hint:SetShown(not active)
-	local info = active and ChatTypeInfo[active:GetChatType() or ""]
+	local info
+	if active then
+		local chatType = active:GetChatType()
+		-- A chat channel in its own color, like Blizzard's box header and the
+		-- sidebar row: Blizzard sets the box's channel target to its number.
+		local number = chatType == "CHANNEL" and active:GetChannelTarget()
+		info = number and ChatTypeInfo["CHANNEL" .. number]
+		if not (info and info.r) then
+			info = ChatTypeInfo[chatType or ""]
+		end
+	end
 	if info and info.r then
 		input.border:SetColor(info.r, info.g, info.b)
 	else
@@ -343,8 +347,11 @@ function C.RefreshInput()
 end
 
 -- The input line: the box and placeholder of the chat's input. The typing
--- itself happens in Blizzard's input box, which covers the line while it is
--- typed into (#94, see Input.lua); a click on the line opens it.
+-- itself happens in Blizzard's input box, which covers the line (#94, see
+-- Input.lua); while the chat is shown, a click on the line lands in that box,
+-- and the game opens it (Blizzard.lua). Only with chat style "classic", where
+-- Blizzard hides the idle box, does the click reach this line: it can't open
+-- the box (addon code never does), so it only keeps the chat open.
 local function CreateInput(frame)
 	local ui = C.ui
 	local input = CreateFrame("Button", nil, frame)
@@ -386,20 +393,17 @@ local function CreateMessages(frame)
 	lines:SetPoint("BOTTOMRIGHT", ui.input, "TOPRIGHT", 0, config.inputClipGap)
 	messages:EnableMouseWheel(true)
 	messages:SetScript("OnMouseWheel", function(self, delta)
-		for _ = 1, config.scrollStep do
-			if delta > 0 then
-				self:ScrollUp()
-			else
-				self:ScrollDown()
-			end
-		end
+		-- Wheel up (delta > 0) scrolls back, like ScrollUp.
+		self:ScrollByAmount(delta * config.scrollStep)
 	end)
 	messages:SetHyperlinksEnabled(true)
 	-- A click on a channel tag in Main writes to that channel, in a heading's
 	-- view it opens that channel;
 	-- a left click on a player's name opens the whisper channel with them,
 	-- a right click our menu for them (see C.ShowPlayerMenu);
-	-- other clicks (shift click, ...) and links stay Blizzard's.
+	-- a shift click on a name and other links stay Blizzard's, except for
+	-- links whose click opens Blizzard's input box (C.OpensChatInput): from
+	-- here that would be addon code opening it (see Input.lua).
 	messages:SetScript("OnHyperlinkClick", function(self, link, text, button)
 		local channelKey = ns.ChatHistory.LinkedChannel(link)
 		if channelKey and C.IsGroupKey(C.state.selected) then
@@ -411,17 +415,20 @@ local function CreateMessages(frame)
 			return
 		end
 		local player = ns.ChatHistory.LinkedPlayer(link)
-		if player and button == "LeftButton" and not IsModifierKeyDown() then
+		local chatLink = IsModifiedClick("CHATLINK")
+		if player and button == "LeftButton" and not chatLink then
 			C.OpenWhisper(player)
 			return
 		end
-		if player and button == "RightButton" and not IsModifierKeyDown() then
+		if player and button == "RightButton" and not chatLink then
 			C.ShowPlayerMenu(self, player)
 			return
 		end
-		-- A modified click on a name whispers through a chat frame's edit box
-		-- (ChatFrameUtil.SendTell), which this view doesn't have: Blizzard's chat
-		-- frame takes it instead of erroring.
+		if C.OpensChatInput(link, chatLink) then
+			return
+		end
+		-- A shift click on a name puts it into the line being typed (or looks
+		-- them up), which Blizzard handles for a chat frame: its own takes it.
 		SetItemRef(link, text, button, player and DEFAULT_CHAT_FRAME or self)
 	end)
 	ui.messages = messages

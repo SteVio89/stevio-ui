@@ -13,22 +13,19 @@ local tabs = {}
 local editBoxes = {}
 local applyingAlpha = false
 local applyingMouse = false
--- The C.hidden, showBlizzardChat and active input box that
--- ApplyBlizzardVisibility last applied.
-local appliedHidden, appliedBlizzard, appliedActive
+-- The C.hidden and active input box that ApplyBlizzardVisibility last applied.
+local appliedHidden, appliedActive
 
 -- Blizzard's chat windows are never shown: the channel view replaces them.
 -- Only their input box is still used: all typing goes into it (#94, see
 -- Input.lua). It sits on the channel view's input line and shows only while
 -- it is typed into: with chat style "im" Blizzard keeps it shown when idle,
 -- which read as a second input line (#88); the idle input line is ours.
--- While the channel view is being built, `showBlizzardChat` keeps them visible
--- next to it for comparison.
 local function IsSuppressed(frame)
 	if editBoxes[frame] then
 		return C.hidden or ACTIVE_CHAT_EDIT_BOX ~= frame
 	end
-	return not config.showBlizzardChat
+	return true
 end
 
 local function ApplyAlpha(frame)
@@ -47,13 +44,15 @@ local function GuardAlpha(frame)
 	end)
 end
 
--- Whether `frame` should take mouse input: Blizzard's windows and tabs only
--- while they are shown for comparison, the input box while it is typed into.
+-- Whether `frame` should take mouse input: Blizzard's windows and tabs never,
+-- the input box whenever the chat is shown. Idle it is invisible over the
+-- input line, so a click on the line lands in the box: the game focuses it and
+-- Blizzard's own OnEditFocusGained opens it (ChatFrameUtil.ActivateChat), as
+-- addon code mustn't (see Input.lua). That needs chat style "im", where
+-- Blizzard keeps the idle box shown; with "classic" it hides the box when
+-- idle, and the click reaches the input line, which can't open it.
 local function WantsMouse(frame)
-	if editBoxes[frame] then
-		return not IsSuppressed(frame)
-	end
-	return config.showBlizzardChat and true or false
+	return editBoxes[frame] and not C.hidden or false
 end
 
 -- Blizzard switches mouse input back on now and then (docking, new windows);
@@ -74,6 +73,21 @@ local function ApplyMouse(frame, method)
 	applyingMouse = true
 	frame[method](frame, WantsMouse(frame))
 	applyingMouse = false
+end
+
+-- Blizzard puts the idle input box down to the "LOW" strata, under the
+-- channel view, which would then take the click meant for the box (see
+-- WantsMouse). It stays in "DIALOG", where Blizzard puts it while typing.
+local applyingStrata = false
+local function KeepStrata(editBox)
+	hooksecurefunc(editBox, "SetFrameStrata", function(self, strata)
+		if strata ~= "DIALOG" and not applyingStrata then
+			applyingStrata = true
+			self:SetFrameStrata("DIALOG")
+			applyingStrata = false
+		end
+	end)
+	editBox:SetFrameStrata("DIALOG")
 end
 
 -- Blizzard anchors the input box to its own (invisible) chat window and
@@ -148,6 +162,7 @@ local function ManageChatFrame(frame)
 		editBoxes[editBox] = true
 		GuardAlpha(editBox)
 		GuardMouse(editBox, "EnableMouse")
+		KeepStrata(editBox)
 		StyleEditBox(editBox)
 		ns.PinFrame(editBox, PlaceEditBox)
 	end
@@ -164,11 +179,11 @@ end
 -- work when the visibility changed (or with `force`, for newly managed
 -- windows): the alpha and mouse hooks keep it in place in between.
 function C.ApplyBlizzardVisibility(force)
-	local blizzard, active = config.showBlizzardChat, ACTIVE_CHAT_EDIT_BOX
-	if not force and appliedHidden == C.hidden and appliedBlizzard == blizzard and appliedActive == active then
+	local active = ACTIVE_CHAT_EDIT_BOX
+	if not force and appliedHidden == C.hidden and appliedActive == active then
 		return
 	end
-	appliedHidden, appliedBlizzard, appliedActive = C.hidden, blizzard, active
+	appliedHidden, appliedActive = C.hidden, active
 	for frame in pairs(chatFrames) do
 		ApplyAlpha(frame)
 		ApplyMouse(frame, "EnableMouse")
@@ -193,17 +208,6 @@ local function HideChatButtons()
 	ns.KeepHidden(QuickJoinToastButton)
 end
 
--- Blizzard's chat sits right of the channel view while both are shown.
-local function BlizzardChatLayout()
-	local layout = ns.layout.chat
-	if not config.showBlizzardChat then
-		return layout
-	end
-	local placed = CopyTable(layout)
-	placed.x = (layout.x or 0) + C.ChatWidth() + config.blizzardChatGap
-	return placed
-end
-
 -- Edit Mode stores chat size split into hundreds and the remainder;
 -- `Setting` is Enum.EditModeChatFrameSetting.
 function C.SizeSettings(Setting, width, height)
@@ -216,7 +220,7 @@ function C.SizeSettings(Setting, width, height)
 end
 
 -- Typing in Blizzard's input box (Enter, a click into the input line, R, a
--- slash command) opens the chat by hand: it stays open after the line is sent
+-- slash key; always opened by the game, never from here) opens the chat by hand: it stays open after the line is sent
 -- (see C.Pin). Starting to type sets where the box writes (Input.lua); a
 -- channel tag picked in Main only counts until the line is sent.
 local function OnActivate(editBox)
@@ -230,7 +234,15 @@ local function OnActivate(editBox)
 	C.RefreshInput()
 end
 
+-- Blizzard also deactivates boxes that aren't typed into (a temporary
+-- window opening for a whisper, all boxes on a chat settings update). Its own
+-- DeactivateChat only lets go of ACTIVE_CHAT_EDIT_BOX when that box is
+-- deactivated, and this hook runs after it: a box still active means the
+-- line being typed goes on.
 local function OnDeactivate()
+	if ACTIVE_CHAT_EDIT_BOX then
+		return
+	end
 	C.state.typing = false
 	C.state.mainTarget = nil
 	C.Update()
@@ -242,7 +254,7 @@ function C.SetupBlizzardChat()
 	ns.SetEditModeSystem(
 		Enum.EditModeSystem.ChatFrame,
 		nil,
-		BlizzardChatLayout(),
+		ns.layout.chat,
 		C.SizeSettings(Enum.EditModeChatFrameSetting, C.ChatWidth(), config.height)
 	)
 

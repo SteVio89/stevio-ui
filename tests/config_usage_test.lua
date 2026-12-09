@@ -2,24 +2,8 @@
 -- Guards against config that outlived its code: every key of the Config.lua
 -- and Layout.lua tables is read somewhere, and the CVars modules set
 -- themselves stay out of the profile (or it fights them on every login).
-local check, loadAddonFile = dofile("tests/helpers.lua")
-
-local function Lines(command)
-	local list = {}
-	local pipe = io.popen(command)
-	for line in pipe:lines() do
-		list[#list + 1] = line
-	end
-	pipe:close()
-	return list
-end
-
-local function Read(path)
-	local file = assert(io.open(path))
-	local text = file:read("*a")
-	file:close()
-	return text
-end
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
+local Lines, Read = fake.Lines, fake.Read
 
 -- The config, with each section's module directory.
 _G.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"

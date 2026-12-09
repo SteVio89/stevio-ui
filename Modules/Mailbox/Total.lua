@@ -39,3 +39,15 @@ function Total.Text(copper, count, shown, total, formatMoney, T)
 	end
 	return text
 end
+
+-- The letter to take gold from next: the first one holding money that
+-- Blizzard's "Open All" would also take from. Cash on delivery letters are
+-- opened by hand to confirm the payment, and GM letters by hand so they
+-- aren't missed. `letters` lists { money, cod, gm } per inbox letter.
+function Total.NextGoldLetter(letters)
+	for index, letter in ipairs(letters) do
+		if (letter.money or 0) > 0 and (letter.cod or 0) == 0 and not letter.gm then
+			return index
+		end
+	end
+end

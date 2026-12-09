@@ -18,7 +18,8 @@ local Systems = ns.EditModeSystems
 check(ns.EditModeStep(80, 50, 10) == 3, "icon size 80% is step 3")
 check(ns.EditModeStep(50, 50, 10) == 0, "the minimum is step 0")
 check(ns.EditModeStep(450, 400, 10) == 5, "tracker height")
-check(ns.EditModeStep(85, 50, 10) == 3.5, "between steps")
+check(ns.EditModeStep(85, 50, 10) == 4, "between steps: the nearest, half up")
+check(ns.EditModeStep(83, 50, 10) == 3, "between steps: the nearest, down")
 print("steps ok")
 
 -- FindOwnLayout: by name, and only as an account layout.

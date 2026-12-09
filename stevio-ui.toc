@@ -5,11 +5,12 @@
 ## Version: @project-version@
 ## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
 ## X-License: MIT
-## SavedVariables: StevioUIState, StevioUIConfig, StevioUIExport, StevioUIDebug, StevioUIErrors, StevioUINotes, StevioUIPlayers, StevioUIRealms
+## SavedVariables: StevioUIState, StevioUIConfig, StevioUIExport, StevioUIErrors, StevioUINotes, StevioUIPlayers, StevioUIRealms
 ## SavedVariablesPerCharacter: StevioUIChatHistory, StevioUIActionSets, StevioUIRollHistory, StevioUIWardrobe
 ## X-Curse-Project-ID: 1739367
 
 Core\Init.lua
+Core\Text.lua
 Core\Bindings.lua
 Core\Overrides.lua
 Core\ErrorLog.lua
@@ -18,6 +19,8 @@ Core\Config.lua
 Core\Theme.lua
 Core\Layout.lua
 Core\Util.lua
+Core\Visibility.lua
+Core\Kit.lua
 Core\Realm.lua
 Core\TextWindow.lua
 Core\EditModeSystems.lua
@@ -139,7 +142,6 @@ Modules\Players\Config.lua
 Modules\Players\Store.lua
 Modules\Players\Stats.lua
 Modules\Players\Widgets.lua
-Modules\Players\Kit.lua
 Modules\Players\Overview.lua
 Modules\Players\Page.lua
 Modules\Players\Window.lua

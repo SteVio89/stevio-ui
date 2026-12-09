@@ -4,7 +4,8 @@ ns.config.actionBars = {
 	enabled = true,
 
 	-- Which bars are styled and where they go is ns.layout.actionBars (Core/Layout.lua).
-	-- Written into the Edit Mode layout; Layout.lua assumes 80% for the bar block width.
+	-- Written into the Edit Mode layout; the positions in Layout.lua around
+	-- the bars (unit frames, group grid, set button) follow these sizes.
 	iconSize = 80,
 	iconPadding = 2,
 

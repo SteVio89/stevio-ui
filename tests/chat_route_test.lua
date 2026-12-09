@@ -1,15 +1,13 @@
 -- Run with: lua tests/chat_route_test.lua  (from the repo root)
 -- Which channel a chat message goes to, and the entry stored for it.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 local ns = loadAddonFile("Modules/Chat/History.lua")
 local History = ns.ChatHistory
 
-local SECRET = {}
+local SECRET = fake.Secret("Trade")
 local friends = { [7] = { battleTag = "Anna#1234" }, [8] = { battleTag = "" } }
 local lookups = {
-	isSecret = function(value)
-		return value == SECRET
-	end,
+	isSecret = fake.IsSecret,
 	accountInfo = function(bnetID)
 		return friends[bnetID]
 	end,

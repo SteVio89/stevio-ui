@@ -11,8 +11,16 @@ local Systems = ns.EditModeSystems
 
 local desiredSystems = {}
 
+-- Wishes a module has for a system (its position and settings). Calling it
+-- again for the same system replaces the wish (see ns.UpdateEditModeLayout).
 function ns.SetEditModeSystem(system, systemIndex, layout, settings)
-	desiredSystems[#desiredSystems + 1] = {
+	local index = #desiredSystems + 1
+	for existing, desired in ipairs(desiredSystems) do
+		if desired.system == system and desired.systemIndex == systemIndex then
+			index = existing
+		end
+	end
+	desiredSystems[index] = {
 		system = system,
 		systemIndex = systemIndex,
 		anchorInfo = {
@@ -29,6 +37,10 @@ end
 local layoutsReady, systemsReady, applied = false, false, false
 local appliedCallbacks, layoutDone = {}, false
 
+-- Whether the player was told there is no room for our layout: once per
+-- session, though every later apply (spec or UI scale change) tries again.
+local roomNoticeShown = false
+
 -- Account layouts Edit Mode allows (5 when written).
 local function MaxLayouts()
 	return Constants.EditModeConsts.EditModeMaxLayoutsPerType
@@ -40,25 +52,30 @@ local function ApplyLayout()
 	local presets = EditModePresetLayoutManager:GetCopyOfPresetLayouts()
 	local customLayouts = saved.layouts
 
-	local changed = false
+	local changed, added = false, false
 	local customIndex, layoutInfo = Systems.FindOwnLayout(customLayouts, LAYOUT_NAME)
 	if not layoutInfo then
 		-- Saving one more than Edit Mode allows would be refused or drop a layout.
 		if not Systems.HasRoomForOwnLayout(customLayouts, MaxLayouts()) then
-			ns.Notify(
-				ns.T(
-					"Edit Mode already has %d account layouts; delete one so the stevio-ui layout can be added.",
-					"Der Bearbeitungsmodus hat schon %d Account-Layouts; lösche eins, damit das stevio-ui-Layout angelegt werden kann."
-				):format(MaxLayouts())
-			)
+			if not roomNoticeShown then
+				roomNoticeShown = true
+				ns.Notify(
+					ns.T(
+						"Edit Mode already has %d account layouts; delete one so the stevio-ui layout can be added.",
+						"Der Bearbeitungsmodus hat schon %d Account-Layouts; lösche eins, damit das stevio-ui-Layout angelegt werden kann."
+					):format(MaxLayouts())
+				)
+			end
 			return false
 		end
 		layoutInfo = CopyTable(presets[1])
 		layoutInfo.layoutName = LAYOUT_NAME
 		layoutInfo.layoutType = Enum.EditModeLayoutType.Account
-		-- Account layouts must precede character layouts, so ours goes first.
-		table.insert(customLayouts, 1, layoutInfo)
-		customIndex = 1
+		-- Account layouts precede character layouts; like Blizzard's
+		-- MakeNewLayout, ours goes after the last account layout.
+		customIndex = Systems.NewAccountLayoutIndex(customLayouts)
+		table.insert(customLayouts, customIndex, layoutInfo)
+		added = true
 		changed = true
 	end
 
@@ -80,6 +97,12 @@ local function ApplyLayout()
 	local allLayouts = presets
 	tAppendAll(allLayouts, customLayouts)
 	C_EditMode.SaveLayouts({ layouts = allLayouts, activeLayout = activeIndex })
+	-- Blizzard reports a new layout this way after saving it (MakeNewLayout),
+	-- so the layouts remembered as active elsewhere (other characters and
+	-- specializations) keep pointing at the same ones despite the shifted indices.
+	if added then
+		C_EditMode.OnLayoutAdded(activeIndex, true, false)
+	end
 
 	-- Blizzard only re-reads a layout when the active one changes, so an
 	-- already active layout is left briefly to make the new values apply now.
@@ -144,6 +167,30 @@ end
 ns.RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED", OnLayoutsReady)
 ns.RegisterEvent("PLAYER_ENTERING_WORLD", OnLayoutsReady)
 
+local function Reapply()
+	ns.SafeCall(ApplyLayout)
+end
+
+-- Edit Mode remembers the active layout per specialization and switches to
+-- that one when it changes (EditModeManager's PLAYER_SPECIALIZATION_CHANGED),
+-- which may not be ours. ApplyLayout finds our layout again instead of adding
+-- it, and does nothing when it is still active.
+ns.RegisterEvent("PLAYER_SPECIALIZATION_CHANGED", function(_, unit)
+	if unit == "player" and layoutDone then
+		ns.RunAfterCombat(Reapply)
+	end
+end)
+
+-- Writes changed wishes (ns.SetEditModeSystem) into the layout once it is in
+-- place, e.g. positions that follow the minimap's size after a UI scale
+-- change; out of combat, as Blizzard then re-places protected frames.
+-- Before that, the first apply picks them up anyway.
+function ns.UpdateEditModeLayout()
+	if layoutDone then
+		ns.RunAfterCombat(Reapply)
+	end
+end
+
 -- Called by Init once all modules have registered their systems.
 function ns.ApplyEditModeLayout()
 	systemsReady = true
@@ -163,12 +210,28 @@ function ns.GetActiveEditModeLayout()
 	end
 end
 
+-- Hands the player's layout back (Edit Mode's first preset if there was
+-- none) and deletes ours the way Blizzard's DeleteLayout does, so it neither
+-- takes an account slot nor stays selectable. Enabling stevio-ui again adds
+-- it anew.
 function ns.RestoreEditModeLayout(previous)
 	local saved = C_EditMode.GetLayouts()
-	local numPresets = #EditModePresetLayoutManager:GetCopyOfPresetLayouts()
+	local presets = EditModePresetLayoutManager:GetCopyOfPresetLayouts()
+	local numPresets = #presets
+	local customLayouts = saved.layouts
+
+	local ownIndex = Systems.FindOwnLayout(customLayouts, LAYOUT_NAME)
+	if ownIndex then
+		table.remove(customLayouts, ownIndex)
+		local allLayouts = presets
+		tAppendAll(allLayouts, customLayouts)
+		C_EditMode.SaveLayouts({ layouts = allLayouts, activeLayout = saved.activeLayout })
+		C_EditMode.OnLayoutDeleted(numPresets + ownIndex)
+	end
+
 	local index = previous and previous.preset
 	if previous and previous.name then
-		for customIndex, layoutInfo in ipairs(saved.layouts) do
+		for customIndex, layoutInfo in ipairs(customLayouts) do
 			if layoutInfo.layoutName == previous.name and layoutInfo.layoutType == previous.layoutType then
 				index = numPresets + customIndex
 			end

@@ -181,9 +181,10 @@ end
 
 -- The hidden text of those lines, shown live while the lockdown lasts (#94):
 -- addon code can't read, compare or save it, but the message frame can show
--- it. By chat line id: { text, sender, colorType } (secret values; `sender`
--- nil where the text names the sender, `colorType` the chat type whose color
--- the whole line takes, nil for white text). Never saved: the placeholder in
+-- it. By chat line id: { text, sender, colorType, emote, tint } (`text` and
+-- `sender` secret values; `sender` nil where the text names the sender,
+-- `colorType` the chat type whose color the whole line takes, nil for white
+-- text; `emote` and `tint` as in config.events). Never saved: the placeholder in
 -- the history gets the real line once the lockdown is over.
 local live = {}
 
@@ -197,6 +198,8 @@ local function KeepLive(def, event, lineID, text, sender)
 		text = text,
 		sender = not named and sender or nil,
 		colorType = def.textEmote and "EMOTE" or def.format and event:sub(10) or nil,
+		emote = not named and def.emote or nil,
+		tint = not named and def.tint or nil,
 	}
 end
 
@@ -249,9 +252,6 @@ local function WarnAfterWhisper(event, sender, def, key, opts, now)
 	end
 end
 
--- Message contents may be secret during the chat lockdown: those are stored as
--- a placeholder and read once it ends (C.ReadPending); without a chat line id
--- they only light up the channel as unread.
 -- Whether a guild line comes from Discord: the event's discordInfo (its 18th
 -- argument) names a Discord user, as Blizzard's chat checks.
 function C.IsFromDiscord(discordInfo)
@@ -262,13 +262,38 @@ function C.IsFromDiscord(discordInfo)
 	return not issecretvalue(userID) and userID ~= nil and userID ~= 0
 end
 
-function C.OnChatMessage(event, text, sender, ...)
-	-- Like Blizzard's chat: a line whose sender is hidden in the cinematic
-	-- letterbox (16th argument) only shows there, not in the chat.
-	local hideSenderInLetterbox = select(14, ...)
-	if not issecretvalue(hideSenderInLetterbox) and hideSenderInLetterbox then
-		return
+-- Like Blizzard's chat, a line goes through the message event filters
+-- (ChatFrameUtil.AddMessageEventFilter: Blizzard's own, e.g. the summary of
+-- players joining a battleground, and other addons' spam filters), which may
+-- drop it or change its first 14 arguments (`...`: text, sender, ...).
+-- Returns whether it is dropped, else the arguments to use and their count
+-- (nil when no filter could run). Lines with a secret argument aren't
+-- filtered: Blizzard's filters skip those too.
+function C.FilterMessage(event, ...)
+	local process = ChatFrameUtil.ProcessMessageEventFilters
+	if not process or not DEFAULT_CHAT_FRAME then
+		return false
 	end
+	local args = { ... }
+	for i = 1, 14 do
+		if issecretvalue(args[i]) then
+			return false
+		end
+	end
+	local results = { process(DEFAULT_CHAT_FRAME, event, unpack(args, 1, 14)) }
+	if results[1] then
+		return true
+	end
+	for i = 1, 14 do
+		args[i] = results[i + 1]
+	end
+	return false, args, math.max(select("#", ...), 14)
+end
+
+-- Message contents may be secret during the chat lockdown: those are stored as
+-- a placeholder and read once it ends (C.ReadPending); without a chat line id
+-- they only light up the channel as unread.
+local function OnMessage(event, text, sender, ...)
 	local now = time()
 	local lineID = select(9, ...)
 	local line = (issecretvalue(text) or issecretvalue(sender))
@@ -295,6 +320,24 @@ function C.OnChatMessage(event, text, sender, ...)
 	end
 end
 
+function C.OnChatMessage(event, ...)
+	-- Like Blizzard's chat: a line whose sender is hidden in the cinematic
+	-- letterbox (16th argument) only shows there, not in the chat.
+	local hideSenderInLetterbox = select(16, ...)
+	if not issecretvalue(hideSenderInLetterbox) and hideSenderInLetterbox then
+		return
+	end
+	local discard, args, n = C.FilterMessage(event, ...)
+	if discard then
+		return
+	end
+	if args then
+		OnMessage(event, unpack(args, 1, n))
+	else
+		OnMessage(event, ...)
+	end
+end
+
 -- Puts `entry` (nil: the line isn't shown after all) in place of the
 -- placeholder of `line`, in its channel and in Main.
 local function Fill(line, entry)
@@ -313,7 +356,7 @@ end
 -- get their message, lines whose channel wasn't known then (whispers) arrive
 -- now, with the time they were sent.
 function C.ReadPending()
-	if #pending == 0 or C_ChatInfo.InChatMessagingLockdown() then
+	if #pending == 0 or C.InLockdown() then
 		return
 	end
 	local lines = pending
@@ -358,7 +401,7 @@ end
 local lockedDown = false
 
 local function NoteLockdown()
-	local now = C_ChatInfo.InChatMessagingLockdown()
+	local now = C.InLockdown()
 	if now == lockedDown then
 		return
 	end
@@ -378,34 +421,108 @@ end
 -- The chat lockdown comes with the addon restrictions (boss encounters, PvP, ...).
 function C.SetupLockdown()
 	C.store:ForgetPending(UnreadableText())
-	lockedDown = C_ChatInfo.InChatMessagingLockdown()
-	-- A frame later: the lockdown may only be lifted once the event is through.
-	local function Changed()
-		C_Timer.After(0, function()
-			NoteLockdown()
-			if #pending > 0 then
-				C.ReadPending()
-			end
-		end)
+	lockedDown = C.InLockdown()
+	ns.OnRestrictionsChanged(function()
+		NoteLockdown()
+		C.ReadPending()
+	end)
+end
+
+-- Lines written straight into Blizzard's main chat window (#78): other
+-- addons' DEFAULT_CHAT_FRAME:AddMessage, print(), Blizzard's own lines without
+-- a chat event (/raidinfo without lockouts, the battleground's summary of who
+-- joined, unknown slash commands, ...). That window is never shown, so they go
+-- to System. Lines it writes for an event taken here already are left out:
+-- chat messages (C.OnChatMessage, or left out on purpose) and the notices
+-- (Notices.lua). `chatFrameEvent` is the event the window is handling.
+local chatFrameEvent
+-- The last line taken, so print() (which writes through AddMessage) doesn't
+-- add it again; SECRET_LINE for one that was secret.
+local lastCaptured
+local SECRET_LINE = {}
+local capturing = false
+
+-- Blizzard's Camelot chat writes its level-up lines (and the stat gains) on
+-- PLAYER_LEVEL_UP; the level-up notice is Notices.lua's (PLAYER_LEVEL_CHANGED).
+local alsoTaken = { PLAYER_LEVEL_UP = true }
+
+local function TakenElsewhere(event)
+	return event:sub(1, 8) == "CHAT_MSG" or C.noticeEvents[event] ~= nil or alsoTaken[event] ~= nil
+end
+
+-- The message of the day is a notice of its own (Notices.lua); Blizzard's
+-- window also writes it when it registers for it late (UPDATE_CHAT_WINDOWS).
+local function IsMotd(text)
+	local prefix = GUILD_MOTD_TEMPLATE and GUILD_MOTD_TEMPLATE:match("^(.-)%%s")
+	return prefix ~= nil and prefix ~= "" and text:sub(1, #prefix) == prefix
+end
+
+local function Capture(text)
+	-- Ours (/sui replies, see ns.Print) open System; everything else only
+	-- counts as unread there.
+	local def = ns.printing and config.print or config.notices.system
+	if issecretvalue(text) then
+		lastCaptured = SECRET_LINE
+		C.Receive(def, def.key, def, nil)
+		return
 	end
-	ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", Changed)
-	ns.RegisterEvent("PLAYER_REGEN_ENABLED", Changed)
+	if type(text) == "number" then
+		text = tostring(text)
+	end
+	if type(text) ~= "string" or text == "" or IsMotd(text) then
+		return
+	end
+	lastCaptured = text
+	C.ReceiveLine(def, text, "SYSTEM")
+end
+
+-- AddMessage on Blizzard's main chat window (`text` and what follows).
+function C.OnAddMessage(_, text)
+	if capturing or (chatFrameEvent and TakenElsewhere(chatFrameEvent)) then
+		return
+	end
+	-- A line failing here mustn't come back through an error printed to chat.
+	capturing = true
+	ns.SafeCall(Capture, text)
+	capturing = false
+end
+
+-- Blizzard's chat window handles each event in OnEvent, starting with
+-- ConfigEventHandler: the event is known from there until OnEvent is through.
+function C.SetupChatFrameCapture()
+	local frame = DEFAULT_CHAT_FRAME
+	hooksecurefunc(frame, "ConfigEventHandler", function(_, event)
+		chatFrameEvent = event
+	end)
+	frame:HookScript("OnEvent", function()
+		chatFrameEvent = nil
+	end)
+	hooksecurefunc(frame, "AddMessage", C.OnAddMessage)
 end
 
 -- Addon output (print()) normally lands in Blizzard's chat, which is never
 -- shown; it goes to the System channel instead. Our own (/sui replies, see
 -- ns.Print) opens it, since it answers something just typed; other addons'
--- output only counts as unread.
+-- output only counts as unread. print() writes through Blizzard's main chat
+-- window, where it is taken already (C.OnAddMessage); this only takes it when
+-- another print handler sends it elsewhere.
 function C.OnPrint(...)
+	local captured = lastCaptured
+	lastCaptured = nil
 	local def = ns.printing and config.print or config.notices.system
 	local parts = {}
 	for i = 1, select("#", ...) do
 		local value = select(i, ...)
 		if issecretvalue(value) then
-			C.Receive(def, def.key, def, nil)
+			if captured ~= SECRET_LINE then
+				C.Receive(def, def.key, def, nil)
+			end
 			return
 		end
 		parts[i] = tostring(value)
 	end
-	C.ReceiveLine(def, table.concat(parts, " "), "SYSTEM")
+	local line = table.concat(parts, " ")
+	if line ~= captured then
+		C.ReceiveLine(def, line, "SYSTEM")
+	end
 end

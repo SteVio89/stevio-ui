@@ -109,20 +109,6 @@ function Feed.ParseMoney(text, patterns)
 	end
 end
 
-function Feed.LinkName(link)
-	return link:match("|h%[(.-)%]|h") or link:match("|h(.-)|h") or link
-end
-
--- Color of the link text as "ffrrggbb", for when the quality is unknown.
-function Feed.LinkColor(link)
-	return link:match("|c(%x%x%x%x%x%x%x%x)")
-end
-
--- Red, green and blue (0 to 1) of a color as "ffrrggbb".
-function Feed.HexToRGB(hex)
-	return tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, tonumber(hex:sub(7, 8), 16) / 255
-end
-
 -- Opacity of an entry `age` seconds old, or nil once it has faded out. It
 -- stays for options.holdTime after fading in.
 function Feed.Alpha(age, options)
@@ -159,12 +145,15 @@ end
 
 -- entries[1] is the newest. Adding to a full feed drops the oldest entry.
 -- With `merge`, an entry with the same `key` (the same item, all money) is
--- replaced and its count added.
-function Feed:Add(entry, now, merge)
+-- replaced and its count added. The merged line doesn't fade in again from
+-- nothing: a visible one stays fully visible and holds anew, one still fading
+-- in (`fadeInTime`) goes on fading.
+function Feed:Add(entry, now, merge, fadeInTime)
 	entry.time = now
 	if merge and entry.key then
 		for i, old in ipairs(self.entries) do
 			if old.key == entry.key then
+				entry.time = math.max(old.time, now - (fadeInTime or 0))
 				entry.y = old.y
 				table.remove(self.entries, i)
 				entry.count = entry.count + old.count

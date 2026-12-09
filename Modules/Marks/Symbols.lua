@@ -8,16 +8,25 @@ local Symbols = {}
 ns.MarkSymbols = Symbols
 
 -- Toolbar order: skull first, the usual kill order, like Blizzard's menu.
+-- The names come from the client (RAID_TARGET_<index>), in its language.
 Symbols.LIST = {
-	{ index = 8, name = { "Skull", "Totenschädel" } },
-	{ index = 7, name = { "Cross", "Kreuz" } },
-	{ index = 6, name = { "Square", "Quadrat" } },
-	{ index = 5, name = { "Moon", "Mond" } },
-	{ index = 4, name = { "Triangle", "Dreieck" } },
-	{ index = 3, name = { "Diamond", "Diamant" } },
-	{ index = 2, name = { "Circle", "Kreis" } },
-	{ index = 1, name = { "Star", "Stern" } },
+	{ index = 8 },
+	{ index = 7 },
+	{ index = 6 },
+	{ index = 5 },
+	{ index = 4 },
+	{ index = 3 },
+	{ index = 2 },
+	{ index = 1 },
 }
+
+-- The toolbar's width and height for the marks config: the symbols and the
+-- clear button in a row, with the padding around them.
+function Symbols.BarSize(config)
+	local count = #Symbols.LIST + 1
+	return count * config.buttonSize + (count - 1) * config.buttonGap + 2 * config.padding,
+		config.buttonSize + 2 * config.padding
+end
 
 function Symbols.Texture(index)
 	return "Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. index

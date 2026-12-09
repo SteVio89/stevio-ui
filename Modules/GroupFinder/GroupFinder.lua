@@ -5,7 +5,8 @@ local GroupFinder = ns.RegisterModule("groupFinder", {})
 -- Blizzard's group browser (Blizzard_GroupFinder_VanillaStyle) searches
 -- without a language filter, which the server takes as the client's language:
 -- a German client only sees German groups. When the player starts a search by
--- hand (search button, category, activity reset), the same search is sent
+-- hand (search button, category, activity reset, an activity group ticked in
+-- the activity dropdown), the same search is sent
 -- again right after Blizzard's, allowing every language; the newer search's
 -- results are the ones the list shows. The results carry no language, so they
 -- cannot be told apart.
@@ -77,6 +78,15 @@ local function Hook()
 	end
 	if type(LFGBrowseCategoryButton_OnClick) == "function" then
 		hooksecurefunc("LFGBrowseCategoryButton_OnClick", SearchEveryLanguage)
+	end
+	-- Ticking an activity group searches from a local function of the
+	-- dropdown's menu. The menu's response callbacks run after it, still
+	-- inside the click; ticking a single activity starts no search, and
+	-- SearchArgs then finds none in flight.
+	if Menu and Menu.ModifyMenu then
+		Menu.ModifyMenu("MENU_LFG_BROWSE_ACTIVITY", function(_, rootDescription)
+			rootDescription:AddMenuResponseCallback(SearchEveryLanguage)
+		end)
 	end
 end
 

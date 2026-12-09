@@ -2,21 +2,11 @@
 -- Blizzard's input box on the channel view's input line shows only while it
 -- is typed into, not whenever the chat is open (#88); starting and ending to
 -- type are noted for setting where it writes (#94).
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local function Stub() end
 
--- hooksecurefunc on a widget method or a table function: the hook runs after it.
-_G.hooksecurefunc = function(target, name, hook)
-	if type(target) == "string" then
-		return
-	end
-	local original = target[name]
-	target[name] = function(...)
-		original(...)
-		hook(...)
-	end
-end
+_G.hooksecurefunc = fake.HookSecureFunc
 
 local function Widget()
 	local widget = { alpha = 1, mouse = true, wheel = true }
@@ -28,6 +18,9 @@ local function Widget()
 	end
 	function widget:EnableMouseWheel(enabled)
 		self.wheel = enabled
+	end
+	function widget:SetFrameStrata(strata)
+		self.strata = strata
 	end
 	return widget
 end
@@ -62,17 +55,22 @@ _G.ChatFrameUtil = {
 		box:SetAlpha(1)
 	end,
 	DeactivateChat = function(box)
-		_G.ACTIVE_CHAT_EDIT_BOX = nil
+		if _G.ACTIVE_CHAT_EDIT_BOX == box then
+			_G.ACTIVE_CHAT_EDIT_BOX = nil
+		end
+		box:SetFrameStrata("LOW")
 		box:SetAlpha(0.35)
 	end,
 }
+-- Opens a whisper in its own window.
+_G.FCF_OpenTemporaryWindow = Stub
 _G.Enum = {
 	EditModeSystem = { ChatFrame = 1 },
 	EditModeChatFrameSetting = { WidthHundreds = 1, WidthTensAndOnes = 2, HeightHundreds = 3, HeightTensAndOnes = 4 },
 }
 
 local ns = {
-	config = { chat = { showBlizzardChat = false, height = 300 } },
+	config = { chat = { height = 300 } },
 	layout = { chat = { point = "TOPLEFT" } },
 	ChatInternal = { state = {}, ui = {} },
 	SetEditModeSystem = Stub,
@@ -107,7 +105,10 @@ check(fonts[editBox] and fonts[editBox.header], "its text and target in the chat
 
 C.hidden = false
 C.ApplyBlizzardVisibility()
-check(editBox.alpha == 0 and not editBox.mouse, "open chat, not typing: input box stays invisible")
+check(editBox.alpha == 0, "open chat, not typing: input box stays invisible")
+-- It takes a click on the input line, so the game opens it (addon code mustn't).
+check(editBox.mouse, "open chat, not typing: the invisible box takes the click")
+check(editBox.strata == "DIALOG", "above the channel view, which would take the click otherwise")
 
 ChatFrameUtil.ActivateChat(editBox)
 check(C.state.typing, "Enter counts as typing")
@@ -117,8 +118,19 @@ ChatFrameUtil.ActivateChat(editBox)
 check(#started == 1, "focused again while typing: still the same line")
 
 C.state.mainTarget = "guild"
+-- Another box deactivated while typing (a whisper window opening): Blizzard
+-- keeps the active box, so the line goes on.
+local otherBox = Widget()
+ChatFrameUtil.DeactivateChat(otherBox)
+check(C.state.typing and C.state.mainTarget == "guild", "another box deactivated: still typing")
 ChatFrameUtil.DeactivateChat(editBox)
-check(editBox.alpha == 0 and not editBox.mouse, "sent: the input box hides again")
+check(editBox.alpha == 0, "sent: the input box hides again")
+check(editBox.mouse and editBox.strata == "DIALOG", "and still takes the next click, over the channel view")
+C.hidden = true
+C.ApplyBlizzardVisibility()
+check(not editBox.mouse, "hidden chat: the box takes no clicks")
+C.hidden = false
+C.ApplyBlizzardVisibility()
 check(not C.state.typing and C.state.mainTarget == nil, "sent: a picked Main target is used up")
 
 ChatFrameUtil.ActivateChat(editBox)

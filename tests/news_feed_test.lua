@@ -1,5 +1,5 @@
 -- Run with: lua tests/news_feed_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 local ns = loadAddonFile("Modules/News/Feed.lua")
 local Feed = ns.NewsFeed
 
@@ -27,17 +27,12 @@ print("scroll ok")
 
 -- The sold item from an auction house notice (#110).
 local SOLD, EXPIRED = 4, 5
-local function notSecret()
-	return false
-end
-check(Feed.SoldItem(SOLD, "Linen Cloth", SOLD, notSecret) == "Linen Cloth", "sold")
-check(Feed.SoldItem(EXPIRED, "Linen Cloth", SOLD, notSecret) == nil, "other notice")
-check(Feed.SoldItem(SOLD, nil, SOLD, notSecret) == nil, "no item")
-check(Feed.SoldItem(SOLD, "", SOLD, notSecret) == nil, "empty item")
-check(Feed.SoldItem(SOLD, "Linen Cloth", nil, notSecret) == nil, "client without the enum")
-check(Feed.SoldItem(SOLD, "Linen Cloth", SOLD, function(v)
-	return v == "Linen Cloth"
-end) == nil, "secret item")
+check(Feed.SoldItem(SOLD, "Linen Cloth", SOLD, fake.IsSecret) == "Linen Cloth", "sold")
+check(Feed.SoldItem(EXPIRED, "Linen Cloth", SOLD, fake.IsSecret) == nil, "other notice")
+check(Feed.SoldItem(SOLD, nil, SOLD, fake.IsSecret) == nil, "no item")
+check(Feed.SoldItem(SOLD, "", SOLD, fake.IsSecret) == nil, "empty item")
+check(Feed.SoldItem(SOLD, "Linen Cloth", nil, fake.IsSecret) == nil, "client without the enum")
+check(Feed.SoldItem(SOLD, fake.Secret("Linen Cloth"), SOLD, fake.IsSecret) == nil, "secret item")
 print("match ok")
 
 print("news feed tests passed")

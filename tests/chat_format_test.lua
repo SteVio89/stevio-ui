@@ -1,17 +1,15 @@
 -- Run with: lua tests/chat_format_test.lua  (from the repo root)
 -- Finished lines worded like Blizzard's chat (Modules/Chat/Format.lua).
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 -- The game's globals the formatters read.
-local SECRET = {}
+local SECRET = fake.Secret("Lou")
 local globals = {
 	format = string.format,
 	Ambiguate = function(name, context)
 		return name:gsub("%-.*$", "") .. "<" .. context .. ">"
 	end,
-	issecretvalue = function(value)
-		return value == SECRET
-	end,
+	issecretvalue = fake.IsSecret,
 	CHAT_SAY_GET = "%s says: ",
 	CHAT_MONSTER_EMOTE_GET = "",
 	CHAT_IGNORED = "%s is ignoring you.",
@@ -37,7 +35,16 @@ for name, value in pairs(globals) do
 	_G[name] = value
 end
 
-local ns = loadAddonFile("Modules/Chat/Format.lua", { ChatInternal = {} })
+_G.UnitName = function()
+	return "Me"
+end
+local ns = loadAddonFile("Modules/Chat/History.lua", {
+	ChatInternal = {},
+	OwnRealm = function()
+		return "Home"
+	end,
+})
+loadAddonFile("Modules/Chat/Format.lua", ns)
 local C = ns.ChatInternal
 local f = C.formatters
 
@@ -53,11 +60,22 @@ check(f.get("MONSTER_EMOTE", "100% angry", "Ogre") == "100% angry", "NPC text wi
 print("get ok")
 
 -- name: achievements name the player as "%s"
-check(f.name(nil, "%s earned [Thing].", "Bob") == "[Bob<none>] earned [Thing].", "name")
+check(
+	f.name(nil, "%s earned [Thing].", "Bob") == "|Hplayer:Bob-Home|h[Bob<none>]|h earned [Thing].",
+	"name, clickable: " .. f.name(nil, "%s earned [Thing].", "Bob")
+)
+check(f.name(nil, "%s earned [Thing].", "Me") == "[Me<none>] earned [Thing].", "own name not clickable")
+check(
+	f.name(nil, "%s earned.", "Al-Other") == "|Hplayer:Al-Other|h[Al<none>]|h earned.",
+	"another realm's player keeps the realm"
+)
 check(f.name(nil, "%d earned.", "Bob") == "%d earned.", "name keeps text it can't format")
 
 -- guildLoot: "$s" names the player
-check(f.guildLoot(nil, "$s receives [Sword].", "Bob") == "[Bob<none>] receives [Sword].", "guild loot with $s")
+check(
+	f.guildLoot(nil, "$s receives [Sword].", "Bob") == "|Hplayer:Bob-Home|h[Bob<none>]|h receives [Sword].",
+	"guild loot with $s"
+)
 check(f.guildLoot(nil, "Someone receives [Sword].", "Bob") == "Someone receives [Sword].", "guild loot without $s")
 
 check(f.plain(nil, "text") == "text", "plain")

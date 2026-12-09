@@ -1,13 +1,11 @@
 -- Run with: lua tests/realm_test.lua  (from the repo root)
 -- Core/Realm.lua: the own realm when the client answers GetRealmName() with
 -- "" (#93, since build 71037).
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
-local SECRET = {}
+local SECRET = fake.Secret("Die Aldor")
 local realmName, normalizedName, playerGUID = "Die Aldor", "DieAldor", "Player-1234-0ABC"
-_G.issecretvalue = function(value)
-	return value == SECRET
-end
+_G.issecretvalue = fake.IsSecret
 _G.GetRealmName = function()
 	return realmName
 end

@@ -5,7 +5,7 @@ local _, ns = ...
 -- yours from the code, sharing your settings as text, and resetting
 -- everything.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local C = ns.SettingsControls
 local UI = ns.SettingsUI
 local Pages = ns.ConfigPages
@@ -26,8 +26,8 @@ local RESTORE_DIALOG = "STEVIOUI_RESTORE_BACKUP"
 
 StaticPopupDialogs[RESTORE_DIALOG] = {
 	text = T(
-		"Restore the backup? Keybindings, game settings, action bars and the Edit Mode layout go back to how they were before stevio-ui, and stevio-ui is disabled.",
-		"Sicherung wiederherstellen? Tastenbelegung, Spieleinstellungen, Aktionsleisten und das Bearbeitungsmodus-Layout gehen auf den Stand vor stevio-ui zurück, und stevio-ui wird deaktiviert."
+		"Restore the backup? Keybindings, game settings, action bars and the Edit Mode layout go back to how they were before stevio-ui, the stevio-ui Edit Mode layout is deleted, and stevio-ui is disabled.",
+		"Sicherung wiederherstellen? Tastenbelegung, Spieleinstellungen, Aktionsleisten und das Bearbeitungsmodus-Layout gehen auf den Stand vor stevio-ui zurück, das stevio-ui-Layout wird gelöscht, und stevio-ui wird deaktiviert."
 	),
 	button1 = YES,
 	button2 = NO,
@@ -43,6 +43,11 @@ StaticPopupDialogs[RESTORE_DIALOG] = {
 -- state: showAll (deviations), exportKeys, exportCVars, importText
 local state = { exportKeys = false, exportCVars = false, importText = "" }
 
+-- "12/24/25, 18:05" ("24.12.25, 18:05" in German).
+local function DateAndTime(stamp)
+	return ns.FormatDate(stamp, true) .. date(", %H:%M", stamp)
+end
+
 local function When(stamp)
 	if not stamp then
 		return T("unknown", "unbekannt")
@@ -51,16 +56,10 @@ local function When(stamp)
 	if today then
 		return T("today, %s", "heute, %s"):format(date("%H:%M", stamp))
 	end
-	return date(T("%m/%d/%y, %H:%M", "%d.%m.%y, %H:%M"), stamp)
+	return DateAndTime(stamp)
 end
 
-local function Count(map)
-	local count = 0
-	for _ in pairs(map or {}) do
-		count = count + 1
-	end
-	return count
-end
+local Count = Share.Count
 
 local function Card(parent)
 	return K.Box(parent, K.CardColors())
@@ -176,6 +175,17 @@ local BACKUP_PARTS = {
 	{ "Edit Mode layout", "Layout des Bearbeitungsmodus" },
 }
 
+-- Which binding sets the backup holds: the one in use when it was taken,
+-- and the account's as well when that was the character's (#162).
+local function BackupBindingsText(backup)
+	if backup.bindingSet ~= Enum.BindingSet.Character then
+		return T(BACKUP_PARTS[2][1], BACKUP_PARTS[2][2])
+	elseif backup.accountBindings then
+		return T("Keybindings (character and account)", "Tastenbelegung (Charakter und Account)")
+	end
+	return T("Keybindings (character only)", "Tastenbelegung (nur Charakter)")
+end
+
 local function CreateBackupCard(page)
 	local card = Card(page)
 	card.icon = card:CreateTexture(nil, "ARTWORK")
@@ -213,10 +223,7 @@ local function RenderBackupCard(card, width)
 	local backup = StevioUIState and StevioUIState.backup
 	if backup then
 		card.title:SetText(
-			backup.time
-					and T("Backup of %s", "Sicherung vom %s"):format(
-						date(T("%m/%d/%y, %H:%M", "%d.%m.%y, %H:%M"), backup.time)
-					)
+			backup.time and T("Backup of %s", "Sicherung vom %s"):format(DateAndTime(backup.time))
 				or T("Backup (date unknown)", "Sicherung (Datum unbekannt)")
 		)
 	else
@@ -224,6 +231,9 @@ local function RenderBackupCard(card, width)
 	end
 	for _, line in ipairs(card.parts) do
 		line:SetShown(backup ~= nil)
+	end
+	if backup then
+		card.parts[2]:SetText("·  " .. BackupBindingsText(backup))
 	end
 	local y = backup and (58 + #card.parts * 18 + 8) or 58
 	card.note:ClearAllPoints()
@@ -239,29 +249,19 @@ end
 -- Deviations ------------------------------------------------------------------------
 
 local function CvarName(name)
-	local base = name:match("^RAID(.+)$")
-	local info = Info.CVARS[name] or (base and Info.CVARS[base])
+	local info, isRaid = Info.Lookup(name)
 	if not info then
 		return name
 	end
 	local label = T(info.name[1], info.name[2])
-	return base and ("%s (%s)"):format(label, T("raid", "Schlachtzug")) or label
+	return isRaid and ("%s (%s)"):format(label, T("raid", "Schlachtzug")) or label
 end
 
 local function CvarValue(name, value)
-	local info = Info.CVARS[name] or Info.CVARS[name:match("^RAID(.+)$") or ""]
-	if info and info.control == "switch" then
-		return value == "0" and T("off", "aus") or T("on", "an")
-	elseif info and info.control == "select" then
-		return Meta.OptionLabel(info.options, value) or value
-	end
-	return value
+	return Info.ValueText((Info.Lookup(name)), value)
 end
 
-local function ActionName(command)
-	local name = GetBindingName(command)
-	return name ~= "" and name or command
-end
+local ActionName = Keys.ActionName
 
 local function DeviationList()
 	return Deviations.List({
@@ -437,7 +437,7 @@ local function PreviewLines(result)
 end
 
 local function CopyHint()
-	return IsMacClient and IsMacClient() and T("Cmd+C copies", "Cmd+C kopiert") or T("Ctrl+C copies", "Strg+C kopiert")
+	return T("%s copies", "%s kopiert"):format(ns.ShortcutKey("C"))
 end
 
 local function CreateShareCard(page)
@@ -545,7 +545,9 @@ local function RenderShareCard(card, width)
 	card.exportText:SetWidth(half)
 	card.copy:ClearAllPoints()
 	card.copy:SetPoint("TOPLEFT", leftX, -(y + 22 + 64 + 10))
-	card.copyHint:SetText(Share.Summary(Count(StevioUIConfig.values), Count(bindings), Count(cvars)))
+	card.copyHint:SetText(
+		Share.Summary(Share.Counts({ values = StevioUIConfig.values, bindings = bindings, cvars = cvars }))
+	)
 
 	-- Import.
 	card.importTitle:ClearAllPoints()

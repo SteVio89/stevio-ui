@@ -4,7 +4,7 @@ local _, ns = ...
 -- cards, every module as a tile with its switch, the profile and backup at
 -- a glance and the /sui commands.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local C = ns.SettingsControls
 local UI = ns.SettingsUI
 local Pages = ns.ConfigPages
@@ -254,17 +254,28 @@ local function Create(parent)
 	page.commands.title:SetPoint("TOPLEFT", 16, -16)
 	page.commands.title:SetText(T("Commands & help", "Befehle & Hilfe"))
 	page.commands.lines = {}
+	local y = 44
 	for index, line in ipairs(ns.SettingsHelp.Lines()) do
-		local command = K.Text(page.commands, 11, "accent")
-		command:SetPoint("TOPLEFT", 16, -44 - (index - 1) * 20)
-		command:SetText(line.command)
-		local text = K.Text(page.commands, 11, "text")
-		text:SetPoint("TOPLEFT", 250, -44 - (index - 1) * 20)
-		text:SetPoint("RIGHT", -16, 0)
-		text:SetText(line.text)
-		page.commands.lines[index] = text
+		if line.heading then
+			-- The demo and troubleshooting commands below their own heading.
+			y = y + 12
+			local heading = K.Text(page.commands, 10, "textMuted")
+			heading:SetPoint("TOPLEFT", 16, -y)
+			heading:SetText(line.heading:upper())
+			page.commands.lines[index] = heading
+		else
+			local command = K.Text(page.commands, 11, "accent")
+			command:SetPoint("TOPLEFT", 16, -y)
+			command:SetText(line.command)
+			local text = K.Text(page.commands, 11, "text")
+			text:SetPoint("TOPLEFT", 250, -y)
+			text:SetPoint("RIGHT", -16, 0)
+			text:SetText(line.text)
+			page.commands.lines[index] = text
+		end
+		y = y + 20
 	end
-	page.commands:SetHeight(44 + #page.commands.lines * 20 + 12)
+	page.commands:SetHeight(y + 12)
 	return page
 end
 

@@ -1,5 +1,5 @@
 -- Run with: lua tests/unit_level_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local modules = {}
 local ns = loadAddonFile("Modules/Units/Units.lua", {
@@ -31,12 +31,19 @@ check(text == "??" and r == 1, "level 0")
 text, r = LevelDisplay(nil, false, difficultyColor)
 check(text == "??" and r == 1, "no level")
 
-local secret = {}
+local secret = fake.Secret(42)
 asked = nil
 text, r, g, b = LevelDisplay(secret, true, difficultyColor)
 check(text == secret and r == 1 and g == 1 and b == 1, "secret level unchanged and white")
 check(asked == nil, "secret level never compared")
 
 check(ns.UNIT_CHANGE_EVENTS.target == "PLAYER_TARGET_CHANGED", "target change event")
+
+-- The player's power takes the frequent event, every other frame the throttled one.
+local ListensTo = modules.units.ListensTo
+check(ListensTo("player", "UNIT_POWER_FREQUENT") and not ListensTo("player", "UNIT_POWER_UPDATE"), "player power")
+check(ListensTo("target", "UNIT_POWER_UPDATE") and not ListensTo("target", "UNIT_POWER_FREQUENT"), "target power")
+check(ListensTo("player", "UNIT_HEALTH") and ListensTo("pet", "UNIT_MAXPOWER"), "other unit events")
+check(not ListensTo("player", "PLAYER_REGEN_DISABLED"), "global events are registered elsewhere")
 
 print("unit level tests passed")

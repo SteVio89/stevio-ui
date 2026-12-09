@@ -46,6 +46,7 @@ local labels = {
 		"Sekunden, die eine Antwort auf /sui den versteckten Chat zeigt.",
 	},
 	avoid = { "Avoid", "Meiden", 'Verdict "avoid" and marked players.', "Urteil „Meiden“ und markierte Spieler." },
+	backgroundAlpha = { "Background opacity", "Hintergrund-Deckkraft" },
 	background = { "Background", "Hintergrund" },
 	backgroundColor = { "Background", "Hintergrund" },
 	badge = { "Edge badge", "Randmarke" },
@@ -58,7 +59,6 @@ local labels = {
 	},
 	barGap = { "Bar gap", "Balkenabstand" },
 	barHeight = { "Bar height", "Balkenhöhe" },
-	blizzardChatGap = { "Gap to Blizzard chat", "Abstand zum Blizzard-Chat" },
 	blockWarnings = { "Warn about marked players", "Vor markierten Spielern warnen" },
 	blockedGuilds = {
 		"Blocked guilds",
@@ -294,6 +294,7 @@ local labels = {
 		"Gruppe, Gilde, Flüstern und Emotes gemeinsam in einem Kanal.",
 	},
 	marks = { "Mark toolbar", "Markierungsleiste" },
+	matchChatWidth = { "As wide as the chat", "So breit wie der Chat" },
 	max = { "Maximum", "Maximum" },
 	maxRows = { "Rows", "Zeilen" },
 	menubar = { "Menu bar", "Menüleiste" },
@@ -372,8 +373,8 @@ local labels = {
 	popupMaxPlayers = {
 		"Popup up to (players)",
 		"Fenster bis (Spieler)",
-		"Larger groups get a chat line instead of the rating popup.",
-		"Größere Gruppen bekommen statt des Bewertungsfensters eine Chatzeile.",
+		"Larger groups first only say how many players there are to rate, with a button to rate them all in parts of this size.",
+		"Größere Gruppen nennen erst nur, wie viele Spieler zu bewerten sind, mit einem Knopf, um alle in Teilen dieser Größe zu bewerten.",
 	},
 	powerHeight = { "Power height", "Ressourcenhöhe" },
 	prefix = { "Prefix", "Präfix" },
@@ -433,6 +434,7 @@ local labels = {
 	},
 	right = { "Right", "Rechts" },
 	roleIconSize = { "Role icon size", "Rollensymbol-Größe" },
+	statusIconSize = { "Status icon size", "Statussymbol-Größe" },
 	rollHeight = { "Roll row height", "Zeilenhöhe Würfe" },
 	rolls = { "Loot rolls", "Beutewürfe" },
 	rowGap = { "Row gap", "Zeilenabstand" },
@@ -473,12 +475,6 @@ local labels = {
 		"A line in System when the chat lockdown of boss fights and PvP starts and ends.",
 		"Eine Zeile in System, wenn die Chat-Sperre in Bosskämpfen und PvP beginnt und endet.",
 	},
-	showBlizzardChat = {
-		"Show Blizzard chat",
-		"Blizzard-Chat zeigen",
-		"Debugging aid: Blizzard's chat stays visible next to the channel view.",
-		"Hilfe zur Fehlersuche: Blizzards Chat bleibt neben der Kanalansicht sichtbar.",
-	},
 	showClock = { "Show clock", "Uhr anzeigen" },
 	showCombat = { "Combat icon", "Kampfsymbol" },
 	showCurrency = { "Currencies", "Währungen" },
@@ -518,8 +514,8 @@ local labels = {
 	targetBuffs = { "Buffs on target", "Buffs am Ziel" },
 	targetColor = { "Target border", "Ziel-Rahmen" },
 	taxi = { "Flight list", "Flugliste" },
-	testInterval = { "Test mode interval", "Intervall im Testmodus" },
 	text = { "Text", "Text" },
+	textSize = { "Text size (%)", "Textgröße (%)" },
 	textEmote = { "Text emote", "Text-Emote" },
 	textFaint = {
 		"Faint text",
@@ -776,8 +772,14 @@ local pathLabels = {
 	["group.roleIconSize"] = {
 		nil,
 		nil,
-		"Tank and healer icon at the top right.",
-		"Tank- und Heilersymbol oben rechts.",
+		"Tank and healer icon at the top right; in a raid main tank and main assist instead.",
+		"Tank- und Heilersymbol oben rechts; im Schlachtzug stattdessen Haupttank und Hauptassistent.",
+	},
+	["group.statusIconSize"] = {
+		nil,
+		nil,
+		"Ready check answer, pending summon or resurrection at the bottom right.",
+		"Antwort auf den Bereitschaftscheck, ausstehende Beschwörung oder Wiederbelebung unten rechts.",
 	},
 	["group.iconSize"] = { "Icon size", "Symbolgröße", "Size of the debuff icons.", "Größe der Debuff-Symbole." },
 	["group.ownAuraSize"] = {
@@ -869,8 +871,8 @@ local pathLabels = {
 	["actionBars.iconSize"] = {
 		nil,
 		nil,
-		"Edit Mode size of the bars. The layout is made for 80 %; other sizes may overlap.",
-		"Größe der Leisten im Bearbeitungsmodus. Das Layout ist für 80 % gemacht; andere Größen können überlappen.",
+		"Edit Mode size of the bars. What sits around them moves along, unless you placed it yourself.",
+		"Größe der Leisten im Bearbeitungsmodus. Was um sie herum sitzt, rückt mit, außer du hast es selbst platziert.",
 	},
 	["actionBars.iconPadding"] = {
 		nil,
@@ -1088,8 +1090,8 @@ local pathLabels = {
 	["players.popupAfterGroup"] = {
 		nil,
 		nil,
-		"After leaving a group, a popup to rate its players.",
-		"Nach dem Verlassen einer Gruppe ein Fenster, um die Mitspieler zu bewerten.",
+		"After leaving a group, a popup to rate its players (once out of combat).",
+		"Nach dem Verlassen einer Gruppe ein Fenster, um die Mitspieler zu bewerten (sobald du nicht mehr im Kampf bist).",
 	},
 	["players.joinReminder"] = {
 		nil,
@@ -1132,12 +1134,6 @@ local pathLabels = {
 		nil,
 		"How long each sold auction stays in the band; time behind the notch island or roll cards doesn't count.",
 		"Wie lange jede verkaufte Auktion im Band bleibt; Zeit hinter der Notch-Insel oder den Würfelkarten zählt nicht.",
-	},
-	["news.testInterval"] = {
-		nil,
-		nil,
-		"Seconds between two made-up sales in the test mode (/sui news test).",
-		"Sekunden zwischen zwei erfundenen Verkäufen im Testmodus (/sui news test).",
 	},
 	["news.width"] = { nil, nil, "Width of the band.", "Breite des Bands." },
 	["news.fontSize"] = { nil, nil, "Text in the band.", "Text im Band." },
@@ -1215,13 +1211,44 @@ local pathLabels = {
 	["lootTicker.holdTime"] = { nil, nil, "How long a line stays.", "Wie lange eine Zeile bleibt." },
 	["lootTicker.fadeOutTime"] = { nil, nil, "How long it fades out.", "Wie lange sie ausblendet." },
 
-	["damageMeter.width"] = { nil, nil, "Width of the meter.", "Breite der Anzeige." },
+	["damageMeter.matchChatWidth"] = {
+		nil,
+		nil,
+		"The meter takes the chat's width (at most 600), so the left column lines up.",
+		"Die Anzeige übernimmt die Breite des Chats (höchstens 600), damit die linke Spalte bündig ist.",
+	},
+	["damageMeter.width"] = {
+		nil,
+		nil,
+		"Width of the meter, unless it is as wide as the chat.",
+		"Breite der Anzeige, wenn sie nicht so breit wie der Chat ist.",
+	},
 	["damageMeter.height"] = { nil, nil, "Height of the meter.", "Höhe der Anzeige." },
+	["damageMeter.style"] = {
+		nil,
+		nil,
+		"Blizzard's look of the bars: its gold art, thin bars with the name above them, or bordered bars.",
+		"Blizzards Aussehen der Balken: die goldene Grafik, schmale Balken mit dem Namen darüber oder umrandete Balken.",
+	},
+	["damageMeter.barHeight"] = {
+		nil,
+		nil,
+		"Height of one bar with its name.",
+		"Höhe eines Balkens samt Namen.",
+	},
+	["damageMeter.padding"] = { nil, nil, "Space between the bars.", "Platz zwischen den Balken." },
+	["damageMeter.textSize"] = { nil, nil, "Names and numbers on the bars.", "Namen und Zahlen auf den Balken." },
+	["damageMeter.backgroundAlpha"] = {
+		nil,
+		nil,
+		"Blizzard's own background behind the bars; the chat's panel sits behind the meter anyway.",
+		"Blizzards eigener Hintergrund hinter den Balken; das Panel des Chats liegt ohnehin hinter der Anzeige.",
+	},
 	["damageMeter.hideWithChat"] = {
 		nil,
 		nil,
-		"Hidden while the chat is hidden, shown with it.",
-		"Versteckt, solange der Chat versteckt ist, sichtbar mit ihm.",
+		"Hidden while the chat is hidden, shown with it (in combat once the fight is over).",
+		"Versteckt, solange der Chat versteckt ist, sichtbar mit ihm (im Kampf erst nach dem Kampf).",
 	},
 
 	-- Smaller modules
@@ -1453,8 +1480,8 @@ local pathLabels = {
 	["layout.damageMeter"] = {
 		nil,
 		nil,
-		"Blizzard's damage and healing meter.",
-		"Blizzards Schadens- und Heilungsanzeige.",
+		"Blizzard's damage and healing meter. y is for the default chat height; the meter moves along with a taller or shorter chat.",
+		"Blizzards Schadens- und Heilungsanzeige. Y gilt für die Standardhöhe des Chats; die Anzeige rückt mit einem höheren oder niedrigeren Chat mit.",
 	},
 	["layout.minimap"] = { nil, nil, "The map's corner.", "Die Ecke der Karte." },
 	["layout.tracker"] = { nil, nil, "The quest list.", "Die Questliste." },

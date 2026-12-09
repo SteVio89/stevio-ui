@@ -108,15 +108,6 @@ function Slots.Targets(equipLoc, opts)
 	return list
 end
 
-function Slots.Fits(equipLoc, slot, opts)
-	for _, name in ipairs(Slots.Targets(equipLoc, opts)) do
-		if name == slot then
-			return true
-		end
-	end
-	return false
-end
-
 -- Where a dropped item goes: `slot` if it fits there, otherwise the first
 -- fitting slot that `isFree(name)` calls empty, otherwise the first fitting
 -- one. nil when it fits nowhere.

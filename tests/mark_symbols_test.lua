@@ -10,7 +10,6 @@ local seenIndex = {}
 for _, symbol in ipairs(Symbols.LIST) do
 	check(not seenIndex[symbol.index], "raid target index used once: " .. symbol.index)
 	seenIndex[symbol.index] = true
-	check(symbol.name[1] and symbol.name[2], "English and German name")
 end
 for i = 1, 8 do
 	check(seenIndex[i], "index " .. i .. " covered")
@@ -35,3 +34,8 @@ local clear = Symbols.Attributes(nil)
 check(clear.useOnKeyDown == false, "clear acts on the mouse release")
 check(clear.action1 == "clear" and clear.marker1 == nil, "left click unmarks the target")
 print("attributes ok")
+
+-- The toolbar: eight symbols and the clear button in a row inside the padding.
+local width, height = Symbols.BarSize({ buttonSize = 24, buttonGap = 2, padding = 6 })
+check(width == 9 * 24 + 8 * 2 + 2 * 6 and height == 24 + 2 * 6, "toolbar size")
+print("bar size ok")

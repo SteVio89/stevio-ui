@@ -38,21 +38,13 @@ local function BagIDs()
 	return ids
 end
 
--- The bank's containers: the bought tabs of the character and warband bank
--- where the client has them, the bank and its bag slots otherwise.
+-- The bank's containers: the bought tabs of the character and warband bank.
 local function BankIDs()
 	local ids = {}
-	if C_Bank and C_Bank.FetchPurchasedBankTabIDs and Enum.BankType then
-		for _, bankType in ipairs({ Enum.BankType.Character, Enum.BankType.Account }) do
-			for _, id in ipairs(bankType and C_Bank.FetchPurchasedBankTabIDs(bankType) or {}) do
-				ids[#ids + 1] = id
-			end
+	for _, bankType in ipairs({ Enum.BankType.Character, Enum.BankType.Account }) do
+		for _, id in ipairs(C_Bank.FetchPurchasedBankTabIDs(bankType) or {}) do
+			ids[#ids + 1] = id
 		end
-		return ids
-	end
-	ids[1] = BANK_CONTAINER or -1
-	for bag = NUM_BAG_SLOTS + 1, NUM_BAG_SLOTS + (NUM_BANKBAGSLOTS or 0) do
-		ids[#ids + 1] = bag
 	end
 	return ids
 end
@@ -130,7 +122,7 @@ end
 -- Worn items are bound already.
 function Items.Binds(guid)
 	local entry = index[guid]
-	if not entry or entry.place ~= "bags" or not C_Item.IsBound then
+	if not entry or entry.place ~= "bags" then
 		return false
 	end
 	return not C_Item.IsBound(Items.ItemLocation(entry))
@@ -184,7 +176,7 @@ function Items.Cursor()
 	if kind ~= "item" then
 		return nil
 	end
-	local location = C_Cursor and C_Cursor.GetCursorItem and C_Cursor.GetCursorItem()
+	local location = C_Cursor.GetCursorItem()
 	if not (location and location.IsValid and location:IsValid()) then
 		location = lastPicked
 	end

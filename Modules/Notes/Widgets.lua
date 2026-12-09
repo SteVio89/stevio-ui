@@ -10,13 +10,13 @@ ns.NotesWidgets = W
 local config = ns.config.notes
 local colors = config.colors
 
-function W.ClassColored(name, class)
-	local color = class and C_ClassColor.GetClassColor(class)
-	return color and color:WrapTextInColorCode(name) or name
-end
+W.ClassColored = ns.ClassColored
+
+-- Note lines in tooltips and chat: item notes and player notes alike.
+W.NOTE_COLOR = "|cffd9d999"
 
 function W.Date(time)
-	return time and date("%d.%m.%y", time) or ""
+	return time and ns.FormatDate(time, true) or ""
 end
 
 function W.Button(parent, text, width)
@@ -101,7 +101,7 @@ function W.List(parent, rowHeight, onClick)
 	scroll:SetScript("OnSizeChanged", function(_, width)
 		content:SetWidth(width)
 	end)
-	list.rows, list.items = {}, {}
+	list.items = {}
 
 	local function CreateRow(index)
 		local row = CreateFrame("Button", nil, content)
@@ -129,12 +129,12 @@ function W.List(parent, rowHeight, onClick)
 		end)
 		return row
 	end
+	list.rows = ns.Kit.Pool(CreateRow)
 
 	function list:SetItems(items, render, selected)
 		self.items = items
 		for index, item in ipairs(items) do
-			local row = self.rows[index] or CreateRow(index)
-			self.rows[index] = row
+			local row = self.rows:Get(index)
 			row.item = item
 			row.icon:Hide()
 			row.left:ClearAllPoints()
@@ -145,11 +145,8 @@ function W.List(parent, rowHeight, onClick)
 				row.left:SetPoint("LEFT", row.icon, "RIGHT", 4, 0)
 			end
 			row.highlight:SetShown(item == selected)
-			row:Show()
 		end
-		for index = #items + 1, #self.rows do
-			self.rows[index]:Hide()
-		end
+		self.rows:HideFrom(#items + 1)
 		content:SetHeight(math.max(#items * rowHeight, 1))
 	end
 

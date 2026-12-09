@@ -1,6 +1,7 @@
 local _, ns = ...
 
 local C = ns.ChatInternal
+local History = ns.ChatHistory
 
 -- Messages without a sender of their own (system notices, NPC speech, loot,
 -- achievements, ...) are stored as one finished line, worded like Blizzard's
@@ -45,9 +46,25 @@ function formatters.get(chatType, text, sender)
 	return format(prefix, sender) .. text
 end
 
+-- "[Name]" as achievement and guild loot lines name the player, clickable
+-- like a sender's name (a whisper, or the menu on right click; Blizzard links
+-- it too), unless it is the player's own.
+local function NameTag(sender)
+	local tag = "[" .. PlayerName(sender) .. "]"
+	if not sender or sender == "" then
+		return tag
+	end
+	local realm = ns.OwnRealm()
+	local full = History.FullName(sender, realm)
+	if full == History.FullName(UnitName("player"), realm) then
+		return tag
+	end
+	return History.PlayerLink(full, tag)
+end
+
 -- Achievements name the player as "%s" inside the text.
 function formatters.name(_, text, sender)
-	local ok, line = pcall(format, text, "[" .. PlayerName(sender) .. "]")
+	local ok, line = pcall(format, text, NameTag(sender))
 	return ok and line or text
 end
 
@@ -57,7 +74,7 @@ function formatters.guildLoot(_, text, sender)
 	if not from then
 		return text
 	end
-	return text:sub(1, from - 1) .. "[" .. PlayerName(sender) .. "]" .. text:sub(to + 1)
+	return text:sub(1, from - 1) .. NameTag(sender) .. text:sub(to + 1)
 end
 
 function formatters.ignored(_, _, sender)

@@ -20,8 +20,4 @@ ns.config.news = {
 	-- behind the island or the roll cards doesn't count.
 	auctionSold = true,
 	auctionSoldDuration = 60,
-
-	-- Test mode (/sui news test): a made-up sale every this many seconds,
-	-- through the same path as a real one.
-	testInterval = 10,
 }

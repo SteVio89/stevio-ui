@@ -285,6 +285,26 @@ function ns.PanelColor()
 	return { panel[1], panel[2], panel[3], 0.9 }
 end
 
+-- A dialog window on UIParent named `name`: above other UI, raised on
+-- click, kept on screen, the common panel, and closed by Escape like any
+-- Blizzard panel. `opts.movable` lets it be dragged anywhere on it.
+function ns.CreateWindow(name, opts)
+	local frame = CreateFrame("Frame", name, UIParent)
+	frame:SetFrameStrata("DIALOG")
+	frame:SetToplevel(true)
+	frame:EnableMouse(true)
+	frame:SetClampedToScreen(true)
+	if opts and opts.movable then
+		frame:SetMovable(true)
+		frame:RegisterForDrag("LeftButton")
+		frame:SetScript("OnDragStart", frame.StartMoving)
+		frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+	end
+	ns.CreatePanel(frame, { color = ns.PanelColor() })
+	tinsert(UISpecialFrames, name)
+	return frame
+end
+
 -- `color` defaults to the style's background colour.
 function ns.CreateBackground(frame, color, sublevel)
 	local bg = frame:CreateTexture(nil, "BACKGROUND", nil, sublevel)
@@ -459,6 +479,29 @@ function ns.UnitHealthColor(unit)
 	return UnitSelectionColor(unit)
 end
 
+-- A name in its class color; a class that is unknown or secret (chat
+-- lockdown) leaves it plain, as secrets must not even be tested.
+function ns.ClassColored(name, class)
+	local color = not issecretvalue(class) and class and C_ClassColor.GetClassColor(class)
+	return color and color:WrapTextInColorCode(name) or name
+end
+
+-- Red, green and blue of an item: its quality's color (Blizzard's, which
+-- follows the player's color overrides), else the link's own color, else white.
+function ns.ItemColor(link, quality)
+	if quality then
+		local r, g, b = C_Item.GetItemQualityColor(quality)
+		if r then
+			return r, g, b
+		end
+	end
+	local hex = ns.LinkColor(link)
+	if hex then
+		return ns.HexToRGB(hex)
+	end
+	return 1, 1, 1
+end
+
 function ns.UnitPowerColor(unit)
 	local powerType, powerToken, altR, altG, altB = UnitPowerType(unit)
 	local color = PowerBarColor[powerToken] or PowerBarColor[powerType]
@@ -591,9 +634,12 @@ end
 
 -- Sets up a button of Blizzard's secure aura container. This runs once per
 -- button before Blizzard locks it against tainted access while auras are
--- secret, so it is the only place our code may touch it.
-function ns.InitAuraButton(button, size, countSize, borderColor)
-	button:EnableMouse(false)
+-- secret, so it is the only place our code may touch it. With `tooltip` the
+-- button keeps the mouse, so hovering shows Blizzard's aura tooltip (its
+-- secure OnEnter fills it, also with secret values); otherwise clicks pass
+-- through to what is below (a group cell).
+function ns.InitAuraButton(button, size, countSize, borderColor, tooltip)
+	button:EnableMouse(tooltip == true)
 	ns.StyleAuraIcon(button, size, countSize, borderColor)
 	button:SetIcon(button.texture)
 	button:SetDurationCooldown(button.cooldown)
@@ -601,9 +647,9 @@ function ns.InitAuraButton(button, size, countSize, borderColor)
 end
 
 -- An initializeFrame callback for AuraContainer:AddAuraGroup.
-function ns.AuraButtonInitializer(size, countSize, borderColor)
+function ns.AuraButtonInitializer(size, countSize, borderColor, tooltip)
 	return function(button)
-		ns.InitAuraButton(button, size, countSize, borderColor)
+		ns.InitAuraButton(button, size, countSize, borderColor, tooltip)
 	end
 end
 
@@ -619,10 +665,20 @@ end
 -- `options.growth` and then in `options.wrap` (default down). Its calls stay in one fixed order, as the
 -- template may depend on it: `options.place(container)` sizes and anchors it
 -- right after creation, then the setup, the group, the unit (if given) and
--- enabling last. `options`: place, flowAnchor, growth, wrap, key, filter,
--- max, spacing, initializeFrame, unit, and noMouse for display-only icons.
+-- enabling last. `options`: place, flowAnchor, growth, wrap, maxLineSize
+-- (where a row wraps; the container's own size never wraps it), key,
+-- filter, max, spacing (also between rows), initializeFrame, unit,
+-- noMouse for display-only icons, and anchoredToContainer for one anchored
+-- to another aura container.
 function ns.CreateAuraContainer(parent, options)
-	local container = CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")
+	-- A container takes Blizzard's UntrustedLayoutScriptExecution aspect with
+	-- its aura group, and the client refuses to anchor a frame without that
+	-- aspect to one that has it; a container anchored to another one takes it
+	-- from creation (Blizzard_CustomAuraContainer.lua, AddAuraGroup).
+	local template = options.anchoredToContainer
+			and "CustomAuraContainerTemplate, DisableUntrustedLayoutScriptsTemplate"
+		or "CustomAuraContainerTemplate"
+	local container = CreateFrame("AuraContainer", nil, parent, template)
 	options.place(container)
 	container:SetEditModePreviewEnabled(false)
 	if options.noMouse then
@@ -630,13 +686,16 @@ function ns.CreateAuraContainer(parent, options)
 	end
 	container:SetFlowLayoutAnchorPoint(options.flowAnchor)
 	container:SetFlowLayoutGrowthDirection(options.growth, options.wrap or AnchorUtil.FlowDirection.Down)
+	if options.maxLineSize then
+		container:SetFlowLayoutMaximumLineSize(options.maxLineSize)
+	end
 	-- Filters can be edited in the options panel. Blizzard's container asserts
 	-- on an invalid one, which would break the whole cell or frame; with the
 	-- same check first, only this group stays empty and the typo is reported.
 	if ns.IsValidAuraFilter(options.filter) then
 		container:AddAuraGroup(options.key, options.filter, {
 			maxFrameCount = options.max,
-			layout = { elementSpacing = options.spacing },
+			layout = { elementSpacing = options.spacing, lineSpacing = options.spacing },
 			initializeFrame = options.initializeFrame,
 		})
 	else
@@ -647,4 +706,10 @@ function ns.CreateAuraContainer(parent, options)
 	end
 	container:SetEnabled(true)
 	return container
+end
+
+-- The time as Blizzard's clock shows it: 12 or 24 hours and local or server
+-- time, as set in its clock options (GameTime_GetTime).
+function ns.ClockText()
+	return (GameTime_GetTime(true))
 end

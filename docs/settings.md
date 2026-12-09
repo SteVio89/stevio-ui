@@ -21,14 +21,16 @@ with Escape. Every change is saved account-wide right away
   reload were changed in this session, "N changes take effect after a reload",
   their names (several of one module as "Chat (2)"), "Later" (hides it until the
   next change) and "Reload now". A value changed back to where it started drops
-  out again. Keys and game settings are applied at once and never show here.
+  out again. Keys and game settings are applied at once and never show here,
+  nor do `live` settings, also when a module reset, a deviation's reset or an
+  import changes them (#147).
 
 ## Pages
 
 | Page | File | What it shows |
 | --- | --- | --- |
-| Start | `PageStart.lua` | Welcome, the two colour themes as cards, a tile per module (switch, changes, filter all/changed/off), profile and backup status, the `/sui` commands (`Help.lua`). There is no CHANGELOG, so "What's new" is left out. |
-| Module / Appearance | `PageModule.lua` | Breadcrumb, title, description, "Active" switch, ⋯ menu (reset module, asks first), chips that jump to the sections, the sections of `Pages.lua`, "Advanced" folded at the end. The group grid has a live preview (four cells from `Modules/Group/Preview.lua`, rebuilt when its config changes) and "Try in the game" buttons (`/sui test 5|10|25|40`); rolls and the loot ticker have their test commands. Appearance has the theme cards, the active theme's colours, text and edge badges. |
+| Start | `PageStart.lua` | Welcome, the two colour themes as cards, a tile per module (switch, changes, filter all/changed/off), profile and backup status, the `/sui` commands (`Help.lua`; the demo and troubleshooting ones last, under their own heading, #166). There is no CHANGELOG, so "What's new" is left out. |
+| Module / Appearance | `PageModule.lua` | Breadcrumb, title, description, "Active" switch, ⋯ menu (reset module, asks first), chips that jump to the sections (wrapping onto more lines in a narrow window), the sections of `Pages.lua`, "Advanced" folded at the end. The group grid has a live preview (four cells from `Modules/Group/Preview.lua`, rebuilt once its config has rested for 0.3 s, so a slider drag doesn't leave hidden cells behind, #148) and "Try in the game" buttons (`/sui test 5|10|25|40`); rolls and the loot ticker have their test commands. Appearance has the theme cards, the active theme's colours, text and edge badges. |
 | Search | `PageSearch.lua` | Shown while the search box holds text: "N matches for “x” in M areas", a chip per module, matches grouped by module with their section, the term highlighted, the control right in the row and a link to the page. Advanced settings are found too and marked. Escape empties the search. |
 | Keybindings | `PageBindings.lua` | Profile and own bindings by Blizzard's categories; search, filters all/own/conflicts/not bound, dot colour profile vs own. "+" waits for a key ("Press a key … Esc cancels"); a key chip can be bound anew or removed; an own key that the profile gives to another action shows a warning under the row. Keyboard healing's arrow keys are listed but locked. "Export as profile" runs `/sui export`. |
 | Graphics & game | `PageCVars.lua` | The profile's CVars with names, explanations and controls from `CVarInfo.lua`, by group (graphics, game, accessibility, other); technical names on request; own values with "Profile: x · Back to the profile". "Same values in raids" (`settings.mirrorRaidCVars`, on by default) makes the 28 `RAID…` variants follow their base CVar; off, they get their own "Raid" group. |
@@ -49,6 +51,8 @@ Pure logic, tested in `tests/` without the game:
 | `Deviations.lua` | The deviations list | `settings_deviations_test.lua` |
 | `Share.lua` | Serializer, Base64, export and import checks | `settings_share_test.lua` |
 | `Help.lua` | The `/sui` commands with explanations | `settings_help_test.lua` |
+| `Model.lua` | Overrides, the bindings applying changes, the values a restore sets, the profile export | `settings_model_test.lua` |
+| `Backup.lua` | The backup at the takeover and `/sui restore` (with the client faked) | `settings_backup_test.lua` |
 
 In-game parts: `UI.lua` (writing values and overrides, the reload list, cached
 items), `Controls.lua` (controls and the setting row), `Window.lua` (frame,
@@ -117,17 +121,36 @@ Base64 comes from `C_EncodingUtil` when the client has it, else from
 
 An import checks the prefix and version, decodes, and takes only values whose
 path exists in the code, whose kind fits the default (colours with 3 or 4
-components between 0 and 1, lists of the same kind of entries), and that
-aren't hidden (the profile, the settings module's `enabled`). Keys need a text
+components between 0 and 1, lists of the same kind of entries, any other
+table with exactly the default's keys, so a cut-down table can't wipe a
+module's config, #160), and that aren't hidden, below a hidden path or
+holding one (the profile, the settings module's `enabled`). Keys need a text
 key and a command (or `false` for unbound), CVars a valid name, a text value,
 not ignored and known to the client. Everything else is skipped and listed in
 the preview. "Take over" writes the options as overrides (reload bar), keys
 and game settings are applied at once.
+
+## Reset, capture and restore
+
+- **Reset everything** (`/sui reset`) also puts your own CVars outside the
+  profile back to the game default before the reload, since nothing manages
+  them afterwards (#150). It waits for the end of combat.
+- **Capture:** a binding or CVar changed in Blizzard's menus becomes an
+  override. While "Same values in raids" is on, raid variants whose base the
+  profile manages are not captured (they follow the base anyway), and such
+  overrides saved earlier are dropped at login (#161).
+- **Backup and restore:** the backup holds the bindings in use and their set.
+  On a character with character bindings it holds the account's bindings as
+  well, since applying the profile overwrites them too; `/sui restore` puts
+  back the account's first, then the character's (#162). The backup card says
+  which sets it holds.
 
 ## Saved state
 
 - `StevioUIState.consentTime` (new): when the takeover was accepted.
 - `StevioUIState.lastApplied` (new): when the profile was last applied.
 - `StevioUIState.backup.time` (new): when the backup was taken.
+- `StevioUIState.backup.accountBindings` (#162): the account's bindings when
+  the backup was taken on a character with character bindings.
 
 Older saved states have none of them; the profile page then says "unknown".

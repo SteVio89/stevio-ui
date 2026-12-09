@@ -316,10 +316,7 @@ function Store.Rate(session, stars)
 	session.stars = stars
 end
 
-local function Trimmed(text)
-	text = text and text:match("^%s*(.-)%s*$") or ""
-	return text ~= "" and text or nil
-end
+local Trimmed = ns.TrimOrNil
 
 function Store.SetComment(session, text)
 	session.comment = Trimmed(text)
@@ -627,11 +624,6 @@ function Store.FormatAverage(average)
 	return ("%.1f"):format(math.floor(average * 10 + 0.5) / 10)
 end
 
--- The first non-empty line of a text, for lists.
-function Store.Title(text)
-	return (text or ""):match("^%s*([^\n]-)%s*\n") or (text or ""):match("^%s*(.-)%s*$")
-end
-
 -- Bosses (#74) ---------------------------------------------------------------
 
 -- A boss fight ended while grouped: every open session gets the kill (by
@@ -702,6 +694,12 @@ end
 
 -- Group stats (#74) ----------------------------------------------------------
 
+-- When a session ends: its stop, `now` while it is open, else its start
+-- (nil when it has neither).
+function Store.SessionStop(session, now)
+	return session.stop or (session.open and now) or session.start
+end
+
 -- Everything done together: groups, seconds grouped (open sessions up to
 -- `now`), bosses killed, wipes, items won (winsNeed of them with Need), and
 -- the rolls by choice with their total.
@@ -714,7 +712,7 @@ function Store.Stats(player, now)
 		end
 	end
 	for _, session in ipairs(player.sessions) do
-		local stop = session.stop or (session.open and now) or session.start
+		local stop = Store.SessionStop(session, now)
 		if session.start and stop then
 			stats.seconds = stats.seconds + math.max(0, stop - session.start)
 		end

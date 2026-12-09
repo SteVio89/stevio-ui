@@ -9,31 +9,18 @@ local Notch = ns.RegisterModule("notch", {})
 -- Nothing is visible until the cursor reaches the notch; then a black island
 -- grows out of it with information that is only needed now and then.
 
-local L = ns.isGerman
-		and {
-			level = "Stufe",
-			rested = "Erholt",
-			gold = "Gold",
-			bags = "Taschen",
-			free = "frei",
-			durability = "Haltbarkeit",
-			time = "Uhrzeit",
-			system = "System",
-			friends = "Freunde",
-			friendsGuild = "Freunde · Gilde",
-		}
-	or {
-		level = "Level",
-		rested = "Rested",
-		gold = "Gold",
-		bags = "Bags",
-		free = "free",
-		durability = "Durability",
-		time = "Time",
-		system = "System",
-		friends = "Friends",
-		friendsGuild = "Friends · Guild",
-	}
+local L = {
+	level = ns.T("Level", "Stufe"),
+	rested = ns.T("Rested", "Erholt"),
+	gold = ns.T("Gold", "Gold"),
+	bags = ns.T("Bags", "Taschen"),
+	free = ns.T("free", "frei"),
+	durability = ns.T("Durability", "Haltbarkeit"),
+	time = ns.T("Time", "Uhrzeit"),
+	system = ns.T("System", "System"),
+	friends = ns.T("Friends", "Freunde"),
+	friendsGuild = ns.T("Friends · Guild", "Freunde · Gilde"),
+}
 
 local CORNER_TEXTURE = "Interface\\AddOns\\stevio-ui\\Media\\Corner"
 
@@ -181,7 +168,7 @@ end
 
 local function TimeCell(cell)
 	cell.label:SetText(L.time)
-	cell.value:SetText(date("%H:%M"))
+	cell.value:SetText(ns.ClockText())
 end
 
 local function SystemCell(cell)
@@ -241,22 +228,18 @@ local function UpdateButtonsSeparator()
 	return Buttons.HasShown()
 end
 
--- Built when the island is created, so saved overrides are applied already.
-local function RowSpecs()
-	local rowSpecs = {
-		{ update = UpdateXP, bar = true, gradient = true },
-		{ update = UpdateRested },
-		{ update = UpdateReputation, bar = true },
-		{ update = UpdateZone },
-		{ update = UpdateSeparator, separator = true, groupStart = true },
-		{ update = UpdateGrid, grid = true, groupStart = true },
-		{ update = UpdateButtonsSeparator, separator = true, groupStart = true },
-	}
-	-- Always there for stevio-ui's own button (players); other addons' buttons
-	-- only join with minimapButtons. Without any buttons the row stays hidden.
-	rowSpecs[#rowSpecs + 1] = { update = UpdateButtons, buttons = true, groupStart = true }
-	return rowSpecs
-end
+-- The island's rows, top to bottom. The buttons row holds stevio-ui's own
+-- buttons and other addons' (with minimapButtons); without any it stays hidden.
+local ROW_SPECS = {
+	{ update = UpdateXP, bar = true, gradient = true },
+	{ update = UpdateRested },
+	{ update = UpdateReputation, bar = true },
+	{ update = UpdateZone },
+	{ update = UpdateSeparator, separator = true, groupStart = true },
+	{ update = UpdateGrid, grid = true, groupStart = true },
+	{ update = UpdateButtonsSeparator, separator = true, groupStart = true },
+	{ update = UpdateButtons, buttons = true, groupStart = true },
+}
 
 local function CreateGridCells(row)
 	row.cells = {}
@@ -436,7 +419,7 @@ local function CreateIsland()
 	strong, normal = ns.Hex(palette.textStrong), ns.Hex(palette.text)
 	muted, faint = ns.Hex(palette.textMuted), ns.Hex(palette.textFaint)
 
-	for _, spec in ipairs(RowSpecs()) do
+	for _, spec in ipairs(ROW_SPECS) do
 		rows[#rows + 1] = CreateRow(spec)
 	end
 
@@ -492,37 +475,6 @@ local function CreateIsland()
 	end)
 end
 
--- Dumps the notch geometry for checking the placement outside the game.
-local function DumpGeometry()
-	local physicalWidth, physicalHeight = GetPhysicalScreenSize()
-	local left, right, height, topOffset, real = GetNotchRect()
-	local lines = {
-		("physical: %d x %d"):format(physicalWidth, physicalHeight),
-		"left ear: " .. strjoin(", ", tostringall(C_UI.GetTopLeftNotchSafeRegion())),
-		"right ear: " .. strjoin(", ", tostringall(C_UI.GetTopRightNotchSafeRegion())),
-		("avoid notch: %s, NotchedDisplayMode: %s"):format(
-			tostring(C_UI.ShouldUIParentAvoidNotch()),
-			tostring(C_CVar.GetCVar("NotchedDisplayMode"))
-		),
-		("UIParent: %.1f x %.1f, top %.1f, effective scale %.3f"):format(
-			UIParent:GetWidth(),
-			UIParent:GetHeight(),
-			UIParent:GetTop(),
-			UIParent:GetEffectiveScale()
-		),
-		("notch: left %.1f, right %.1f, height %.1f, top offset %.1f, real %s"):format(
-			left,
-			right,
-			height,
-			topOffset,
-			tostring(real)
-		),
-		("trigger: left %.1f, right %.1f, bottom %.1f"):format(notchRect.left, notchRect.right, notchRect.bottom),
-		("cursor: %.1f, %.1f"):format(GetCursorPosition()),
-	}
-	ns.ShowDebugDump(table.concat(lines, "\n"))
-end
-
 -- ns.NotchBlocked, set by another module (the roll cards), returns true while
 -- the island must not come up: it would push that module's frames down
 -- under the cursor that is reaching for them.
@@ -568,5 +520,3 @@ function Notch:OnEnable()
 		Buttons.Scan(config.buttonSize)
 	end
 end
-
-ns.RegisterModuleCommand("notch", "notch", DumpGeometry)

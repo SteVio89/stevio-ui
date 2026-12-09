@@ -29,21 +29,6 @@ local records = {}
 local simulations = 0
 local drops = 0
 
--- Item links from the bags, one per item.
-local function BagItems()
-	local links, seen = {}, {}
-	for bag = 0, NUM_BAG_SLOTS do
-		for slot = 1, C_Container.GetContainerNumSlots(bag) do
-			local info = C_Container.GetContainerItemInfo(bag, slot)
-			if info and info.hyperlink and not seen[info.itemID] then
-				seen[info.itemID] = true
-				links[#links + 1] = info.hyperlink
-			end
-		end
-	end
-	return links
-end
-
 local function Group(now)
 	local _, class = UnitClass("player")
 	local players = { { playerName = UnitName("player"), playerClass = class, isSelf = true } }
@@ -102,22 +87,16 @@ end
 local function Drop(link, index, fight)
 	drops = drops + 1
 	local now = GetTime()
-	local name, _, quality, _, _, _, _, _, _, icon = C_Item.GetItemInfo(link)
 	local canTransmog = math.random(1, 3) == 1
-	local card = Cards.Add({
-		rollID = -100 - drops,
-		dropKey = "simulated:" .. drops,
-		preview = true,
-		link = link,
-		name = name or link,
-		quality = quality,
-		icon = icon,
-		canNeed = true,
-		canGreed = true,
-		canTransmog = canTransmog or nil,
-		duration = DURATION,
-		started = now,
-	})
+	local card = Cards.ItemCard(link)
+	card.rollID = -100 - drops
+	card.dropKey = "simulated:" .. drops
+	card.canNeed = true
+	card.canGreed = true
+	card.canTransmog = canTransmog or nil
+	card.duration = DURATION
+	card.started = now
+	Cards.Add(card)
 	local sim = { link = link, index = index, fight = fight, canTransmog = canTransmog, players = Group(now) }
 	local ticker
 	ticker = C_Timer.NewTicker(0.1, function()
@@ -139,7 +118,7 @@ local function Simulate(input)
 		return
 	end
 	local count = math.min(MAX_DROPS, math.max(1, tonumber(input) or 1))
-	local links = BagItems()
+	local links = Cards.BagItems()
 	if #links == 0 then
 		ns.Print(
 			T(
@@ -160,7 +139,7 @@ local function Simulate(input)
 		-- Different items while the bags have enough of them.
 		local link = table.remove(links, math.random(1, #links))
 		if #links == 0 then
-			links = BagItems()
+			links = Cards.BagItems()
 		end
 		Drop(link, i, fight)
 	end

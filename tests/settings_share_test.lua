@@ -1,5 +1,5 @@
 -- Run with: lua tests/settings_share_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 _G.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 local ns = { config = {}, isGerman = true }
@@ -9,11 +9,9 @@ end
 loadAddonFile("Core/Overrides.lua", ns)
 loadAddonFile("Core/Config.lua", ns)
 loadAddonFile("Core/Layout.lua", ns)
-local files = io.popen("ls Modules/*/Config.lua")
-for path in files:lines() do
+for _, path in ipairs(fake.Lines("ls Modules/*/Config.lua")) do
 	loadAddonFile(path, ns)
 end
-files:close()
 for _, file in ipairs({ "Profile", "Model", "EditorModel", "Share" }) do
 	loadAddonFile("Modules/Settings/" .. file .. ".lua", ns)
 end
@@ -78,6 +76,7 @@ check(
 		== "Enthält 6 Einstellungen, 1 Taste, 2 Spieleinstellungen",
 	"summary"
 )
+check(Share.Count(nil) == 0 and Share.Count({ a = 1, b = false }) == 2, "count of a map")
 local result = Share.Import("  " .. exported .. "\n", ctx)
 check(result and #result.values == 6, "values imported")
 local imported = {}
@@ -126,6 +125,36 @@ result = Share.Import(Share.Export({}, nil, { SSAO = "1" }), {
 	end,
 })
 check(next(result.cvars) == nil and #result.skipped == 1, "unknown CVars skipped")
+
+-- #160: a whole module's table, or one cut down, would wipe the module's
+-- config; one above a hidden path would get around it. Whole lists and
+-- whole switch tables with all their keys still come through.
+local channels = Overrides.DeepCopy(defaults.config.chat.main.channels)
+local firstChannel = next(channels)
+channels[firstChannel] = not channels[firstChannel]
+local partialChannels = { [firstChannel] = true }
+result = Share.Import(
+	Share.Export({
+		["config/settings"] = { enabled = false },
+		["config/chat"] = { enabled = true },
+		["config/style"] = Overrides.DeepCopy(defaults.config.style),
+		["config/chat/main/channels"] = channels,
+		["config/group/nameFontSize"] = 12,
+		["config/actionBars/sets"] = { "Solo", "Raid" },
+	}),
+	ctx
+)
+local accepted = {}
+for _, entry in ipairs(result.values) do
+	accepted[entry.encoded] = true
+end
+check(not accepted["config/settings"] and not accepted["config/chat"], "cut-down module tables skipped")
+check(not accepted["config/style"], "a table holding a hidden path skipped")
+check(accepted["config/chat/main/channels"], "whole switch table with all keys")
+check(accepted["config/group/nameFontSize"] and accepted["config/actionBars/sets"], "a value and a whole list")
+check(#result.skipped == 3, "three skipped: " .. table.concat(result.skipped, "; "))
+result = Share.Import(Share.Export({ ["config/chat/main/channels"] = partialChannels }), ctx)
+check(#result.values == 0 and #result.skipped == 1, "switch table with keys missing skipped")
 print("checks ok")
 
 print("settings share tests passed")

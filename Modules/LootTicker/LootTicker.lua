@@ -19,20 +19,6 @@ local rowHeight
 -- Secret loot messages waiting for the end of the chat lockdown.
 local pending = {}
 
-local function QualityColor(quality, link)
-	if quality and C_Item.GetItemQualityColor then
-		local r, g, b = C_Item.GetItemQualityColor(quality)
-		if r then
-			return r, g, b
-		end
-	end
-	local hex = Feed.LinkColor(link)
-	if hex then
-		return Feed.HexToRGB(hex)
-	end
-	return 1, 1, 1
-end
-
 -- Item qualities by link color ({ [quality] = "ffrrggbb" }), for items not
 -- cached yet. Built on every call, since the player can change quality colors
 -- in Blizzard's accessibility settings.
@@ -52,7 +38,7 @@ local function LinkInfo(link)
 		return icon, quality, true
 	end
 	local _, _, _, _, icon = C_Item.GetItemInfoInstant(link)
-	local quality = C_Item.GetItemQualityByID(link) or Feed.QualityFromColor(Feed.LinkColor(link), QualityHex())
+	local quality = C_Item.GetItemQualityByID(link) or Feed.QualityFromColor(ns.LinkColor(link), QualityHex())
 	return icon, quality, false
 end
 
@@ -85,7 +71,7 @@ local function ShowEntry(row, entry)
 		row.text:SetText(GetMoneyString(entry.count, true))
 		row.text:SetTextColor(1, 1, 1)
 	else
-		row.text:SetText(Feed.LinkName(entry.link))
+		row.text:SetText(ns.LinkName(entry.link))
 		row.text:SetTextColor(unpack(entry.color))
 		detail = Feed.LootDetail(entry)
 	end
@@ -118,7 +104,7 @@ local function OnUpdate(_, elapsed)
 end
 
 local function AddEntry(entry)
-	feed:Add(entry, GetTime(), config.mergeRepeats)
+	feed:Add(entry, GetTime(), config.mergeRepeats, config.fadeInTime)
 	-- A merged entry keeps its table but changes its count.
 	for _, row in ipairs(rows) do
 		row.entry = nil
@@ -137,7 +123,7 @@ local function Add(link, count)
 		key = link,
 		count = count,
 		icon = icon,
-		color = { QualityColor(quality, link) },
+		color = { ns.ItemColor(link, quality) },
 	})
 end
 
@@ -188,13 +174,6 @@ local function ReadPending()
 	Feed.ReadPending(lines, C_ChatInfo.GetChatLineText, function(event, text)
 		readers[event](text)
 	end, issecretvalue)
-end
-
--- A frame later: the lockdown may only be lifted once the event is through.
-local function ReadSoon()
-	if #pending > 0 then
-		C_Timer.After(0, ReadPending)
-	end
 end
 
 -- /sui loot: lists a few items from the bags and some gold to check the look.
@@ -263,8 +242,7 @@ function LootTicker:OnEnable()
 	for event in pairs(readers) do
 		ns.RegisterEvent(event, OnMessage)
 	end
-	ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", ReadSoon)
-	ns.RegisterEvent("PLAYER_REGEN_ENABLED", ReadSoon)
+	ns.OnRestrictionsChanged(ReadPending)
 end
 
 ns.RegisterModuleCommand("loot", "lootTicker", Preview)

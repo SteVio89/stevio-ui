@@ -1,5 +1,5 @@
 -- Run with: lua tests/settings_labels_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local ns = { config = {} }
 loadAddonFile("Core/Overrides.lua", ns)
@@ -67,11 +67,9 @@ print("sorted keys ok")
 _G.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 loadAddonFile("Core/Config.lua", ns)
 loadAddonFile("Core/Layout.lua", ns)
-local files = io.popen("ls Modules/*/Config.lua")
-for path in files:lines() do
+for _, path in ipairs(fake.Lines("ls Modules/*/Config.lua")) do
 	loadAddonFile(path, ns)
 end
-files:close()
 loadAddonFile("Modules/Settings/Profile.lua", ns)
 
 local missing = {}

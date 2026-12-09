@@ -1,13 +1,7 @@
 -- Run with: lua tests/unit_health_color_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
--- Secret values are stood in for by tables marked here.
-local secrets = {}
-local function secret(value)
-	local s = { value = value }
-	secrets[s] = true
-	return s
-end
+local secret = fake.Secret
 
 local units = {}
 _G.CreateFrame = function()
@@ -31,9 +25,7 @@ end
 _G.UnitSelectionColor = function()
 	return 1, 0, 0
 end
-_G.issecretvalue = function(value)
-	return secrets[value] == true
-end
+_G.issecretvalue = fake.IsSecret
 
 local lookups = {}
 local failSecretLookups = false
@@ -71,7 +63,10 @@ units.targettarget = { class = class }
 lookups = {}
 r, g, b = ns.UnitHealthColor("targettarget")
 check(lookups[1] == class, "secret class passed to the class color API")
-check(issecretvalue(r) and r.value == 0.1 and g.value == 0.2 and b.value == 0.3, "class color for a secret class")
+check(
+	issecretvalue(r) and fake.Reveal(r) == 0.1 and fake.Reveal(g) == 0.2 and fake.Reveal(b) == 0.3,
+	"class color for a secret class"
+)
 
 failSecretLookups = true
 r, g, b = ns.UnitHealthColor("targettarget")

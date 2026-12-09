@@ -30,6 +30,14 @@ need a check in game.
   with hooks on `EnableMouse` / `EnableMouseWheel` keeping it so in between.
 - A Battle.net whisper from someone without account info lands in a channel
   labelled "Battle.net".
+- Lines written straight into Blizzard's chat window show in System (#78):
+  `/raidinfo` without lockouts, an unknown slash command, `/dump 1`, another
+  addon's DEFAULT_CHAT_FRAME:AddMessage. Neither those nor `/played`, the
+  message of the day or `/sui` replies show twice.
+- In a battleground: the players joining at the start show as Blizzard's
+  summary line ("... have joined the battle") instead of one line each.
+- A spam filter addon (ChatFrameUtil.AddMessageEventFilter) hides its lines
+  in Trade here too.
 
 ### Chat during fights (#94)
 Typing now always happens in Blizzard's input box, which sits on the chat's
@@ -41,8 +49,24 @@ input line; our own input is gone.
   whose tag was clicked.
 - Start a line in a whisper channel, switch to Guild in the sidebar before
   pressing Enter: the line still goes to the whisper (the bug from #94).
-- A click on the input line, the chat input key and a click on a name open the
-  box too; a click on a name while typing switches the box to that whisper.
+- The addon never opens the box itself any more (that left Blizzard's chat
+  globals tainted, and `R` then errored in boss fights: "ChatFrameUtil.lua:638:
+  attempt to compare local 'value' (a secret string value ...)").
+  - A click on the input line opens the box through the game (the invisible
+    box takes the click): with chat style "IM" (Interface options, Social)
+    the box opens, writes to the shown channel and nothing in the error log.
+    With "Classic" the click only keeps the chat open; Enter opens the box.
+  - The chat input key only shows (pins) the chat; Enter then writes.
+  - A click on a name, a channel tag or "Whisper" in our name menu while not
+    typing only selects that channel: the input line says "Write to ..." and
+    the next Enter writes there. While typing it switches the box right away.
+  - A click on a Battle.net name or a Blizzard chat channel name in a line
+    does nothing (Blizzard would open its box from our click).
+- Must work without error: `/reload`, click the input line (send a line or
+  Escape), then receive a whisper during a boss fight, press `R`, write,
+  Enter: the box says "Tell ...", the whisper is sent, nothing in the error
+  log (no "secret string value ... tainted by 'stevio-ui'"). Same after Enter
+  instead of the click, after a click on a name and after Players → Whisper.
 - `R` answers the last whisper, also while Guild is open (the box must say
   "Tell ...", not "Guild:"). `/w First Last hi`, `/p hi`, `/dance`, `/roll`,
   `/cast`, `/sui` typed into the box work as in Blizzard's chat.
@@ -55,7 +79,8 @@ input line; our own input is gone.
   encounters, or also in other fights in instances?
 - During the lockdown, party/raid/guild lines show with time, name and text in
   the open chat (and in Main), not as "… (readable after the fight)". Switch
-  channels and back: they still show. The preview lines (chat hidden) still
+  channels and back: they still show; emotes read "Bob waves" in the emote
+  colour, yells in the yell colour. The preview lines (chat hidden) still
   say "… (readable after the fight)". If a line shows only its text without
   time and name, the client refused to join hidden text with ours; tell me.
 - A whisper during the lockdown shows in Main tagged "Whisper"; after the
@@ -74,7 +99,8 @@ input line; our own input is gone.
 - Target auras and the focus frame sit where they did at the default spacing,
   and move with the grid when `group.spacing` changes.
 - Removing player, target, pet or targettarget in the options panel loads
-  without errors. The cast bars then sit under the unit's own frame, and the
+  without errors. The cast bars then sit under the unit's own frame (the
+  player's below the combo point row, also for classes without one), and the
   minimap uses the default target width.
 - Group cells refresh once per roster change on the next frame instead of
   per cell; check a 40-player raid while people join and leave.
@@ -83,10 +109,39 @@ input line; our own input is gone.
   now built by `ns.CreateAuraContainer`, in the same call order as before).
 - Blizzard's party frame is now hidden by the group grid, not the unit frames.
 
+### Units, group and keyboard healing (#112)
+- Channel Drain Life or Arcane Missiles and press a spell on cooldown: the
+  cast bar stays until the channel ends. A cast still ends on its own stop,
+  failure or interruption. A focus that leaves visible range mid-cast drops
+  its cast bar instead of standing at 0.0.
+- A rogue's energy bar moves smoothly (frequent power event); target, focus
+  and pet still update as before.
+- Without the pet frame (removed in the options panel), the player's cast bar
+  sits below the combo points instead of covering them.
+- Target of target follows a target change at once.
+- `/reload` in a raid: each group header has five cells (`StevioUI_GroupHeader1`
+  has no `child6` attribute).
+- `/sui test 25` with keyboard healing off: hovering or clicking where the
+  invisible live cells sit shows no tooltip and targets nobody; after
+  `/sui test` they react again (in combat, once combat ends).
+- In a raid, a roster change refreshes each cell once (watch for stale names
+  or auras after people join, leave or swap groups).
+- Keyboard healing: arrow to the tank in group 3; someone else goes offline
+  or changes group: the cursor stays on the tank (and follows the tank to a
+  new cell). Target a group member with a party key or by clicking them in
+  the world: out of combat the cursor jumps to their cell; in combat it does
+  so once combat ends. In combat after a roster change the cursor's border
+  is full exactly when its cell's player is your target.
+- Group cells: main tank / main assist icons in a raid (raid menu → set main
+  tank), the ping key on a cell pings that player, a ready check shows the
+  answers bottom right (unanswered ones turn into a cross when it ends and
+  everything clears after 11 seconds), a pending summon and a pending
+  resurrection show there too.
+
 ### Other
 - The action bars are styled and placed from `ns.layout.actionBars` alone.
 - A channel's cast bar stays visible when it turns interruptible or not.
-- `/sui loot`, `/sui notch` and `/sui test` say the module is off while it is.
+- `/sui loot` and `/sui test` say the module is off while it is.
 
 ### Action sets (#33)
 - Switching to a set that can't place everything lists each missing action with
@@ -95,13 +150,35 @@ input line; our own input is gone.
 - Spells a talent replaces (e.g. a healing spell whose slot shows the upgraded
   version) are placed via the spell they replace instead of being reported as
   missing. Check that such a slot shows and casts the upgraded spell.
+- Sets are stored by name now. On the first login after updating, the saved
+  sets (`StevioUIActionSets`, stored by list position before) keep their
+  actions under the names at those positions, and the button shows the same
+  active set as before.
+- Removing the active set's name from `sets` and reloading prints a chat
+  message; the bars stay as they were, and the next switch leaves the other
+  sets' actions untouched.
+- A macro deleted after a set was saved is listed as missing on the next
+  switch to that set; its slot stays empty instead of getting another macro.
+- `/sui bars Next` (any case) switches; with the action bars off, `/sui bars`
+  says they are turned off.
+- Switching sets while in a vehicle or on an override bar (or switching
+  right after leaving one) leaves the vehicle's actions as they are; sets no
+  longer save or restore pages 11-12 (slots 121-144), also not from sets
+  saved before.
+
+### Action button tints
+- Pressing an action key shows the flat pushed tint inside the button, also
+  after Edit Mode applied the layout (after login, after switching layouts),
+  not Blizzard's larger frame. The hover and checked (active stance) tints
+  don't overhang the button, also on the stance and pet bars.
 
 ### Minimap shape (#62)
 - The map is square and north up again after a login and after a `/reload`,
   even though the strip experiment (#60) left the saved `rotateMinimap` CVar
   on. Turning "Rotate Minimap" on in Edit Mode is undone and the map stays
-  square. Unverified: the exact name `CVAR_UPDATE` passes for the CVar, and
-  whether 0.2 s after the change is late enough for the mask.
+  square. Unverified: the exact name `CVAR_UPDATE` passes for the CVar. The
+  square mask follows every call of Blizzard's `UpdateMinimapConfig` (hooked)
+  instead of a 0.2 s timer.
 
 ### Minimap mail icon (#95)
 - With unread mail, the mail icon stays at the map's lower right after
@@ -121,25 +198,24 @@ input line; our own input is gone.
   so pins of other addons can't cover them. Check: mail arrives while the
   corner is hidden, then show it; hide the corner during the icon's
   animation. Unverified which of these was the actual cause.
-- If the icon is still missing while mail waits, run `/sui mail` right then
-  and report its lines: they tell whether `HasNewMail()` is false
-  (Blizzard's rule), the frame or icon is hidden, an animation is stuck
-  playing, or the frame is shown but covered (level, strata, alpha).
 
 ### Target buffs (#96)
 - Target another player (and an NPC): all of their buffs show right of the
   group grid, above the row of your own debuffs, in rows of eight growing
   upwards; also in combat, and they change with the target.
-- Unverified: whether Blizzard's `AnchorUtil.FlowDirection` has `Up` here.
-  Without it the buffs stay in one row of eight (no wrapping over the
-  debuffs), so more than eight buffs are cut off. Also check that the rows
-  don't reach the minimap on narrow screens.
+- The rows wrap through the container's line size (`maxLineSize`, Blizzard's
+  flow layout ignores the container's own size): with 9 or more buffs the
+  ninth starts a second row above the first, 2 units apart, not a single
+  long row running into the minimap.
+- Hovering one of the target's buffs or own debuffs shows Blizzard's aura
+  tooltip, also in combat (secret auras); a click on them does nothing.
 
 ### Mark toolbar (#52)
 - The toolbar sits on top of the minimap, right aligned (#56); on narrow
   screens, where the map is less wide than the toolbar, it reaches past the
-  map's left edge. Check it doesn't touch the right edge bars or the target
-  auras. Tooltips, including the toolbar's own, open above it.
+  map's left edge. Where it would cover the target's auras (e.g. 1920x1080
+  at UI scale 1.0) it sits above them instead (`Geometry.Corner`). Tooltips,
+  including the toolbar's own, open above it.
 - The chat is back at the top edge. A chat position saved in the options
   panel keeps its old y (30 units lower); reset it there.
 - Left click on a symbol marks the target, again takes the mark off; it also
@@ -173,6 +249,8 @@ input line; our own input is gone.
 - The objective tracker is made invisible at login, but really hidden only
   after our Edit Mode layout is applied. Check `/console taintLog 1` shows no
   blocked action for the right-side action bars.
+- With no tracked quests, toggling the tracker on (or `shownOnLogin`) shows
+  no empty tracker frame; tracking a quest afterwards shows it as usual.
 - Edit Mode: with five account layouts already, a chat line asks to delete
   one instead of saving a sixth. Our layout is saved only once Blizzard has
   the layouts (`EditModeManagerFrame:IsInitialized()` at entering the world).
@@ -195,7 +273,10 @@ input line; our own input is gone.
 - Blizzard's Need/Greed/Pass popup no longer opens; our card does (top
   center, below the notch). `/console taintLog 1` shows nothing blocked after
   rolling. Bind-on-pickup items still ask for confirmation (Blizzard's
-  dialog).
+  dialog); the card stays open until you click Okay there and shrinks then;
+  after Cancel it stays open and you can choose again (#112). With a roll
+  open, `/reload` or zone (loading screen): only our card shows, not
+  Blizzard's popup next to it (#111).
 - Need/Greed/Transmog/Pass on the card really roll; greyed-out buttons show
   the reason on hover. Transmog replaces Greed for items that allow it.
 - The answered card fills in the rolls and winner; it matches the right
@@ -217,10 +298,13 @@ input line; our own input is gone.
   winner and fades after `resultTimeout`).
 - History: entries survive a relog, aren't doubled after a `/reload`,
   group under the right boss and instance, and drops decided during a fight
-  are added once it is over. Search, "Mine" and Clear work; Esc closes it;
+  are added once it is over. Search, "Mine" and Clear work (after Clear and
+  a `/reload` the session's drops don't come back, and the players window's
+  roll counts don't go up, #113); Esc closes it;
   the loot ticker comes back when it closes.
 - `replaceBlizzardRolls = false` + `/reload`: Blizzard's popup is back and
-  our card appears after rolling there.
+  our card appears after rolling there, with your choice (not "Pass" first,
+  #114).
 - `/sui roll 3` (#82): three cards with different bag items; the made-up
   players' choices show up within a few seconds, a click on Need/Greed/Pass
   shrinks the card (no real roll, no error), and the numbers and the winner
@@ -240,7 +324,9 @@ input line; our own input is gone.
   (worked out from #42 and the doubled entries, not seen directly). If
   `GetNormalizedRealmName()` differs from the realm in chat names, chat lookups
   make a third spelling.
-- Whisper opens the chat input to "First Last"; Invite invites them.
+- Whisper opens the chat's whisper channel with "First Last" (the next Enter
+  writes there, it doesn't open the input box); with the chat module off it
+  prints "Press Enter and write /w First Last". Invite invites them.
 - Window with an empty database and with a big one (200+ players): scrolling
   the list stays smooth, search and chips update, the sections and times are
   right, the selected row has the tint and the accent stripe, up/down and
@@ -354,8 +440,13 @@ Left out on purpose:
   loot window doesn't flash; holding the auto loot key (or auto loot off)
   shows the normal loot window, nothing is taken.
 - Full bags, a bind-on-pickup confirmation or locked master loot: the window
-  appears after `revealDelay` with what is left; LOOT_READY passes the auto
-  loot flag in this client (otherwise the CVar and modifier fallback runs).
+  appears after `revealDelay` with what is left.
+- The hidden window stays invisible (Blizzard's open fade is stopped, its
+  close fade starts at alpha 0) and its item rows and close button don't
+  catch clicks until it appears; the scroll bar (only with more rows than
+  fit) is not covered. After it closes, the next loot window opens normally.
+- Two corpses looted quickly one after the other (well within `revealDelay`)
+  are both emptied at once.
 - Fishing, mining, herbalism and skinning loot the same way.
 
 ### Unit frame tooltips (#91)
@@ -431,15 +522,13 @@ Simpler than the design, on purpose:
   Blizzard's title or buttons, updates when you take gold, and is gone on the
   send tab.
 
-### News band test mode and config (#99)
-- `/sui news test` (or "Test mode" on the news page): a "Sold: …" item comes
-  in at once and then every 10 seconds; running it again stops it.
-- With the test mode on, changing the sold-auction duration, width, font size,
-  speed or separator in the settings window changes the band at once, without
-  the reload prompt (new items get the new duration; ones already running
-  keep theirs).
-- The made-up sale goes through the client's own ERR_AUCTION_SOLD_S text, so
-  it also checks the pattern on a German client.
+### News band config (#99)
+- With `/sui news` running, changing the sold-auction duration, width, font
+  size, speed or separator in the settings window changes the band at once,
+  without the reload prompt (new items get the new duration; ones already
+  running keep theirs).
+- The news test mode (`/sui news test`, `testInterval`) was removed in #112;
+  a saved `testInterval` is dropped at login.
 
 ### Wardrobe (#103)
 Written without a client to test in; everything below needs a check.
@@ -468,7 +557,12 @@ Written without a client to test in; everything below needs a check.
   and the chat says "not bound, so not put on: Head". If the dialog flashes
   and vanishes, C_Item.IsBound or the EQUIP_BIND dialog names differ in this
   client.
-- The keybinding "Wardrobe: put on next set" switches between two sets.
+- The keybinding "Wardrobe: put on next set" switches between two sets, also
+  when one of them has an item in the bank or missing (#125).
+- An item the game refuses without a dialog (e.g. a two-hander while main
+  and off hand are worn and the bags are full): "Put on" gives up after a
+  few tries and says "not everything could be put on", instead of trying
+  every 0.3 s (#124).
 - In the bags, set items show a dim cover with the initials ("HT" for an item
   in Heal and Tank); hovering shows the item and its tooltip line
   "Wardrobe: Heal, Tank". Also in the bank tabs and the warband bank.
@@ -481,3 +575,66 @@ Written without a client to test in; everything below needs a check.
   red edge and "Missing" in the tooltip.
 - Using a potion from the bags during combat still works (the covers must
   not taint the bag buttons).
+
+### Layout follows the sizes (#1, #30, #61, #179, #180, #184, review 112)
+- At the shipped sizes the bottom cluster is where it was. The top right
+  changed on purpose: the buff icons end at the same right edge as the debuff
+  icons (12 units further right), the debuffs start 6 units lower (below the
+  second buff row's timers) and the right edge bars and the tracker 20 units
+  lower (below the second debuff row). With 9+ debuffs the second row no
+  longer touches the bars' top buttons.
+- Change `auras.buffs.iconsPerRow` to 8, `reload`: the debuffs, bars and
+  tracker move below four buff rows. Change `actionBars.iconSize` to 100 %:
+  the three bar rows don't overlap, the unit frames, set button and group
+  grid sit beside and above the wider block. A position moved in the
+  settings window stays where it was put.
+- The aura frames' Edit Mode padding is written as 5. Check Edit Mode shows
+  it so.
+- `/console externalDefensivesEnabled 1`, `/reload`: Blizzard's external
+  defensives frame (`/dump ExternalDefensivesFrame`) sits right below the
+  debuffs, filling from the right, and the bars and tracker below it.
+  Unverified whether this client loads and shows it at all.
+- Toggle External Defensives in Blizzard's options (or `/console
+  externalDefensivesEnabled 0` and `1`) without `/reload`, also in combat:
+  the bars and tracker move below the frame or back up at once (after
+  combat), without overlapping it or leaving a gap.
+- Edit Mode with all 5 account layouts taken: the "already has 5 account
+  layouts" notice shows once per session, not again on a spec change or UI
+  scale change.
+- Saved values from before review 112 whose whole action bar list has
+  Bar4/Bar5 at y -152: after updating they sit below the debuffs, not 20
+  units over the second debuff row. (Imported exports don't run the
+  migrations, so an old export still brings -152 back.)
+
+### Target auras and the minimap corner (review 112)
+- Hover a target buff and an own debuff on the target, also in combat:
+  Blizzard's aura tooltip shows.
+- Change the UI scale (or resize the window) without `/reload`: the map,
+  the mark toolbar, the default tooltip position and the vehicle leave
+  button follow after a moment (after combat if in combat; the Edit Mode
+  layout is saved again, so the UI re-lays itself out once).
+- In combat, press the corner key: the mark toolbar disappears for real (a
+  click where it was does not mark the target), and comes back with the key.
+  Rebind the corner key in the keybindings: the new key works.
+- `/dump QueueStatusButton:GetScale()` after login and after changing the
+  Group Finder size in Edit Mode: 0.8.
+- The clock on the map and in the notch follows Blizzard's clock options
+  (12/24 hours, local/server time) and changes with the minute.
+
+### Review fixes (#112)
+- Group finder on a German client: tick an activity group in the activity
+  dropdown; the list shows groups of every language without pressing the
+  search button, and no "blocked action" message appears.
+- Mailbox: hovering the gold line shows a hint; clicking it takes the gold
+  out of every letter (also those with items, which stay), skips cash on
+  delivery letters, and stops by itself. The line counts down and
+  disappears. Closing the mailbox mid-run stops it. Turning inbox pages
+  updates the line.
+- Flight list: hovering a destination highlights its node on Blizzard's
+  flight map (route lines, the node's tooltip), on both the newer flight map
+  and the old taxi map; leaving the row or closing the map clears it. No
+  Lua error or taint message when flying afterwards.
+- Loot ticker: looting the same item again while its line shows only updates
+  the count; the line doesn't blink out and fade in again.
+- Mark toolbar: the symbol tooltips use the client's own names (German
+  client: Blizzard's German wording, which may differ slightly from before).

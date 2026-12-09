@@ -35,9 +35,16 @@ print("rename ok")
 -- SetItem moves an item within a set; ClearItem empties a slot.
 store:SetItem(2, "FINGER1SLOT", ring)
 check(store:Get(2).items.FINGER0SLOT == nil and store:Get(2).items.FINGER1SLOT.guid == "Item-2", "ring moved")
-check(store:Count(2) == 2, "count")
+local function Count(at)
+	local count = 0
+	for _ in pairs(store:Get(at).items) do
+		count = count + 1
+	end
+	return count
+end
+check(Count(2) == 2, "count")
 store:ClearItem(2, "HEADSLOT")
-check(store:Count(2) == 1 and store:Holds(1, "Item-1") and not store:Holds(2, "Item-1"), "cleared")
+check(Count(2) == 1 and store:Holds(1, "Item-1") and not store:Holds(2, "Item-1"), "cleared")
 store:SetItem(2, "HEADSLOT", helm)
 print("items ok")
 
@@ -50,7 +57,7 @@ print("markers ok")
 
 -- ReplaceItems.
 store:ReplaceItems(1, { NECKSLOT = { guid = "Item-3", link = "[Neck]" } })
-check(store:Count(1) == 1 and store:Holds(1, "Item-3") and not store:Holds(1, "Item-1"), "replaced")
+check(Count(1) == 1 and store:Holds(1, "Item-3") and not store:Holds(1, "Item-1"), "replaced")
 print("replace ok")
 
 -- Remove keeps the shown tab on the same set where it can.

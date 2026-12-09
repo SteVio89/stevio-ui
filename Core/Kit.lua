@@ -1,15 +1,20 @@
 local _, ns = ...
 
--- The visual building blocks of the players window (#86): flat boxes and
--- cards, chips, stat tiles, bars, the round initial of a player, segmented
--- switches and a scroll area. Colors come from the theme (style.palette)
--- and config.players.colors.
+-- The addon's visual building blocks, first made for the players window
+-- (#86) and used by the settings window as well: flat boxes and cards,
+-- chips, stat tiles, bars, the round initial of a player, segmented switches
+-- and a scroll area. Colors come from the theme (style.palette) and the
+-- named colors modules add with K.AddColors (the players' roll and verdict
+-- colors).
 
 local K = {}
+ns.Kit = K
+-- The kit's old name, from when it lived in the Players module.
 ns.PlayersKit = K
 
 local style = ns.config.style
-local colors = ns.config.players.colors
+-- Tables of named colors, looked up before the palette in the order added.
+local extraColors = {}
 
 K.WHITE = "Interface\\Buttons\\WHITE8X8"
 K.CIRCLE = "Interface\\Masks\\CircleMaskScalable"
@@ -26,9 +31,20 @@ function K.Palette()
 	return style.palette
 end
 
--- { r, g, b } of a palette or players color by name ("accent", "need", ...).
+-- Adds a module's named colors (e.g. config.players.colors). The table is
+-- kept, not copied, so later changes to it (the saved options) count.
+function K.AddColors(colors)
+	extraColors[#extraColors + 1] = colors
+end
+
+-- { r, g, b } of an added or palette color by name ("accent", "need", ...).
 function K.Color(name)
-	return colors[name] or style.palette[name]
+	for _, colors in ipairs(extraColors) do
+		if colors[name] then
+			return colors[name]
+		end
+	end
+	return style.palette[name]
 end
 
 function K.RGB(name, alpha)

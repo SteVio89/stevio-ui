@@ -2,7 +2,7 @@
 -- Typing goes into Blizzard's input box (#94): when typing starts it is set
 -- to write to the open channel, unless Blizzard's own code picked the target
 -- (R, /w from a menu, a pre-filled line) or the chat lockdown is on.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local function Stub() end
 
@@ -26,13 +26,7 @@ _G.C_ChatInfo = {
 		return lockdown
 	end,
 }
-_G.hooksecurefunc = function(target, name, hook)
-	local original = target[name]
-	target[name] = function(...)
-		original(...)
-		hook(...)
-	end
-end
+_G.hooksecurefunc = fake.HookSecureFunc
 
 -- Blizzard's input box: what it was set to.
 local function EditBox()
@@ -187,13 +181,33 @@ check(editBox.chatType == "SAY", "read-only channel: box left alone")
 Reset()
 selected = { key = "guild", kind = "guild", chatType = "GUILD" }
 _G.ACTIVE_CHAT_EDIT_BOX = editBox
-C.StartTyping()
+C.RetargetTyping()
 check(editBox.chatType == "GUILD", "already typing: set right away")
+-- Not typing: Blizzard's box isn't opened from addon code (that tainted its
+-- chat globals, and R then errored in boss fights); the next Enter writes there.
 Reset()
-C.StartTyping()
-check(_G.ACTIVE_CHAT_EDIT_BOX == editBox, "not typing: Blizzard's box opens")
+local opened = 0
+local openChat = _G.ChatFrameUtil.OpenChat
+_G.ChatFrameUtil.OpenChat = function(...)
+	opened = opened + 1
+	return openChat(...)
+end
+C.RetargetTyping()
+check(opened == 0 and _G.ACTIVE_CHAT_EDIT_BOX == nil, "not typing: the box stays closed")
+check(editBox.chatType == "SAY" and #timers == 0, "and isn't set either")
+PressEnter()
 FireTimers()
-check(editBox.chatType == "GUILD", "and writes to the open channel")
+check(editBox.chatType == "GUILD", "the next Enter writes to the open channel")
+_G.ChatFrameUtil.OpenChat = openChat
+
+-- Links whose click would have Blizzard open its input box from our code.
+check(C.OpensChatInput("player:Bob-Realm:12", false), "a name: Blizzard whispers")
+check(not C.OpensChatInput("player:Bob-Realm:12", true), "a shift click on a name only inserts it")
+check(C.OpensChatInput("BNplayer:Bob:7:0:BN_WHISPER:", false), "a Battle.net name: Blizzard whispers")
+check(C.OpensChatInput("channel:CHANNEL:2", false), "a channel name: Blizzard opens /2")
+check(C.OpensChatInput("censoredmessagerewrite:1:2:Bob", false), "rewriting a censored line")
+check(not C.OpensChatInput("item:19019::::", false), "an item link: a tooltip")
+check(not C.OpensChatInput("addon:stevioui:channel:guild", false), "our own links: ours")
 
 -- A line the client blocked during the lockdown names how to send it.
 events.ADDON_ACTION_BLOCKED("ADDON_ACTION_BLOCKED", "stevio-ui", "SendChatMessage()")

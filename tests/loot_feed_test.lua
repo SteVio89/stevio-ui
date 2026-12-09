@@ -1,5 +1,5 @@
 -- Run with: lua tests/loot_feed_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 local ns = loadAddonFile("Modules/LootTicker/Feed.lua")
 local Feed = ns.LootFeed
 
@@ -49,13 +49,6 @@ local geld = Feed.MoneyPatterns("%d Gold", "%d Silber", "%d Kupfer")
 check(Feed.ParseMoney("Ihr erhaltet 3 Gold, 4 Kupfer.", geld) == 30004, "German coins")
 check(Feed.ParseMoney("2 Gold", Feed.MoneyPatterns("%1$d Gold", "%1$d Silver", "%1$d Copper")) == 20000, "positional")
 
-check(Feed.LinkName(link) == "Linen Cloth", "name without brackets")
-check(Feed.LinkColor(link) == "ff0070dd", "link color")
-local r, g, b = Feed.HexToRGB("ff0070dd")
-check(r == 0 and g == 0x70 / 255 and b == 0xdd / 255, "link color as RGB")
-r, g, b = Feed.HexToRGB("FFFFFFFF")
-check(r == 1 and g == 1 and b == 1, "uppercase hex")
-
 local options = { fadeInTime = 0.2, holdTime = 10, fadeOutTime = 5 }
 check(Feed.Alpha(0, options) == 0, "starts invisible")
 check(Feed.Alpha(0.1, options) == 0.5, "fades in")
@@ -76,9 +69,10 @@ check(#feed.entries == 3, "capped")
 check(feed.entries[1].link == "item4" and feed.entries[3].link == "item2", "oldest dropped")
 
 -- Merging moves the line to the bottom with the summed count.
-feed:Add({ link = "item2", key = "item2", count = 4 }, 5, true)
+feed:Add({ link = "item2", key = "item2", count = 4 }, 5, true, options.fadeInTime)
 check(#feed.entries == 3 and feed.entries[1].link == "item2", "merged entry is newest")
 check(feed.entries[1].count == 5, "counts add up")
+check(Feed.EntryAlpha(feed.entries[1], 5, options) == 1, "merged line stays fully visible")
 feed:Add({ link = "item2", key = "item2", count = 1 }, 6, false)
 check(feed.entries[1].count == 1 and feed.entries[2].link == "item2", "no merge when disabled")
 
@@ -93,6 +87,12 @@ check(Feed.QualityFromColor("ff0070dd", qualityHex) == 3, "quality from link col
 check(Feed.QualityFromColor("FFA335EE", qualityHex) == 4, "case-insensitive")
 check(Feed.QualityFromColor("ff123456", qualityHex) == nil, "unknown color")
 check(Feed.QualityFromColor(nil, qualityHex) == nil, "no color")
+
+-- A merge while the old line still fades in goes on fading.
+local fading = Feed.New(3)
+fading:Add({ key = "a", count = 1 }, 10)
+fading:Add({ key = "a", count = 1 }, 10.1, true, options.fadeInTime)
+check(fading.entries[1].time == 10, "fade-in goes on")
 
 -- Fading of a whole entry.
 check(Feed.EntryAlpha({ time = 0 }, 8, options) == 1, "line held")
@@ -112,7 +112,7 @@ check(not Feed.Passes(5, true, { showCurrency = false, minQuality = 0 }), "curre
 -- Messages kept during the chat lockdown are read once it is over; the ones
 -- still unreadable are dropped.
 do
-	local secret = {}
+	local secret = fake.Secret("You receive loot: " .. link .. ".")
 	local texts = { [11] = "You receive loot: " .. link .. ".", [12] = secret }
 	local read = {}
 	Feed.ReadPending({
@@ -123,9 +123,7 @@ do
 		return texts[lineID]
 	end, function(event, text)
 		read[#read + 1] = event .. ":" .. text
-	end, function(value)
-		return value == secret
-	end)
+	end, fake.IsSecret)
 	check(#read == 1 and read[1] == "CHAT_MSG_LOOT:" .. texts[11], "readable line handled, others dropped")
 end
 

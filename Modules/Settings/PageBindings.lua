@@ -6,7 +6,7 @@ local _, ns = ...
 -- go into StevioUIConfig.bindings and are applied at once (after combat).
 -- Keyboard healing's arrow keys are shown, but locked.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local C = ns.SettingsControls
 local Keys = ns.SettingsKeys
 local Window = ns.SettingsWindow
@@ -51,10 +51,7 @@ local function Actions()
 	return actions
 end
 
-local function ActionName(command)
-	local name = GetBindingName(command)
-	return name ~= "" and name or command
-end
+local ActionName = Keys.ActionName
 
 -- Capture --------------------------------------------------------------------------
 
@@ -462,8 +459,14 @@ local function Render(page, filter, width)
 	for index = cards + 1, #page.cards.frames do
 		page.cards.frames[index]:Hide()
 	end
-	page.more:SetShown(drawn >= MAX_ROWS)
-	if drawn >= MAX_ROWS then
+	-- Only when rows were really left out, not when exactly MAX_ROWS match.
+	local total = 0
+	for _, group in ipairs(groups) do
+		total = total + #group.rows
+	end
+	local truncated = total > drawn
+	page.more:SetShown(truncated)
+	if truncated then
 		page.more:ClearAllPoints()
 		page.more:SetPoint("TOPLEFT", 0, -y)
 		page.more:SetText(

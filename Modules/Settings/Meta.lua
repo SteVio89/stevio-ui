@@ -133,6 +133,7 @@ M["group.powerHeight"] = Slider("layout", 0, 8, 1, "px")
 M["group.spacing"] = Slider("layout", 0, 10, 1, "px")
 M["group.rowsUpToGroup"] = Stepper("layout", 1, 8)
 M["group.roleIconSize"] = Slider("layout", 6, 20, 1, "px")
+M["group.statusIconSize"] = Slider("layout", 6, 20, 1, "px")
 M["group.debuffsMax"] = {
 	section = "auras",
 	control = "segmented",
@@ -179,8 +180,22 @@ M["tooltip.unitFrames"] = Switch("tooltip")
 
 -- Damage meter ---------------------------------------------------------------------
 
+M["damageMeter.matchChatWidth"] = Switch("meter")
 M["damageMeter.width"] = Slider("meter", 200, 600, 10, "px")
 M["damageMeter.height"] = Slider("meter", 120, 400, 10, "px")
+M["damageMeter.style"] = {
+	section = "meter",
+	control = "segmented",
+	options = {
+		{ "Default", { "Blizzard", "Blizzard" } },
+		{ "Thin", { "Thin", "Schmal" } },
+		{ "Bordered", { "Bordered", "Umrandet" } },
+	},
+}
+M["damageMeter.barHeight"] = Slider("meter", 15, 40, 1, "px")
+M["damageMeter.padding"] = Slider("meter", 2, 10, 1, "px")
+M["damageMeter.textSize"] = Slider("meter", 50, 150, 10, "%")
+M["damageMeter.backgroundAlpha"] = Percent("meter", 0, 1, 0.05)
 M["damageMeter.hideWithChat"] = Switch("meter")
 
 -- Action bars ----------------------------------------------------------------------
@@ -244,9 +259,7 @@ M["chat.fadeTime"] = ADVANCED
 M["chat.rowHeight"] = ADVANCED
 M["chat.headerHeight"] = ADVANCED
 M["chat.inputClipGap"] = ADVANCED
-M["chat.showBlizzardChat"] = ADVANCED
 M["chat.logLockdown"] = ADVANCED
-M["chat.blizzardChatGap"] = ADVANCED
 M["chat.alertHeight"] = ADVANCED
 M["chat.print"] = ADVANCED
 M["chat.events"] = ADVANCED
@@ -320,7 +333,6 @@ M["news.width"] = Live(Slider("band", 200, 800, 10, "px"))
 M["news.fontSize"] = Live(Slider("band", 8, 20, 1, "px"))
 M["news.speed"] = Live(Slider("band", 10, 150, 5))
 M["news.separator"] = Live(In("band"))
-M["news.testInterval"] = Live(Slider("test", 2, 60, 1, "s"))
 M["news.height"] = ADVANCED
 M["news.notchGap"] = ADVANCED
 M["rolls.fontSize"] = Slider("cards", 10, 20, 1, "px")

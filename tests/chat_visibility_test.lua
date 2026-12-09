@@ -57,10 +57,11 @@ C.ui = {
 	input = {},
 	copy = { IsShown = NotShown },
 }
--- Typing happens in Blizzard's input box (Input.lua).
-local typingStarted = 0
-C.StartTyping = function()
-	typingStarted = typingStarted + 1
+-- Typing happens in Blizzard's input box (Input.lua), which only the game
+-- opens; picking a channel while typing switches the box to it.
+local retargeted = 0
+C.RetargetTyping = function()
+	retargeted = retargeted + 1
 end
 loadAddonFile("Modules/Chat/Chat.lua", ns)
 
@@ -106,7 +107,7 @@ C.Update()
 ns.FocusChatInput()
 FireTimers()
 check(not C.hidden and state.manual, "focusing the input pins a popped-up chat")
-check(typingStarted == 1, "the chat input key starts typing in Blizzard's input box")
+check(retargeted == 1, "the chat input key only switches a line being typed, it opens nothing")
 
 -- Popped up, then the player picks a channel or starts typing: stays open.
 Reset()
@@ -205,5 +206,59 @@ ns.ToggleChat()
 C.Update()
 ns.ToggleChat()
 check(#heard == 2 and heard[1] == false and heard[2] == true, "chat visibility announced on change only")
+
+-- Deleting the open channel goes back to where the chat opens (Main); other
+-- channels leave the open one alone.
+do
+	local deleted = {}
+	C.store = {
+		Delete = function(_, key)
+			deleted[#deleted + 1] = key
+			return key ~= "guild"
+		end,
+		Ensure = function(_, key, opts)
+			C.store.ensured = { key = key, opts = opts }
+		end,
+	}
+	Reset()
+	state.selected = "whisper:Bob"
+	C.DeleteChannel("whisper:Bob")
+	check(state.selected == "main", "deleting the open channel opens Main")
+	C.DeleteChannel("party")
+	check(state.selected == "main" and #deleted == 2, "deleting another channel keeps the open one")
+	C.DeleteChannel("guild")
+	check(state.selected == "main", "a channel that can't be deleted changes nothing")
+
+	-- A click on a name opens the whisper channel with them; the next line goes there.
+	ns.ChatHistory = {
+		WhisperKey = function(name)
+			return "whisper:" .. name
+		end,
+	}
+	_G.Ambiguate = function(name)
+		return (name:gsub("%-.*", ""))
+	end
+	Reset()
+	retargeted = 0
+	C.OpenWhisper("Bob-Realm")
+	local ensured = C.store.ensured
+	check(ensured.key == "whisper:Bob-Realm" and ensured.opts.target == "Bob-Realm", "the whisper channel exists")
+	check(ensured.opts.label == "Bob" and ensured.opts.kind == "whisper", "labelled by name")
+	check(state.selected == "whisper:Bob-Realm" and not C.hidden and state.manual, "opened by hand on it")
+	check(retargeted >= 1, "a line being typed goes there")
+
+	-- The Players window's "Whisper": a name on the own realm, as whispers go to it.
+	ns.ChatHistory.FullName = function(name, realm)
+		return name .. "-" .. realm
+	end
+	ns.OwnRealm = function()
+		return "Realm"
+	end
+	Reset()
+	check(ns.OpenChatWhisper("First Last") == true, "Players' whisper: taken by the chat")
+	check(C.store.ensured.key == "whisper:First Last-Realm", "into the whisper channel chat lines use")
+	check(state.selected == "whisper:First Last-Realm", "opened on it")
+	C.store = nil
+end
 
 print("chat_visibility_test: ok")

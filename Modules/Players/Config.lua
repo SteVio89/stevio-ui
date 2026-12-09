@@ -10,8 +10,9 @@ ns.config.players = {
 	-- re-invite) continues the same session instead of starting a new one.
 	rejoinGrace = 300,
 
-	-- After leaving a group, a popup to rate its players; larger groups get a
-	-- chat line instead.
+	-- After leaving a group (once out of combat), a popup to rate its players;
+	-- larger groups first only say how many there are, with a button to rate
+	-- them all in parts of popupMaxPlayers.
 	popupAfterGroup = true,
 	popupMaxPlayers = 10,
 	-- A chat line when a player with a rating or note joins your group.

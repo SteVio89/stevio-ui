@@ -5,7 +5,7 @@ local _, ns = ...
 -- cards per module with their section and the control to change them right
 -- there, and a link to the module's page.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local C = ns.SettingsControls
 local UI = ns.SettingsUI
 local Search = ns.SettingsSearch
@@ -59,7 +59,7 @@ local function Render(page, query, width)
 	end
 	local entries = Search.Entries(UI.Items)
 	local result = Search.Run(entries, query, ValueOf)
-	local shownQuery = query:match("^%s*(.-)%s*$")
+	local shownQuery = ns.Trim(query)
 	if result.total == 1 then
 		page.title:SetText(T("1 match for “%s”", "1 Treffer für „%s“"):format(shownQuery))
 	else

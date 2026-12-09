@@ -8,7 +8,7 @@ local UnitExists, UnitName, UnitIsUnit, UnitInRange = UnitExists, UnitName, Unit
 local UnitThreatSituation, UnitGetDetailedHealPrediction = UnitThreatSituation, UnitGetDetailedHealPrediction
 local UnitIsConnected, UnitIsDeadOrGhost, UnitIsPlayer, UnitClass =
 	UnitIsConnected, UnitIsDeadOrGhost, UnitIsPlayer, UnitClass
-local issecretvalue = issecretvalue
+local issecretvalue, GetTime = issecretvalue, GetTime
 
 -- Where things sit on the health bar, shared with the /sui test preview
 -- (Preview.lua): name and role in the top row, debuffs right below on the
@@ -23,8 +23,9 @@ local CELL_LAYOUT = {
 	debuffY = -16,
 	ownX = 4,
 	ownY = -31,
-	-- Of config.debuffsMax, the dispellable group gets at most this many.
-	dispellableMax = 2,
+	-- The status badge (ready check, summon, resurrection) at the bottom right.
+	statusX = -3,
+	statusY = 2,
 }
 ns.GROUP_CELL_LAYOUT = CELL_LAYOUT
 
@@ -122,10 +123,6 @@ local function UpdatePower(cell)
 	ns.UpdatePowerBar(cell.power, cell.unit)
 end
 
-local function UpdatePowerColor(cell)
-	ns.SetPowerBarColor(cell.power, cell.unit)
-end
-
 local function UpdatePowerType(cell)
 	ns.UpdatePowerType(cell.power, cell.unit)
 end
@@ -179,6 +176,72 @@ local function UpdateRole(cell)
 	UnitFrameUtil.UpdateUnitFrameRoleIcon(cell)
 end
 
+-- Blizzard's raid frame icons for the status badge.
+local STATUS_ATLAS = {
+	ready = "UI-LFG-ReadyMark-Raid",
+	notready = "UI-LFG-DeclineMark-Raid",
+	waiting = "UI-LFG-PendingMark-Raid",
+	summon = "RaidFrame-Icon-SummonPending",
+	resurrect = "RaidFrame-Icon-Rez",
+}
+
+-- Like Blizzard's raid frames, a finished ready check stays this many seconds.
+local READY_CHECK_DECAY = 11
+
+-- nil, "active" or "finished" (its result still shows).
+local readyCheck
+
+-- Group members' states are readable; a secret one (should that ever
+-- happen) counts as nothing to show.
+local function Readable(value)
+	if issecretvalue(value) then
+		return nil
+	end
+	return value
+end
+
+-- What the badge shows: a ready check answer first, as it concerns everyone
+-- at once, then a pending summon, then a pending resurrection.
+local function StatusIconKey(readyStatus, summonPending, resurrecting)
+	if readyStatus == "ready" or readyStatus == "notready" or readyStatus == "waiting" then
+		return readyStatus
+	elseif summonPending then
+		return "summon"
+	elseif resurrecting then
+		return "resurrect"
+	end
+	return nil
+end
+
+local function UpdateStatusIcon(cell)
+	local unit = cell.unit
+	local summonPending = Readable(C_IncomingSummon.HasIncomingSummon(unit))
+		and Readable(C_IncomingSummon.IncomingSummonStatus(unit)) == Enum.SummonStatus.Pending
+	local key = StatusIconKey(cell.readyStatus, summonPending, Readable(UnitHasIncomingResurrection(unit)))
+	local badge = cell.statusBadge
+	if key then
+		badge.icon:SetAtlas(STATUS_ATLAS[key])
+		badge:Show()
+	else
+		badge:Hide()
+	end
+end
+
+-- The answer is read while the check runs and kept while its result shows,
+-- but only on the player who gave it: the cell's token may now be someone
+-- else's (see OnAttributeChanged). An unreadable GUID matches nothing, so the
+-- answer is dropped rather than shown on the wrong player.
+local function UpdateStatus(cell)
+	if readyCheck == "active" then
+		cell.readyStatus = Readable(GetReadyCheckStatus(cell.unit))
+		cell.readyGUID = Readable(UnitGUID(cell.unit))
+	elseif not readyCheck or cell.readyGUID == nil or cell.readyGUID ~= Readable(UnitGUID(cell.unit)) then
+		cell.readyStatus = nil
+		cell.readyGUID = nil
+	end
+	UpdateStatusIcon(cell)
+end
+
 -- The name comes first so a failing update further down can't leave the
 -- previous occupant's name on the cell.
 local function UpdateAll(cell)
@@ -188,12 +251,12 @@ local function UpdateAll(cell)
 	end
 	UpdateName(cell)
 	UpdateHealth(cell)
-	UpdatePower(cell)
-	UpdatePowerColor(cell)
+	UpdatePowerType(cell)
 	UpdateRange(cell)
 	UpdateTarget(cell)
 	UpdateThreat(cell)
 	UpdateRole(cell)
+	UpdateStatus(cell)
 end
 
 local unitEvents = {
@@ -214,6 +277,8 @@ local unitEvents = {
 	end,
 	UNIT_HEAL_PREDICTION = UpdatePrediction,
 	UNIT_ABSORB_AMOUNT_CHANGED = UpdatePrediction,
+	-- Heal absorbs aren't drawn, but the calculator's incoming heals already
+	-- have them taken off, so a change still redraws those.
 	UNIT_HEAL_ABSORB_AMOUNT_CHANGED = UpdatePrediction,
 }
 
@@ -243,26 +308,82 @@ end
 -- Every cell the headers created.
 local cells = {}
 local rosterRefreshPending = false
+-- When the last roster change came in. GetTime() is the same all frame long,
+-- so it also tells which cells the headers refreshed for that change.
+local rosterTime = 0
 
 -- Defined below, next to the attribute handler.
 local SyncUnit
 
+-- Catches up on what the headers' own refresh missed: a shown cell they
+-- didn't hand its unit again since the roster change, or a hidden cell whose
+-- unit differs (OnShow refreshes hidden cells once they show).
 local function RefreshAllCells()
 	rosterRefreshPending = false
 	for _, cell in ipairs(cells) do
-		SyncUnit(cell)
+		if cell:IsShown() then
+			if (cell.refreshedAt or -1) < rosterTime then
+				SyncUnit(cell)
+			end
+		elseif cell:GetAttribute("unit") ~= cell.unit then
+			SyncUnit(cell)
+		end
 	end
 end
 
--- A roster change refreshes all cells once, on the next frame: the headers
--- reassign units in their own handler, and cells handed a new unit update
--- right then (OnAttributeChanged). Several roster events in one frame share
--- the one refresh.
+-- The headers reassign units in their own GROUP_ROSTER_UPDATE handler, and a
+-- cell handed a unit (also the same one again) refreshes right then
+-- (OnAttributeChanged). On the next frame the rest catch up; several roster
+-- events in one frame share that one pass.
 ns.RegisterEvent("GROUP_ROSTER_UPDATE", function()
+	rosterTime = GetTime()
 	if not rosterRefreshPending then
 		rosterRefreshPending = true
 		C_Timer.After(0, RefreshAllCells)
 	end
+end)
+
+local function ForEachCellWithUnit(update)
+	for _, cell in ipairs(cells) do
+		if cell.unit then
+			update(cell)
+		end
+	end
+end
+
+local readyCheckRound = 0
+
+ns.RegisterEvent("READY_CHECK", function()
+	readyCheck = "active"
+	readyCheckRound = readyCheckRound + 1
+	ForEachCellWithUnit(UpdateStatus)
+end)
+ns.RegisterEvent("READY_CHECK_CONFIRM", function()
+	ForEachCellWithUnit(UpdateStatus)
+end)
+-- Whoever didn't answer counts as not ready, like on Blizzard's raid frames.
+ns.RegisterEvent("READY_CHECK_FINISHED", function()
+	readyCheck = "finished"
+	local round = readyCheckRound
+	ForEachCellWithUnit(function(cell)
+		if cell.readyStatus == "waiting" then
+			cell.readyStatus = "notready"
+		end
+		UpdateStatusIcon(cell)
+	end)
+	C_Timer.After(READY_CHECK_DECAY, function()
+		if round == readyCheckRound then
+			readyCheck = nil
+			ForEachCellWithUnit(UpdateStatus)
+		end
+	end)
+end)
+-- They name the unit, in whichever token variant; every cell checks its own.
+ns.RegisterEvent("INCOMING_RESURRECT_CHANGED", function()
+	ForEachCellWithUnit(UpdateStatusIcon)
+end)
+ns.RegisterEvent("INCOMING_SUMMON_CHANGED", function()
+	ForEachCellWithUnit(UpdateStatusIcon)
 end)
 
 local function OnEvent(cell, event)
@@ -276,6 +397,9 @@ end
 
 local function SetUnit(cell, unit)
 	cell.unit = unit
+	-- A finished check's result belongs to the previous unit.
+	cell.readyStatus = nil
+	cell.readyGUID = nil
 	cell:UnregisterAllEvents()
 	if not unit then
 		cell.nameText:SetText("")
@@ -298,6 +422,7 @@ local function OnAttributeChanged(cell, name, value)
 	if name ~= "unit" then
 		return
 	end
+	cell.refreshedAt = GetTime()
 	if value ~= cell.unit then
 		SetUnit(cell, value)
 	elseif value then
@@ -320,6 +445,17 @@ local function OnShow(cell)
 		UpdateAll(cell)
 	end
 end
+
+-- The secret-aware decisions and the unit glue, for tests/group_cell_test.lua.
+ns.GroupCell = {
+	UnitStatus = UnitStatus,
+	WantsDarkName = WantsDarkName,
+	IsPlayerCell = IsPlayerCell,
+	UpdateRange = UpdateRange,
+	UpdateThreat = UpdateThreat,
+	StatusIconKey = StatusIconKey,
+	RefreshAllCells = RefreshAllCells,
+}
 
 -- Shared with the /sui test preview's stand-in icons (Preview.lua).
 local ICON_SPACING = 2
@@ -347,6 +483,7 @@ local function CreateAuraGroup(cell, options)
 		end,
 		-- The icons are display only; clicks go through to the cell underneath.
 		noMouse = true,
+		anchoredToContainer = options.relativeTo ~= nil,
 		flowAnchor = anchorPoint,
 		growth = options.growth,
 		key = options.key,
@@ -444,7 +581,21 @@ function ns.BuildGroupCell(cell)
 	cell.roleIcon:SetSize(config.roleIconSize, config.roleIconSize)
 	cell.roleIcon:SetPoint("TOPRIGHT", CELL_LAYOUT.roleX, CELL_LAYOUT.roleY)
 	cell.roleIcon:Hide()
-	cell.optionTable = { displayRoleIcon = true, textureMap = { DAMAGER = "" } }
+	-- In a raid, main tank and main assist show instead (Blizzard's raid frame icons).
+	cell.optionTable = { displayRoleIcon = true, displayRaidRoleIcon = true, textureMap = { DAMAGER = "" } }
+
+	-- Ready check, a pending summon or resurrection: Blizzard's raid frame
+	-- icons on a small dark badge, like the aura icons (UpdateStatusIcon).
+	local badge = CreateFrame("Frame", nil, cell.health)
+	badge:SetSize(config.statusIconSize, config.statusIconSize)
+	badge:SetPoint("BOTTOMRIGHT", CELL_LAYOUT.statusX, CELL_LAYOUT.statusY)
+	badge:SetFrameLevel(cell.health:GetFrameLevel() + 2)
+	ns.CreateBackground(badge, palette.cell)
+	ns.CreateBorder(badge)
+	badge.icon = badge:CreateTexture(nil, "ARTWORK")
+	badge.icon:SetAllPoints()
+	badge:Hide()
+	cell.statusBadge = badge
 end
 
 -- Adds a Blizzard aura container (see CreateAuraGroup) to the cell. Each is
@@ -463,7 +614,7 @@ local function CreateAuraGroups(cell)
 	-- Two containers, as each takes one filter: the other debuffs continue left
 	-- of the dispellable ones (a container sizes itself to its icons), so
 	-- together they never exceed config.debuffsMax.
-	local dispellableMax = math.min(CELL_LAYOUT.dispellableMax, config.debuffsMax)
+	local dispellableMax, otherMax = ns.GetGroupDebuffSplit()
 	local dispellable = AddAuraGroup(cell, {
 		key = "dispellable",
 		filter = config.dispellableFilter,
@@ -485,7 +636,7 @@ local function CreateAuraGroups(cell)
 		x = dispellable and -ICON_SPACING or CELL_LAYOUT.debuffX,
 		y = dispellable and 0 or CELL_LAYOUT.debuffY,
 		growth = Flow.Left,
-		max = config.debuffsMax - dispellableMax,
+		max = otherMax,
 		size = config.iconSize,
 	})
 	AddAuraGroup(cell, {

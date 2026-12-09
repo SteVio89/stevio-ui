@@ -4,142 +4,12 @@
 -- through the rows, so typos and calls on nil show up outside the game.
 -- Looks and behaviour are checked in game.
 local registered = {}
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local now = 1700000000
 
--- A fake widget: remembers points, sizes, texts and scripts; any other
--- method does nothing.
-local Widget = {}
-local function NewWidget(kind)
-	local widget = setmetatable(
-		{ kind = kind, scripts = {}, width = 100, height = 20, shown = true, text = "", children = {} },
-		Widget
-	)
-	return widget
-end
-local methods = {
-	GetWidth = function(self)
-		return self.width
-	end,
-	GetHeight = function(self)
-		return self.height
-	end,
-	SetWidth = function(self, width)
-		assert(type(width) == "number", "SetWidth needs a number")
-		self.width = width
-	end,
-	SetHeight = function(self, height)
-		assert(type(height) == "number", "SetHeight needs a number")
-		self.height = height
-	end,
-	SetSize = function(self, width, height)
-		assert(type(width) == "number" and type(height) == "number", "SetSize needs numbers")
-		self.width, self.height = width, height
-	end,
-	GetStringWidth = function(self)
-		return #(self.text or "") * 6
-	end,
-	GetStringHeight = function(self)
-		return self.text ~= "" and 14 or 0
-	end,
-	GetSize = function(self)
-		return self.width, self.height
-	end,
-	SetText = function(self, text)
-		self.text = text ~= nil and tostring(text) or ""
-	end,
-	SetFormattedText = function(self, format, ...)
-		self.text = format:format(...)
-	end,
-	GetText = function(self)
-		return self.text
-	end,
-	Show = function(self)
-		self.shown = true
-	end,
-	Hide = function(self)
-		self.shown = false
-	end,
-	SetShown = function(self, shown)
-		self.shown = not not shown
-	end,
-	IsShown = function(self)
-		return self.shown
-	end,
-	SetScript = function(self, name, fn)
-		self.scripts[name] = fn
-	end,
-	HookScript = function(self, name, fn)
-		self.scripts[name] = fn
-	end,
-	GetScript = function(self, name)
-		return self.scripts[name]
-	end,
-	GetVerticalScroll = function()
-		return 0
-	end,
-	GetMinMaxValues = function()
-		return 0, 0
-	end,
-	GetValue = function()
-		return 0
-	end,
-	HasFocus = function()
-		return false
-	end,
-	GetPoint = function()
-		return "CENTER", nil, "CENTER", 0, 0
-	end,
-	GetParent = function(self)
-		return self.parent
-	end,
-	GetName = function(self)
-		return self.name
-	end,
-	GetFrameLevel = function()
-		return 1
-	end,
-	GetHighlightTexture = function()
-		return NewWidget("Texture")
-	end,
-	CreateTexture = function(self)
-		local texture = NewWidget("Texture")
-		texture.parent = self
-		return texture
-	end,
-	CreateMaskTexture = function()
-		return NewWidget("MaskTexture")
-	end,
-	CreateFontString = function(self)
-		local text = NewWidget("FontString")
-		text.parent = self
-		return text
-	end,
-	SetPoint = function(_, point, ...)
-		assert(type(point) == "string", "SetPoint needs a point")
-		local relative = ...
-		assert(relative == nil or type(relative) ~= "string" or relative:match("^[A-Z]+$"), "bad relative point")
-	end,
-}
--- Methods are capitalized; other keys are fields, nil until set, as in the game.
-Widget.__index = function(_, name)
-	if methods[name] then
-		return methods[name]
-	end
-	if type(name) == "string" and name:match("^%u") then
-		return function() end
-	end
-end
-
-_G.CreateFrame = function(kind, name, parent)
-	local frame = NewWidget(kind)
-	frame.parent, frame.name = parent, name
-	if name then
-		_G[name] = frame
-	end
-	return frame
-end
+local NewWidget = fake.NewWidget
+_G.CreateFrame = fake.CreateFrame
 _G.UIParent = NewWidget("Frame")
 _G.UISpecialFrames = {}
 _G.tinsert = table.insert
@@ -150,19 +20,11 @@ _G.time = function(day)
 	return now
 end
 _G.date = os.date
-_G.issecretvalue = function()
-	return false
-end
+_G.issecretvalue = fake.IsSecret
 _G.InCombatLockdown = function()
 	return false
 end
-_G.hooksecurefunc = function(object, name, hook)
-	local original = object[name]
-	object[name] = function(...)
-		original(...)
-		hook(...)
-	end
-end
+_G.hooksecurefunc = fake.HookSecureFunc
 _G.CreateColor = function(r, g, b, a)
 	return { r = r, g = g, b = b, a = a }
 end
@@ -192,6 +54,7 @@ _G.StaticPopupDialogs = {}
 _G.YES, _G.NO, _G.OKAY = "Yes", "No", "Okay"
 _G.MenuUtil = { CreateContextMenu = function() end }
 
+_G.Enum = { BindingSet = { Account = 1, Character = 2 } }
 _G.C_Timer = {
 	After = function(_, fn)
 		fn()
@@ -288,9 +151,7 @@ local ns = {
 	SafeCall = function(fn, ...)
 		return true, fn(...)
 	end,
-	RunAfterCombat = function(fn)
-		fn()
-	end,
+	RunAfterCombat = fake.Combat().RunAfterCombat,
 	ApplyOverridesNow = function() end,
 	KnownCVarName = function(name)
 		return name
@@ -304,12 +165,10 @@ loadAddonFile("Core/Config.lua", ns)
 loadAddonFile("Core/Theme.lua", ns)
 loadAddonFile("Core/Layout.lua", ns)
 loadAddonFile("Core/Util.lua", ns)
-local files = io.popen("ls Modules/*/Config.lua")
-for path in files:lines() do
+for _, path in ipairs(fake.Lines("ls Modules/*/Config.lua")) do
 	loadAddonFile(path, ns)
 end
-files:close()
-loadAddonFile("Modules/Players/Kit.lua", ns)
+loadAddonFile("Core/Kit.lua", ns)
 for _, file in ipairs({
 	"Config",
 	"Profile",
@@ -390,6 +249,93 @@ row.reset.scripts.OnClick(row.reset)
 check(StevioUIConfig.values["config/group/nameFontSize"] == nil, "override removed")
 check(UI.PendingChanges() == 0, "back at the start value")
 print("rows ok")
+
+-- #147: live settings never go on the reload bar, also not through a module
+-- reset, a deviation's reset or an import.
+local function Item(module, metaKey)
+	for _, item in ipairs(UI.Items(Pages.Module(module))) do
+		if item.metaKey == metaKey then
+			return item
+		end
+	end
+end
+local width = Item("news", "news.width")
+check(width and width.meta.live, "news width is live")
+UI.Set(width, width.meta.max)
+check(UI.PendingChanges() == 0 and StevioUIConfig.values["config/news/width"], "live, saved")
+UI.ResetModule(Pages.Module("news"))
+check(StevioUIConfig.values["config/news/width"] == nil, "module reset")
+check(UI.PendingChanges() == 0, "module reset of a live setting: no reload")
+UI.Set(width, width.meta.max)
+UI.ResetPath("config/news/width", width.label)
+check(StevioUIConfig.values["config/news/width"] == nil and UI.PendingChanges() == 0, "path reset: no reload")
+UI.WriteMany({ { path = width.path, value = width.meta.max, label = width.label } })
+check(StevioUIConfig.values["config/news/width"] and UI.PendingChanges() == 0, "import: no reload")
+UI.ResetPath("config/news/width", width.label)
+-- Not live: a module reset of a changed setting waits for a reload.
+local size = Item("group", "group.nameFontSize")
+UI.WriteMany({ { path = size.path, value = 13, label = size.label } })
+check(UI.PendingChanges() == 1, "import of a normal setting waits")
+UI.ResetModule(Pages.Module("group"))
+check(UI.PendingChanges() == 0 and StevioUIConfig.values["config/group/nameFontSize"] == nil, "and back")
+print("live ok")
+
+-- The reload bar's names, cut without breaking a character.
+check(UI.ShortList({ "A", "B" }, 90) == "A · B", "short enough")
+check(UI.ShortList({ "abcdef" }, 4) == "abcd …", "cut")
+check(UI.ShortList({ "abcä" }, 4) == "abc …", "inside ä: dropped whole")
+check(UI.ShortList({ "abäc" }, 4) == "abä …", "after ä: kept")
+check(UI.ShortList({ "a€" }, 3) == "a …", "inside a three-byte character")
+print("short list ok")
+
+-- #163: CVar values as the pages show them.
+local Info = ns.CVarInfo
+check(Info.ValueText(nil, "3") == "3" and Info.ValueText(Info.Lookup("farclip"), nil) == "–", "plain and none")
+check(Info.ValueText((Info.Lookup("RAIDWaterDetail")), "2") ~= "2", "select shown by its label")
+check(Info.ValueText((Info.Lookup("lockActionBars")), "1") == "an", "switch")
+print("cvar texts ok")
+
+-- #148: the group preview builds its cells once, and again only once the
+-- settings rest, not at every step of a slider drag.
+local builds, timers, clock = 0, {}, 0
+ns.CreateGroupSamples = function()
+	builds = builds + 1
+	local cells = {}
+	for index = 1, 4 do
+		cells[index] = CreateFrame("Frame")
+	end
+	return cells, 80, 50
+end
+_G.GetTime = function()
+	return clock
+end
+local after = C_Timer.After
+_G.C_Timer.After = function(delay, fn)
+	timers[#timers + 1] = { at = clock + delay, fn = fn }
+end
+local function RunTimers()
+	while #timers > 0 do
+		local timer = table.remove(timers, 1)
+		clock = math.max(clock, timer.at)
+		timer.fn()
+	end
+end
+Window.Open("module", "group")
+RunTimers()
+check(builds == 1, "built once: " .. builds)
+for step = 1, 10 do
+	ns.config.group.nameFontSize = 10 + step
+	clock = clock + 0.05
+	Window.Render()
+end
+check(builds == 1, "not while dragging")
+RunTimers()
+check(builds == 2, "once it rests: " .. builds)
+ns.config.group.nameFontSize = 11
+Window.Render()
+RunTimers()
+_G.C_Timer.After, ns.CreateGroupSamples = after, nil
+print("group preview ok")
 
 -- Positions, switches, lists and colors.
 row = RowOf("layout.group")
@@ -569,6 +515,11 @@ local profilePage = StevioUI_Settings.pages.profile
 check(profilePage.shown, "profile page")
 check(profilePage.profile.when.text:find("zugestimmt"), "consent time")
 check(profilePage.backup.title.text:find("Sicherung vom"), "backup date: " .. profilePage.backup.title.text)
+check(profilePage.backup.parts[2].text:find("%(Account%)"), "account bindings")
+StevioUIState.backup.bindingSet, StevioUIState.backup.accountBindings = Enum.BindingSet.Character, {}
+Window.Render()
+check(profilePage.backup.parts[2].text:find("Charakter und Account"), "both sets: " .. profilePage.backup.parts[2].text)
+StevioUIState.backup.bindingSet, StevioUIState.backup.accountBindings = nil, nil
 local deviationRows = profilePage.deviations.rows.frames
 check(#deviationRows >= 3, "deviations listed")
 check(deviationRows[1].entry.kind == "value" and deviationRows[1].change.text:find("12"), "a value first")
@@ -605,6 +556,24 @@ check(
 check(profilePage.share.preview.text:find("Übernommen"), "taken over")
 profilePage.danger.button.scripts.OnClick(profilePage.danger.button)
 check(popups[#popups].name == "STEVIOUI_RESET_CONFIG", "reset asks first")
+-- #150: own CVars outside the profile go back to the game default.
+local setCVars, reloaded = {}, false
+_G.SetCVar = function(name, value)
+	setCVars[#setCVars + 1] = name .. "=" .. tostring(value)
+end
+local reload = _G.ReloadUI
+_G.ReloadUI = function()
+	reloaded = true
+end
+ns.config.settings.profile.cvars = { farclip = "6000" }
+StevioUIConfig.cvars = { farclip = "4000", ownThing = "1" }
+StaticPopupDialogs.STEVIOUI_RESET_CONFIG.OnAccept()
+check(
+	#setCVars == 1 and setCVars[1]:find("^ownThing="),
+	"unmanaged CVar back to default: " .. table.concat(setCVars, ",")
+)
+check(next(StevioUIConfig.cvars) == nil and next(StevioUIConfig.values) == nil and reloaded, "reset and reloaded")
+_G.ReloadUI, _G.SetCVar = reload, nil
 profilePage.backup.restore.scripts.OnClick(profilePage.backup.restore)
 check(popups[#popups].name == "STEVIOUI_RESTORE_BACKUP", "restore asks first")
 Window.Open("profile", "share")

@@ -2,14 +2,8 @@
 -- Bindings.xml, its names (Core/Bindings.lua, .luacheckrc), the functions it
 -- calls and the profile's key bindings fit together: a renamed function or
 -- binding would otherwise only fail when the key is pressed in game.
-local check = dofile("tests/helpers.lua")
-
-local function Read(path)
-	local file = assert(io.open(path))
-	local text = file:read("*a")
-	file:close()
-	return text
-end
+local check, _, fake = dofile("tests/helpers.lua")
+local Read = fake.Read
 
 local xml = Read("Bindings.xml")
 local names = Read("Core/Bindings.lua")
@@ -18,13 +12,11 @@ local profile = Read("Modules/Settings/Profile.lua")
 
 -- Every function defined on ns anywhere in the addon.
 local defined = {}
-local pipe = io.popen("git ls-files 'Core/*.lua' 'Modules/*.lua'")
-for path in pipe:lines() do
+for _, path in ipairs(fake.Lines("git ls-files 'Core/*.lua' 'Modules/*.lua'")) do
 	for name in Read(path):gmatch("function ns%.([%w_]+)%(") do
 		defined[name] = true
 	end
 end
-pipe:close()
 
 local bindings, headers = {}, 0
 for attributes, body in xml:gmatch("<Binding ([^>]*)>(.-)</Binding>") do

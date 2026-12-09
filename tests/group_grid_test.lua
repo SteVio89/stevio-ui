@@ -58,10 +58,25 @@ do
 	check(ns.LayoutPosition("targetBuffs").y > ns.LayoutPosition("targetAuras").y, "buffs above the debuffs")
 	check(ns.LayoutPosition("focus").x == -335, "focus left of the grid")
 	check(ns.LayoutPosition("focus").y == ns.layout.focus.y, "y as it is")
-	check(ns.LayoutPosition("player") == ns.layout.player, "other positions as they are")
+	check(ns.LayoutPosition("player").x == ns.layout.player.x, "other positions as they are")
 	ns.config.group.spacing = 5
 	check(ns.LayoutPosition("targetAuras").x == math.ceil((8 * 80 + 7 * 5) / 2) + 4, "follows the spacing")
 	ns.config.group.spacing = SPACING
 	check(ns.layout.targetAuras.x == 4, "the layout itself unchanged")
 end
+-- Debuffs: up to two dispellable ones, the rest of debuffsMax for the others.
+local function Split(max)
+	ns.config.group.debuffsMax = max
+	return ns.GetGroupDebuffSplit()
+end
+local dispellable, other = Split(3)
+check(dispellable == 2 and other == 1, "default split")
+dispellable, other = Split(1)
+check(dispellable == 1 and other == 0, "one debuff is a dispellable one")
+dispellable, other = Split(0)
+check(dispellable == 0 and other == 0, "no debuffs")
+dispellable, other = Split(6)
+check(dispellable == 2 and other == 4, "more debuffs go to the others")
+ns.config.group.debuffsMax = 3
+
 print("group grid tests passed")

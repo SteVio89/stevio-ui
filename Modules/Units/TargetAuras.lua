@@ -2,32 +2,30 @@ local _, ns = ...
 
 local config = ns.config.units
 
--- The size is read on every call, as buttons are created when first needed.
-local function InitTargetAura(button)
-	ns.InitAuraButton(button, config.targetAuras.size, 10)
-end
+-- The stack count's font size on the target's aura icons.
+local COUNT_SIZE = 10
 
-local function InitTargetBuff(button)
-	ns.InitAuraButton(button, config.targetBuffs.size, 10)
-end
-
--- How many rows of `iconsPerRow` icons `max` buffs take, and how many may show:
--- without an upward flow direction in Blizzard's layout the rows would wrap
--- down over the debuffs, so the buffs then stay in a single row.
-function ns.TargetBuffRows(options, canGrowUp)
+-- How the target's buffs are laid out from `options` (config.units.targetBuffs):
+-- icons per row, the rows `max` buffs take, and the line size for Blizzard's
+-- flow layout that wraps after exactly that many icons. Its lines count the
+-- spacing after each icon, so a whole step per icon leaves room for the last
+-- one without the next fitting.
+function ns.TargetBuffLayout(options)
 	local iconsPerRow = math.max(1, math.min(options.iconsPerRow, options.max))
-	if not canGrowUp then
-		return 1, iconsPerRow
-	end
-	return math.ceil(options.max / iconsPerRow), options.max
+	local step = options.size + options.spacing
+	return iconsPerRow, math.ceil(options.max / iconsPerRow), iconsPerRow * step
 end
 
 -- Own debuffs on the target: target auras turn secret in combat, so
 -- Blizzard's secure container reads and tracks them (see Group/Cell.lua).
+-- Hovering an icon shows Blizzard's aura tooltip, which its secure button
+-- fills itself, also while the aura is secret.
 local function CreateOwnDebuffs()
 	local options = config.targetAuras
 	return ns.CreateAuraContainer(UIParent, {
 		place = function(container)
+			-- Blizzard sizes the container to its icons after each layout pass;
+			-- this is only its size while empty.
 			container:SetSize(options.max * (options.size + options.spacing), options.size)
 			ns.SetPoint(container, ns.LayoutPosition("targetAuras"))
 		end,
@@ -37,31 +35,33 @@ local function CreateOwnDebuffs()
 		filter = options.filter,
 		max = options.max,
 		spacing = options.spacing,
-		initializeFrame = InitTargetAura,
+		initializeFrame = ns.AuraButtonInitializer(options.size, COUNT_SIZE, nil, true),
 		unit = "target",
 	})
 end
 
--- Every buff on the target, so another player's buffs can be seen too.
+-- Every buff on the target, so another player's buffs can be seen too, in
+-- rows growing upwards.
 local function CreateBuffs()
 	local options = config.targetBuffs
-	local up = AnchorUtil.FlowDirection.Up
-	local rows, max = ns.TargetBuffRows(options, up ~= nil)
-	local iconsPerRow = math.min(options.iconsPerRow, max)
+	local iconsPerRow, rows, lineSize = ns.TargetBuffLayout(options)
 	local step = options.size + options.spacing
 	return ns.CreateAuraContainer(UIParent, {
 		place = function(container)
+			-- Only the size while empty, as for the debuffs; the line size
+			-- below is what wraps the rows.
 			container:SetSize(iconsPerRow * step, rows * step - options.spacing)
 			ns.SetPoint(container, ns.LayoutPosition("targetBuffs"))
 		end,
 		flowAnchor = "BOTTOMLEFT",
 		growth = AnchorUtil.FlowDirection.Right,
-		wrap = up,
+		wrap = AnchorUtil.FlowDirection.Up,
+		maxLineSize = lineSize,
 		key = "buffs",
 		filter = options.filter,
-		max = max,
+		max = options.max,
 		spacing = options.spacing,
-		initializeFrame = InitTargetBuff,
+		initializeFrame = ns.AuraButtonInitializer(options.size, COUNT_SIZE, nil, true),
 		unit = "target",
 	})
 end

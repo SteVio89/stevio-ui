@@ -10,11 +10,10 @@ ns.PlayersOverview = Overview
 
 local Store = ns.PlayersStore
 local PW = ns.PlayerWidgets
-local K = ns.PlayersKit
+local K = ns.Kit
 local T = ns.T
 
 local GAP = 12
-local CHOICE_COLORS = { need = "need", greed = "greed", transmog = "transmog", pass = "pass" }
 local PERIODS = { { 7, "7 days", "7 Tage" }, { 30, "30 days", "30 Tage" }, { false, "All", "Alles" } }
 local MAX_ATTENTION = 4
 local MAX_OUTLIERS = 3
@@ -212,9 +211,9 @@ local function CreateRollsCard(parent)
 		self.aside:SetText(T("%d rolls", "%d Würfe"):format(averages.total))
 		local parts = {}
 		for index, choice in ipairs(Store.CHOICES) do
-			parts[index] = { averages[choice].count, CHOICE_COLORS[choice] }
+			parts[index] = { averages[choice].count, choice }
 			self.legend[index]:Set(
-				CHOICE_COLORS[choice],
+				choice,
 				("%s  %s%d %%|r"):format(
 					PW.ChoiceName(choice),
 					K.Hex("textStrong"),
@@ -403,12 +402,12 @@ local function CreateDaysCard(parent)
 			column.fill:SetVertexColor(accent[1], accent[2], accent[3], index == count and 1 or 0.7)
 			-- Noon of that day, so a daylight saving change can't shift the date.
 			local day = today - (count - index) * 86400 + 43200
-			column.label = ("%s %s"):format(PW.Weekday(day), date("%d.%m.", day))
+			column.label = ("%s %s"):format(PW.Weekday(day), ns.FormatDate(day))
 			column.count = value
 		end
 		self.columns:HideFrom(count + 1)
-		self.first:SetText(date("%d.%m.", today - (count - 1) * 86400 + 43200))
-		self.middle:SetText(date("%d.%m.", today - math.floor(count / 2) * 86400 + 43200))
+		self.first:SetText(ns.FormatDate(today - (count - 1) * 86400 + 43200))
+		self.middle:SetText(ns.FormatDate(today - math.floor(count / 2) * 86400 + 43200))
 		self.last:SetText(T("today", "heute"))
 		return 150
 	end

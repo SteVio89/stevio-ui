@@ -90,6 +90,15 @@ local function StripFrameArt(button)
 	end
 end
 
+-- Whether button a (own: one of stevio-ui's, its global name) comes before
+-- button b: our own buttons first, then the others by name.
+function Buttons.SlotOrder(aOwn, aName, bOwn, bName)
+	if aOwn ~= bOwn then
+		return aOwn
+	end
+	return aName < bName
+end
+
 local function Adopt(button, size)
 	if adopted[button] then
 		return
@@ -100,13 +109,8 @@ local function Adopt(button, size)
 	slot:SetSize(size, size)
 	slot.button = button
 	slots[#slots + 1] = slot
-	-- Our own buttons come first, then the others by name.
 	table.sort(slots, function(a, b)
-		local aOwn, bOwn = own[a.button] ~= nil, own[b.button] ~= nil
-		if aOwn ~= bOwn then
-			return aOwn
-		end
-		return a.button:GetName() < b.button:GetName()
+		return Buttons.SlotOrder(own[a.button] ~= nil, a.button:GetName(), own[b.button] ~= nil, b.button:GetName())
 	end)
 
 	StripFrameArt(button)
@@ -214,6 +218,35 @@ function Buttons.AddOwn(button, windowName)
 	else
 		pendingOwn[#pendingOwn + 1] = button
 	end
+end
+
+-- Creates one of stevio-ui's own island buttons: a cropped `icon`, a
+-- tooltip with `title` (and `subtitle` in white below it, if given), and
+-- `onClick`. It is parked in a hidden frame until the island adopts it.
+-- `name` is its global name, `windowName` as for AddOwn.
+function Buttons.CreateOwn(name, icon, title, subtitle, onClick, windowName)
+	local parking = CreateFrame("Frame")
+	parking:Hide()
+	local button = CreateFrame("Button", name, parking)
+	local size = ns.config.notch.buttonSize
+	button:SetSize(size, size)
+	local texture = button:CreateTexture(nil, "ARTWORK")
+	texture:SetAllPoints()
+	texture:SetTexture(icon)
+	ns.CropIcon(texture)
+	button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+	button:SetScript("OnClick", onClick)
+	button:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+		GameTooltip:SetText(title)
+		if subtitle then
+			GameTooltip:AddLine(subtitle, 1, 1, 1)
+		end
+		GameTooltip:Show()
+	end)
+	button:SetScript("OnLeave", GameTooltip_Hide)
+	Buttons.AddOwn(button, windowName)
+	return button
 end
 
 -- Places the shown buttons in a grid of the given width; returns its height.

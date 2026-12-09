@@ -4,10 +4,10 @@ local _, ns = ...
 -- box, plus/minus stepper, segmented choice, dropdown, colour swatch, text
 -- box, list editor, switch chips and the position of a Layout.lua point; and
 -- the setting row that puts a name, its visible help, the "default: x /
--- reset" line and one of these controls together. Built on the players
--- window's kit (Modules/Players/Kit.lua), colours from style.palette.
+-- reset" line and one of these controls together. Built on the addon's
+-- kit (Core/Kit.lua), colours from style.palette.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local Meta = ns.SettingsMeta
 local UI = ns.SettingsUI
 local T = ns.T

@@ -30,10 +30,7 @@ function Store.New(db)
 	return setmetatable({ db = db }, Store)
 end
 
-local function Trimmed(text)
-	text = text and text:match("^%s*(.-)%s*$") or ""
-	return text ~= "" and text or nil
-end
+local Trimmed = ns.TrimOrNil
 
 function Store:Sets()
 	return self.db.sets
@@ -156,14 +153,6 @@ function Store:ReplaceItems(index, items)
 	for slot, item in pairs(items) do
 		set.items[slot] = { guid = item.guid, link = item.link }
 	end
-end
-
-function Store:Count(index)
-	local count = 0
-	for _ in pairs((self:Get(index) or { items = {} }).items) do
-		count = count + 1
-	end
-	return count
 end
 
 -- Whether the set at `index` holds the item with `guid`.

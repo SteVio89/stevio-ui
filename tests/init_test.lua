@@ -16,6 +16,10 @@ function _G.CreateFrame()
 	}
 end
 _G.SlashCmdList = {}
+-- Blizzard's CallErrorHandler (ErrorUtil.lua) hands the error to geterrorhandler().
+function _G.CallErrorHandler(err)
+	return geterrorhandler()(err)
+end
 
 local ns = loadAddonFile("Core/Init.lua")
 
@@ -92,6 +96,21 @@ onEvent(nil, "TEST_EVENT")
 check(calls == 1 and afterCalls == 2, "unregister during dispatch")
 print("event unregistering ok")
 
+-- RegisterEvent: a handler added during dispatch runs from the next event on.
+local added = 0
+local function Adder()
+	ns.UnregisterEvent("ADD_EVENT", Adder)
+	ns.RegisterEvent("ADD_EVENT", function()
+		added = added + 1
+	end)
+end
+ns.RegisterEvent("ADD_EVENT", Adder)
+onEvent(nil, "ADD_EVENT")
+check(added == 0, "handler added during dispatch waits for the next event")
+onEvent(nil, "ADD_EVENT")
+check(added == 1, "added handler runs on the next event")
+print("event registering ok")
+
 -- A failing handler is reported and doesn't skip the handlers after it.
 local reported = {}
 function _G.geterrorhandler()
@@ -111,6 +130,32 @@ check(afterFailing == 1, "handler after a failing one still runs")
 check(#reported == 1 and reported[1]:find("handler broke", 1, true), "handler error reported")
 print("handler isolation ok")
 
+-- SafeCall passes the arguments on, returns every result, and reports an
+-- error while the failing function is still on the stack.
+do
+	local ok, a, b = ns.SafeCall(function(x, y)
+		return y, x
+	end, 1, 2)
+	check(ok and a == 2 and b == 1, "arguments and results passed through")
+	reported = {}
+	local stackAtReport
+	local realHandler = _G.geterrorhandler
+	_G.geterrorhandler = function()
+		return function(err)
+			stackAtReport = debug.traceback()
+			reported[#reported + 1] = err
+		end
+	end
+	local function FailingModuleCode()
+		error("deep")
+	end
+	ok = ns.SafeCall(FailingModuleCode)
+	_G.geterrorhandler = realHandler
+	check(not ok and #reported == 1, "error reported once")
+	check(stackAtReport:find("in function 'error'", 1, true), "reported before the stack unwound")
+end
+print("safe call ok")
+
 -- A failing queued function is reported and doesn't drop the ones after it.
 reported, ran, inCombat = {}, {}, true
 ns.RunAfterCombat(function()
@@ -122,6 +167,27 @@ onEvent(nil, "PLAYER_REGEN_ENABLED")
 check(table.concat(ran, " ") == "B", "function after a failing one still runs")
 check(#reported == 1 and reported[1]:find("queued broke", 1, true), "queued error reported")
 print("combat queue isolation ok")
+
+-- OnRestrictionsChanged: both events run the function a frame later.
+do
+	local timers, runs = {}, 0
+	_G.C_Timer = {
+		After = function(delay, callback)
+			check(delay == 0, "next frame")
+			timers[#timers + 1] = callback
+		end,
+	}
+	ns.OnRestrictionsChanged(function()
+		runs = runs + 1
+	end)
+	onEvent(nil, "ADDON_RESTRICTION_STATE_CHANGED")
+	check(runs == 0 and #timers == 1, "deferred")
+	timers[1]()
+	onEvent(nil, "PLAYER_REGEN_ENABLED")
+	timers[2]()
+	check(runs == 2, "after either event")
+end
+print("restrictions changed ok")
 
 -- A failing module is reported and doesn't keep the later ones from enabling.
 reported = {}

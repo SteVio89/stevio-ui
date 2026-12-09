@@ -10,7 +10,7 @@ ns.PlayersPage = Page
 
 local Store = ns.PlayersStore
 local PW = ns.PlayerWidgets
-local K = ns.PlayersKit
+local K = ns.Kit
 local T = ns.T
 
 local GAP = 12
@@ -128,6 +128,14 @@ local function PlayerLines(player)
 	local class = player.class and LOCALIZED_CLASS_NAMES_MALE[player.class]
 	local guild = player.guild and ("‹%s›"):format(player.guild) or T("guild unknown", "Gilde unbekannt")
 	local first = class and (class .. " · " .. guild) or guild
+	-- A player opened by name who isn't saved yet (Window.Open) has no dates.
+	if not player.firstSeen then
+		return first,
+			T(
+				"Not in the database yet: saved with your first edit.",
+				"Noch nicht gespeichert: das geschieht mit deiner ersten Änderung."
+			)
+	end
 	local second = T("First seen %s · last %s", "Zuerst gesehen %s · zuletzt %s"):format(
 		ns.NotesWidgets.Date(player.firstSeen),
 		ns.NotesWidgets.Date(player.lastSeen)
@@ -135,9 +143,15 @@ local function PlayerLines(player)
 	return first, second
 end
 
+-- Opens the chat's whisper channel with `name` ("First Last"), so Enter
+-- writes there. Blizzard's input box isn't opened from addon code: that left
+-- its chat globals tainted, and R then errored in boss fights (see the chat's
+-- Input.lua). Without the chat, a hint says how to whisper.
 local function Whisper(name)
-	local send = ChatFrameUtil and ChatFrameUtil.SendTell or ChatFrame_SendTell
-	send(name)
+	if ns.OpenChatWhisper and ns.OpenChatWhisper(name) then
+		return
+	end
+	ns.Print(T("Press Enter and write /w %s", "Drücke Enter und schreibe /w %s"):format(name))
 end
 
 local function CreateHeader(page)
@@ -169,7 +183,12 @@ local function CreateHeader(page)
 			{
 				T("Copy name", "Namen kopieren"),
 				function()
-					StaticPopup_Show(COPY_DIALOG, T("Ctrl+C copies the name.", "Strg+C kopiert den Namen."), nil, name)
+					StaticPopup_Show(
+						COPY_DIALOG,
+						T("%s copies the name.", "%s kopiert den Namen."):format(ns.ShortcutKey("C")),
+						nil,
+						name
+					)
 				end,
 			},
 			{
@@ -557,10 +576,12 @@ local function CreateNote(page)
 	edit:SetScript("OnEscapePressed", edit.ClearFocus)
 	edit:SetScript("OnTextChanged", function(self, userInput)
 		self.placeholder:SetShown(self:GetText() == "" and not self:HasFocus())
+		-- Saved with every key; the list (counts, note icons) only follows
+		-- once the typing is done, it goes over the whole database (#141).
 		if userInput then
 			local player = Store_():SetPlayerNote(page.player.name, self:GetText(), Window().Now())
 			card:UpdateEdited(player)
-			Changed()
+			self.edited = true
 		end
 	end)
 	edit:SetScript("OnEditFocusGained", function(self)
@@ -568,6 +589,10 @@ local function CreateNote(page)
 	end)
 	edit:SetScript("OnEditFocusLost", function(self)
 		self.placeholder:SetShown(self:GetText() == "")
+		if self.edited then
+			self.edited = nil
+			Changed()
+		end
 	end)
 	-- More lines push the history down.
 	edit:SetScript("OnSizeChanged", function(_, _, height)
@@ -624,7 +649,7 @@ local function SessionTitle(session)
 end
 
 local function SessionSeconds(session, now)
-	local stop = session.stop or (session.open and now) or session.start
+	local stop = Store.SessionStop(session, now)
 	return math.max(0, (stop or 0) - (session.start or 0))
 end
 
@@ -713,9 +738,15 @@ local function CreateSessionCard(page)
 
 	-- Fills the card; returns its height.
 	function card:Set(player, session)
+		-- A pooled card can get another session while its comment is being
+		-- typed (another player, a filter, a star click under "Unrated"):
+		-- the typed text must not go into that session.
+		if session ~= self.session and self.comment:HasFocus() then
+			self.comment:ClearFocus()
+		end
 		self.session = session
 		local now = Window().Now()
-		self.date:SetText(date("%d.%m.", session.start))
+		self.date:SetText(ns.FormatDate(session.start))
 		self.day:SetText(("%s · %s"):format(PW.Weekday(session.start), date("%Y", session.start)))
 		local title, sub = SessionTitle(session)
 		self.title:SetText(title .. (sub and (K.Hex("textMuted") .. " · " .. sub .. "|r") or ""))
@@ -900,8 +931,15 @@ function Page.Create(parent, width)
 	-- is true when another player was selected (the note is replaced even
 	-- while focused).
 	function page:Render(player)
-		local changedPlayer = self.player ~= player
+		-- By name: a player opened before being saved gets a new table with
+		-- the first edit, and that is still the same player.
+		local changedPlayer = not self.player or self.player.name ~= player.name
 		self.player = player
+		if changedPlayer and self.tags.input:IsShown() then
+			self.tags.input.edit:ClearFocus()
+			self.tags.input:Hide()
+			self.tags.add:Show()
+		end
 		local stack = K.Stack(self)
 		self.header:Update(player)
 		stack:Place(self.header, 104, 18)

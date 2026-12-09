@@ -1,12 +1,16 @@
 -- Run with: lua tests/tracker_test.lua  (from the repo root)
 -- The objective tracker toggle: alpha at once, the real Show/Hide only out of
 -- combat and only once our Edit Mode layout is in place.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local function Noop() end
 
 -- ObjectiveTrackerFrame with hooks that run after the method, like hooksecurefunc.
-local tracker = { shown = true, alpha = 1, hooks = {} }
+local content = { height = 10 }
+function content:GetContentsHeight()
+	return self.height
+end
+local tracker = { shown = true, alpha = 1, hooks = {}, modules = { content } }
 function tracker:SetShown(shown)
 	self.shown = shown
 	for _, hook in ipairs(self.hooks.SetShown or {}) do
@@ -29,15 +33,20 @@ _G.Enum = {
 	EditModeObjectiveTrackerSetting = { Height = 0 },
 }
 
-local inCombat, queued = false, {}
+local combat = fake.Combat()
+_G.InCombatLockdown = combat.InCombatLockdown
 local layoutCallbacks = {}
 local editModeSettings, module
+local placements, rightBarsTopCallbacks = 0, {}
 local ns = {
 	config = {
 		tracker = { shownOnLogin = false, height = 460 },
 		style = { badge = { shownColor = { 1, 1, 1, 1 }, hiddenColor = { 0, 0, 0, 1 } } },
 	},
 	layout = { tracker = {}, trackerBadge = {} },
+	LayoutPosition = function()
+		return {}
+	end,
 	RegisterModule = function(_, table)
 		module = table
 		return table
@@ -47,6 +56,10 @@ local ns = {
 	end,
 	SetEditModeSystem = function(_, _, _, settings)
 		editModeSettings = settings
+		placements = placements + 1
+	end,
+	OnRightBarsTopChanged = function(fn)
+		rightBarsTopCallbacks[#rightBarsTopCallbacks + 1] = fn
 	end,
 	CreateEdgeBadge = function()
 		return {
@@ -56,25 +69,12 @@ local ns = {
 		}
 	end,
 	CreateBorder = Noop,
-	RunAfterCombat = function(fn)
-		if inCombat then
-			queued[#queued + 1] = fn
-		else
-			fn()
-		end
-	end,
+	RunAfterCombat = combat.RunAfterCombat,
 	OnEditModeLayoutApplied = function(fn)
 		layoutCallbacks[#layoutCallbacks + 1] = fn
 	end,
 }
-local function EndCombat()
-	inCombat = false
-	local due = queued
-	queued = {}
-	for _, fn in ipairs(due) do
-		fn()
-	end
-end
+loadAddonFile("Core/Visibility.lua", ns)
 loadAddonFile("Modules/Tracker/Tracker.lua", ns)
 
 -- The key does nothing while the module isn't enabled.
@@ -84,6 +84,9 @@ check(tracker.shown and tracker.alpha == 1, "toggle before enabling does nothing
 -- Enabled hidden: invisible at once, really hidden only once the layout is in place.
 module:OnEnable()
 check(editModeSettings[0] == 6, "height 460 is Edit Mode step 6")
+check(placements == 1 and #rightBarsTopCallbacks == 1, "placed once, then follows the right edge bars")
+rightBarsTopCallbacks[1]()
+check(placements == 2 and editModeSettings[0] == 6, "placed again when they move")
 check(tracker.alpha == 0, "invisible at once")
 check(tracker.shown, "not hidden before our layout is in place")
 ns.ToggleTracker()
@@ -107,11 +110,22 @@ check(not tracker.shown and tracker.alpha == 0, "re-shown by Blizzard is hidden 
 
 -- In combat: alpha now, Show/Hide after combat.
 ns.ToggleTracker()
-inCombat = true
+combat.active = true
 ns.ToggleTracker()
 check(tracker.alpha == 0 and tracker.shown, "in combat only invisible")
-EndCombat()
+combat.End()
 check(not tracker.shown, "hidden after combat")
 print("toggle ok")
+
+-- Showing an empty tracker is left to Blizzard, which shows it once it has content.
+check(not tracker.shown, "hidden")
+content.height = 0
+ns.ToggleTracker()
+check(not tracker.shown and tracker.alpha == 1, "empty tracker not shown")
+ns.ToggleTracker()
+content.height = 10
+ns.ToggleTracker()
+check(tracker.shown, "shown with content")
+print("empty ok")
 
 print("tracker tests passed")

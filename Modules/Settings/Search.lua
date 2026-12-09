@@ -23,9 +23,7 @@ function Search.Lower(text)
 	return text
 end
 
-local function Trim(text)
-	return (text or ""):match("^%s*(.-)%s*$")
-end
+local Trim = ns.Trim
 
 -- One entry per setting of every page: the item and the texts it is found by.
 -- `itemsOf(module)` returns a page's items (Meta.Items).

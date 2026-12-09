@@ -37,16 +37,23 @@ dispatcher:SetScript("OnEvent", function(_, event, ...)
 	end
 end)
 
+-- Both register and unregister copy the handler list instead of changing it:
+-- the dispatcher keeps iterating over the old list, so a handler added or
+-- removed during dispatch takes effect from the next event on.
 function ns.RegisterEvent(event, handler)
-	if not handlers[event] then
-		handlers[event] = {}
+	local registered = handlers[event]
+	if not registered then
+		registered = {}
 		dispatcher:RegisterEvent(event)
 	end
-	table.insert(handlers[event], handler)
+	local list = {}
+	for i, existing in ipairs(registered) do
+		list[i] = existing
+	end
+	list[#list + 1] = handler
+	handlers[event] = list
 end
 
--- Copies the handler list instead of changing it, so a handler may unregister
--- itself while the dispatcher is still iterating over the old list.
 function ns.UnregisterEvent(event, handler)
 	local remaining = {}
 	for _, registered in ipairs(handlers[event] or {}) do
@@ -62,13 +69,24 @@ function ns.UnregisterEvent(event, handler)
 	end
 end
 
--- Runs `fn`, reporting an error to the error handler instead of raising it.
-function ns.SafeCall(fn, ...)
-	local ok, result = pcall(fn, ...)
-	if not ok then
-		geterrorhandler()(result)
+-- Runs `fn` whenever the addon restrictions (and with them the chat lockdown)
+-- may have changed: their event, and the end of combat. A frame later,
+-- because IsAddOnRestrictionActive only reports the new state once the event
+-- is through (RestrictedActionsDocumentation).
+function ns.OnRestrictionsChanged(fn)
+	local function Soon()
+		C_Timer.After(0, fn)
 	end
-	return ok, result
+	ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", Soon)
+	ns.RegisterEvent("PLAYER_REGEN_ENABLED", Soon)
+end
+
+-- Runs `fn`, reporting an error to the error handler instead of raising it.
+-- xpcall calls the handler before the stack unwinds, so the error log and
+-- BugSack show the failing code's stack and locals (Blizzard's own pattern,
+-- Blizzard_SharedXMLBase/ErrorUtil.lua), not SafeCall's.
+function ns.SafeCall(fn, ...)
+	return xpcall(fn, CallErrorHandler, ...)
 end
 
 -- Addon output: "stevio-ui: text", or a further line without the prefix.

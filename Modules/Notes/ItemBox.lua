@@ -23,14 +23,8 @@ local function Save()
 end
 
 local function CreateBox()
-	frame = CreateFrame("Frame", "StevioUI_NotesItemBox", UIParent)
+	frame = ns.CreateWindow("StevioUI_NotesItemBox")
 	frame:SetSize(340, 170)
-	frame:SetFrameStrata("DIALOG")
-	frame:SetToplevel(true)
-	frame:EnableMouse(true)
-	frame:SetClampedToScreen(true)
-	ns.CreatePanel(frame, { color = ns.PanelColor() })
-	tinsert(UISpecialFrames, frame:GetName())
 
 	frame.icon = frame:CreateTexture(nil, "ARTWORK")
 	frame.icon:SetSize(20, 20)

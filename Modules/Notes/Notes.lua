@@ -11,7 +11,7 @@ local Store = ns.NotesStore
 local config = ns.config.notes
 local T = ns.T
 
-local NOTE_COLOR = "|cffd9d999"
+local NOTE_COLOR = ns.NotesWidgets.NOTE_COLOR
 
 -- Tooltips ---------------------------------------------------------------------
 

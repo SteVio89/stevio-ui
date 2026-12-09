@@ -278,15 +278,13 @@ Pages.MODULES = {
 				"Below the notch, only while there is news",
 				"Unter der Notch, nur bei Neuigkeiten"
 			),
-			S("test", "Test mode", "Testmodus", "/sui news test", "/sui news test"),
 		},
 		tests = {
 			title = {
-				"Shows two sample items, or turns the test mode on and off: a made-up sale every few seconds.",
-				"Zeigt zwei Beispielmeldungen oder schaltet den Testmodus an und aus: alle paar Sekunden ein erfundener Verkauf.",
+				"Shows two sample items.",
+				"Zeigt zwei Beispielmeldungen.",
 			},
 			{ { "Preview", "Vorschau" }, "news" },
-			{ { "Test mode", "Testmodus" }, "news test" },
 		},
 	},
 	{

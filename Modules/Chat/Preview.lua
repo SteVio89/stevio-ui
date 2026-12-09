@@ -56,7 +56,8 @@ local function Fill(row, item, maxWidth)
 end
 
 local function Render()
-	local maxWidth = C.ChatWidth() - 2 * PADDING
+	-- As wide as the chat (see C.ApplyWidth).
+	local maxWidth = container:GetWidth() - 2 * PADDING
 	local heights = {}
 	for index, item in ipairs(items) do
 		local row = rows[index] or CreateRow(index)
@@ -141,6 +142,14 @@ function C.ClearPreview()
 		items[index] = nil
 	end
 	Render()
+end
+
+-- Follows the chat's width (C.ApplyWidth).
+function C.SetPreviewWidth(width)
+	container:SetWidth(width)
+	if #items > 0 then
+		Render()
+	end
 end
 
 function C.CreatePreview()

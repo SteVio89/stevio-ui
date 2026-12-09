@@ -46,13 +46,10 @@ local function Known(value)
 	return not issecretvalue(value) and value
 end
 
-function Cards.ClassColored(name, class)
-	local color = Known(class) and C_ClassColor.GetClassColor(class)
-	return color and color:WrapTextInColorCode(name) or name
-end
+Cards.ClassColored = ns.ClassColored
 
 local function QualityColor(quality)
-	if Known(quality) and C_Item.GetItemQualityColor then
+	if Known(quality) then
 		local r, g, b = C_Item.GetItemQualityColor(quality)
 		if r then
 			return { r, g, b }
@@ -95,16 +92,30 @@ local function OnRollEnter(button)
 	end
 end
 
+-- An item that may bind on pickup (also while that can't be read): Need,
+-- Greed or Transmog on it makes the game ask first (CONFIRM_LOOT_ROLL,
+-- Blizzard's dialog), and nothing is rolled if the player cancels there.
+local function MayAsk(card)
+	return issecretvalue(card.bindOnPickUp) or card.bindOnPickUp
+end
+
 local function OnRollClick(button)
 	local card = button:GetParent().card
 	if not card or card.choice then
 		return
 	end
-	if not card.preview then
-		RollOnLoot(card.rollID, button.rollType)
+	if card.preview then
+		card.choice = button.rollType
+		Cards.Layout()
+		return
 	end
-	card.choice = button.rollType
-	Cards.Layout()
+	RollOnLoot(card.rollID, button.rollType)
+	-- Where the game may ask first, the card stays open (and can be clicked
+	-- again) until the roll is confirmed (Cards.Confirmed) or over (#112).
+	if button.rollType == RollType.Pass or not MayAsk(card) then
+		card.choice = button.rollType
+		Cards.Layout()
+	end
 end
 
 local function CreateRollButton(frame)
@@ -352,6 +363,10 @@ function Cards.Layout()
 		end
 	end
 	holder:SetShown(shown > 0)
+	-- The next card glides in from the notch where it is then.
+	if shown == 0 then
+		holderTop = nil
+	end
 end
 
 -- The top of the stack, from the UIParent's top edge: below the notch (or
@@ -421,9 +436,6 @@ local function OnUpdate(_, elapsed)
 			y = y + frame:GetHeight() + config.cardGap
 		end
 	end
-	if not holder:IsShown() then
-		holderTop = nil
-	end
 end
 
 function Cards.Setup()
@@ -489,12 +501,40 @@ function Cards.Open(rollID, duration, timeLeft, answerElsewhere)
 	return card
 end
 
--- The roll ended for the player (CANCEL_LOOT_ROLL): unanswered it was passed
--- by the game.
+-- A roll was made on `rollID` (RollOnLoot from our card or Blizzard's
+-- popup): the choice shown once the roll ends, while the loot history
+-- hasn't told yet.
+function Cards.Clicked(rollID, rollType)
+	local card = Cards.Find(rollID)
+	if card then
+		card.clicked = rollType
+	end
+end
+
+-- The game asks to confirm a roll on `rollID` (CONFIRM_LOOT_ROLL).
+function Cards.Asked(rollID)
+	local card = Cards.Find(rollID)
+	if card then
+		card.asked = true
+	end
+end
+
+-- A roll was confirmed in Blizzard's dialog (ConfirmLootRoll).
+function Cards.Confirmed(rollID, rollType)
+	local card = Cards.Find(rollID)
+	if card and not card.choice then
+		card.choice = rollType
+		Cards.Layout()
+	end
+end
+
+-- The roll ended for the player (CANCEL_LOOT_ROLL, also once they rolled):
+-- the choice they made, or a pass by the game when they didn't (or never
+-- confirmed what the game asked about).
 function Cards.Ended(rollID)
 	local card = Cards.Find(rollID)
 	if card and not card.choice then
-		card.choice = RollType.Pass
+		card.choice = (not card.asked and card.clicked) or RollType.Pass
 		Cards.Layout()
 	end
 end
@@ -515,14 +555,39 @@ function Cards.UpdateDrop(dropKey, summary)
 	end
 	card.dropKey = dropKey
 	card.summary = summary
-	-- Answered elsewhere (Blizzard's popup, with replaceBlizzardRolls off).
-	if summary.mine and not card.choice then
-		card.choice = Logic.RollTypeOfState(summary.mine.state)
+	-- The loot history knows best what the player chose (also answered in
+	-- Blizzard's popup, with replaceBlizzardRolls off); no choice yet there
+	-- leaves the card's own.
+	local mine = summary.mine and Logic.RollTypeOfState(summary.mine.state)
+	if mine then
+		card.choice = mine
 	end
 	if not summary.pending and not card.fadeAt then
 		card.fadeAt = GetTime() + config.holdAfterWinner
 	end
 	Cards.Layout()
+end
+
+-- Item links from the bags, one per item, in bag order: the items of the
+-- previews (/sui rolls, /sui roll).
+function Cards.BagItems()
+	local links, seen = {}, {}
+	for bag = 0, NUM_BAG_SLOTS do
+		for slot = 1, C_Container.GetContainerNumSlots(bag) do
+			local info = C_Container.GetContainerItemInfo(bag, slot)
+			if info and info.hyperlink and not seen[info.itemID] then
+				seen[info.itemID] = true
+				links[#links + 1] = info.hyperlink
+			end
+		end
+	end
+	return links
+end
+
+-- The parts of a made-up card that show the item `link`.
+function Cards.ItemCard(link)
+	local name, _, quality, _, _, _, _, _, _, icon = C_Item.GetItemInfo(link)
+	return { link = link, name = name or link, quality = quality, icon = icon, preview = true }
 end
 
 -- A card that doesn't come from the game (made up by /sui roll); with
@@ -536,8 +601,7 @@ end
 -- Two made-up cards (one open, one won by "Bob") to check the look.
 function Cards.Preview(link)
 	local now = GetTime()
-	local name, _, quality, _, _, _, _, _, _, icon = C_Item.GetItemInfo(link)
-	local base = { link = link, name = name or link, quality = quality, icon = icon, preview = true }
+	local base = Cards.ItemCard(link)
 	local open = setmetatable({
 		rollID = -1,
 		canNeed = false,

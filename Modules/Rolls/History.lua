@@ -23,19 +23,17 @@ local expanded = {}
 local records, previewRecords = {}, nil
 
 local function LinkName(link)
-	return link and (link:match("|h%[(.-)%]|h") or link:match("|h(.-)|h")) or "?"
+	return link and ns.LinkName(link) or "?"
 end
 
+-- Colored like the loot ticker: by quality first, which also covers links
+-- without a hex color.
 local function LinkColor(link)
-	local hex = link and link:match("|c(%x%x%x%x%x%x%x%x)")
-	if hex then
-		return tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, tonumber(hex:sub(7, 8), 16) / 255
-	end
-	return 1, 1, 1
+	return ns.ItemColor(link, link and C_Item.GetItemQualityByID(link))
 end
 
 local function FormatDate(time)
-	return date("%d.%m. %H:%M", time)
+	return ns.FormatDate(time) .. date(" %H:%M", time)
 end
 
 local function Shown()

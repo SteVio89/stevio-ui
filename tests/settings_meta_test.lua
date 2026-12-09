@@ -1,5 +1,5 @@
 -- Run with: lua tests/settings_meta_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 _G.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 local ns = { config = {} }
@@ -9,11 +9,9 @@ end
 loadAddonFile("Core/Overrides.lua", ns)
 loadAddonFile("Core/Config.lua", ns)
 loadAddonFile("Core/Layout.lua", ns)
-local files = io.popen("ls Modules/*/Config.lua")
-for path in files:lines() do
+for _, path in ipairs(fake.Lines("ls Modules/*/Config.lua")) do
 	loadAddonFile(path, ns)
 end
-files:close()
 loadAddonFile("Modules/Settings/Profile.lua", ns)
 loadAddonFile("Modules/Settings/Labels.lua", ns)
 loadAddonFile("Modules/Settings/EditorModel.lua", ns)
@@ -126,7 +124,7 @@ print("every config on a page")
 -- Values in the section that matches what they change.
 local SECTIONS = {
 	["style.borderColor"] = "frames",
-	["news.testInterval"] = "test",
+	["news.speed"] = "band",
 	["rolls.passedAlpha"] = "cards",
 	["chat.historyLimit"] = "channels",
 	["chat.cityChannels"] = "channels",

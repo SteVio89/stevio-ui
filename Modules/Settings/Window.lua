@@ -6,7 +6,7 @@ local _, ns = ...
 -- A bar at the bottom lists the changes that wait for a reload. The pages
 -- register themselves (Window.RegisterPage) from the Page*.lua files.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local UI = ns.SettingsUI
 local Pages = ns.ConfigPages
 local T = ns.T
@@ -167,14 +167,6 @@ end
 
 local MAX_NAMES = 90
 
-local function ShortList(names)
-	local text = table.concat(names, " · ")
-	if #text > MAX_NAMES then
-		text = text:sub(1, MAX_NAMES):gsub("[\128-\191]*$", ""):gsub("[\192-\255]$", "") .. " …"
-	end
-	return text
-end
-
 local function UpdateReloadBar()
 	local count, names = UI.PendingChanges()
 	local shown = count > 0 and not UI.reloadDismissed
@@ -184,7 +176,7 @@ local function UpdateReloadBar()
 			count == 1 and T("1 change takes effect after a reload", "1 Änderung wirkt nach dem Neuladen")
 				or T("%d changes take effect after a reload", "%d Änderungen wirken nach dem Neuladen"):format(count)
 		)
-		frame.reload.names:SetText(ShortList(names))
+		frame.reload.names:SetText(UI.ShortList(names, MAX_NAMES))
 	end
 	local bottom = shown and RELOAD_HEIGHT or 0
 	frame.side:SetPoint("BOTTOMLEFT", 0, bottom)
@@ -211,11 +203,8 @@ local function CreateReloadBar()
 	bar.names:SetPoint("LEFT", bar.title, "RIGHT", 12, 0)
 	local now = ns.SettingsControls.Button(bar, T("Reload now", "Jetzt neu laden"), ReloadUI, 26)
 	now:SetPoint("RIGHT", -PAD + 8, 0)
+	-- Stays active after hovering: the kit's button keeps its state.
 	now:SetActive(true)
-	now:SetScript("OnLeave", function(self)
-		self:SetActive(true)
-		GameTooltip_Hide()
-	end)
 	local later = ns.SettingsControls.Button(bar, T("Later", "Später"), function()
 		UI.reloadDismissed = true
 		UpdateReloadBar()
@@ -553,35 +542,19 @@ function Window.ScrollTo(offset)
 	frame.content:ScrollTo(offset)
 end
 
-function Window.IsShown()
-	return frame ~= nil and frame:IsShown()
-end
-
 -- The gear in the notch island.
 local function CreateNotchButton()
 	if not ns.NotchButtons then
 		return
 	end
-	-- Parked in a hidden frame until the notch island adopts it.
-	local parking = CreateFrame("Frame")
-	parking:Hide()
-	local button = CreateFrame("Button", "StevioUI_SettingsButton", parking)
-	local size = ns.config.notch.buttonSize
-	button:SetSize(size, size)
-	local icon = button:CreateTexture(nil, "ARTWORK")
-	icon:SetAllPoints()
-	icon:SetTexture("Interface\\Icons\\INV_Misc_Gear_01")
-	ns.CropIcon(icon)
-	button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-	button:SetScript("OnClick", Window.Toggle)
-	button:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-		GameTooltip:SetText(T("Settings", "Einstellungen"))
-		GameTooltip:AddLine("/sui config", 1, 1, 1)
-		GameTooltip:Show()
-	end)
-	button:SetScript("OnLeave", GameTooltip_Hide)
-	ns.NotchButtons.AddOwn(button, NAME)
+	ns.NotchButtons.CreateOwn(
+		"StevioUI_SettingsButton",
+		"Interface\\Icons\\INV_Misc_Gear_01",
+		T("Settings", "Einstellungen"),
+		"/sui config",
+		Window.Toggle,
+		NAME
+	)
 end
 
 function Window.Setup()
