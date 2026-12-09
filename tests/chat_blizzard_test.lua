@@ -72,7 +72,7 @@ _G.Enum = {
 }
 
 local ns = {
-	config = { chat = { showBlizzardChat = false, height = 300 } },
+	config = { chat = { height = 300 } },
 	layout = { chat = { point = "TOPLEFT" } },
 	ChatInternal = { state = {}, ui = {} },
 	SetEditModeSystem = Stub,

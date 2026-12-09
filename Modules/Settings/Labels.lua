@@ -58,7 +58,6 @@ local labels = {
 	},
 	barGap = { "Bar gap", "Balkenabstand" },
 	barHeight = { "Bar height", "Balkenhöhe" },
-	blizzardChatGap = { "Gap to Blizzard chat", "Abstand zum Blizzard-Chat" },
 	blockWarnings = { "Warn about marked players", "Vor markierten Spielern warnen" },
 	blockedGuilds = {
 		"Blocked guilds",
@@ -472,12 +471,6 @@ local labels = {
 		"Chat-Sperre melden",
 		"A line in System when the chat lockdown of boss fights and PvP starts and ends.",
 		"Eine Zeile in System, wenn die Chat-Sperre in Bosskämpfen und PvP beginnt und endet.",
-	},
-	showBlizzardChat = {
-		"Show Blizzard chat",
-		"Blizzard-Chat zeigen",
-		"Debugging aid: Blizzard's chat stays visible next to the channel view.",
-		"Hilfe zur Fehlersuche: Blizzards Chat bleibt neben der Kanalansicht sichtbar.",
 	},
 	showClock = { "Show clock", "Uhr anzeigen" },
 	showCombat = { "Combat icon", "Kampfsymbol" },

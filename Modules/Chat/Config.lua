@@ -99,10 +99,6 @@ ns.config.chat = {
 	-- but above the input's border. Must be smaller than inputGap.
 	inputClipGap = 2,
 
-	-- Debugging aid: keeps Blizzard's chat visible right of the channel view
-	-- (gap in pixels) to compare which messages arrive.
-	showBlizzardChat = false,
-	blizzardChatGap = 8,
 	-- A line in System when the chat lockdown (boss fights, PvP, ...) starts
 	-- and ends: messages then show without names or links, and only Blizzard's
 	-- own targets (/p, /g, /w Name, R) can be written to (#94).
