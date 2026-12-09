@@ -115,6 +115,7 @@ local eventUpdaters = {
 	end,
 	UNIT_MAXHEALTH = UpdateHealth,
 	UNIT_POWER_UPDATE = UpdatePower,
+	UNIT_POWER_FREQUENT = UpdatePower,
 	UNIT_MAXPOWER = UpdatePower,
 	UNIT_DISPLAYPOWER = UpdatePowerType,
 	UNIT_FACTION = UpdateHealthColor,
@@ -129,6 +130,16 @@ local eventUpdaters = {
 	PLAYER_REGEN_DISABLED = UpdateCombat,
 	PLAYER_REGEN_ENABLED = UpdateCombat,
 }
+
+-- Your own power moves smoothly with the frequent event, like Blizzard's
+-- player mana bar; every other frame takes the throttled one. Which unit
+-- events a frame registers.
+function Units.ListensTo(unit, event)
+	if event == "UNIT_POWER_UPDATE" or event == "UNIT_POWER_FREQUENT" then
+		return event == (unit == "player" and "UNIT_POWER_FREQUENT" or "UNIT_POWER_UPDATE")
+	end
+	return event:find("^UNIT_") ~= nil
+end
 
 local function OnEvent(frame, event)
 	local updater = eventUpdaters[event]
@@ -227,7 +238,7 @@ local function CreateUnitFrame(spec)
 		frame:SetScript("OnEvent", UpdateAll)
 	else
 		for event in pairs(eventUpdaters) do
-			if event:find("^UNIT_") then
+			if Units.ListensTo(unit, event) then
 				frame:RegisterUnitEvent(event, unit)
 			end
 		end
