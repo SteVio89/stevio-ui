@@ -694,15 +694,15 @@ end
 
 -- Group stats (#74) ----------------------------------------------------------
 
--- Everything done together: groups, seconds grouped (open sessions up to
--- `now`), bosses killed, wipes, items won (winsNeed of them with Need), and
--- the rolls by choice with their total.
 -- When a session ends: its stop, `now` while it is open, else its start
 -- (nil when it has neither).
 function Store.SessionStop(session, now)
 	return session.stop or (session.open and now) or session.start
 end
 
+-- Everything done together: groups, seconds grouped (open sessions up to
+-- `now`), bosses killed, wipes, items won (winsNeed of them with Need), and
+-- the rolls by choice with their total.
 function Store.Stats(player, now)
 	local stats = { groups = #player.sessions, seconds = 0, kills = 0, wipes = 0, wins = #(player.wins or {}) }
 	stats.winsNeed = 0
