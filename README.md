@@ -283,7 +283,8 @@ until it is needed, and as much as possible can be done from the keyboard.
   it and the bags; it moves along when the chat gets taller or shorter. Its
   look is set through Blizzard's own Edit Mode settings: thin bars (`style`),
   `barHeight`, `padding`, `textSize` and no background of its own
-  (`backgroundAlpha`). It hides while the chat is hidden and comes back
+  (`backgroundAlpha`); the chat's panel (background, border, shadow) sits
+  behind it instead. It hides while the chat is hidden and comes back
   with it (`hideWithChat`); in Edit Mode it stays shown.
 
 ## Assumptions

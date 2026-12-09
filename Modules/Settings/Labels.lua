@@ -1248,8 +1248,8 @@ local pathLabels = {
 	["damageMeter.backgroundAlpha"] = {
 		nil,
 		nil,
-		"Blizzard's own background behind the bars.",
-		"Blizzards eigener Hintergrund hinter den Balken.",
+		"Blizzard's own background behind the bars; the chat's panel sits behind the meter anyway.",
+		"Blizzards eigener Hintergrund hinter den Balken; das Panel des Chats liegt ohnehin hinter der Anzeige.",
 	},
 	["damageMeter.hideWithChat"] = {
 		nil,

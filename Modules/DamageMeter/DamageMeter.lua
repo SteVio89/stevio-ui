@@ -124,6 +124,25 @@ local function Update()
 	end
 end
 
+-- The chat's panel behind the meter, so the left column reads as one: the
+-- theme's panel color at the open chat's opacity, black border and shadow,
+-- no glass edge (like the chat, #77). Blizzard's own background is off
+-- (backgroundAlpha) and its bars stay untouched. A child of the meter, it
+-- shows, hides and fades with it and takes its size; on a lower strata it
+-- stays below the bars, and it takes no mouse.
+local function CreatePanel(frame)
+	local panel = CreateFrame("Frame", nil, frame)
+	panel:SetAllPoints()
+	panel:SetFrameStrata("LOW")
+	panel:EnableMouse(false)
+	local color = ns.config.style.palette.panel
+	ns.CreatePanel(panel, {
+		color = { color[1], color[2], color[3], ns.config.chat.openAlpha },
+		edge = false,
+	})
+	return panel
+end
+
 -- Blizzard shows the meter on its own (new session, combat, Edit Mode) and
 -- hides it when it is turned off. Shown while the chat is hidden, it hides
 -- again; hidden by Blizzard, it is no longer ours to bring back. Its SetShown
@@ -133,6 +152,7 @@ end
 -- the meter off.
 local function Track(frame)
 	meter = frame
+	CreatePanel(frame)
 	hooksecurefunc(frame, "Show", function()
 		if not applying then
 			Update()

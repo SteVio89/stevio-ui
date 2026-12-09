@@ -27,6 +27,7 @@ ns.config.damageMeter = {
 	padding = 3,
 	-- Size of the names and numbers in percent (50-150, steps of 10).
 	textSize = 90,
-	-- Opacity (0-1) of Blizzard's own background behind the bars.
+	-- Opacity (0-1) of Blizzard's own background behind the bars. Off: the
+	-- chat's panel sits behind the meter instead.
 	backgroundAlpha = 0,
 }

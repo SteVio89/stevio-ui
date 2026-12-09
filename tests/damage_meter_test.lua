@@ -103,6 +103,23 @@ _G.Enum = {
 	EditModeSystem = { DamageMeter = 23 },
 }
 
+-- Frames the module creates: the panel behind the meter.
+local created = {}
+_G.CreateFrame = function(_, _, parent)
+	local frame = { parent = parent }
+	function frame:SetAllPoints(target)
+		self.allPoints = target or self.parent
+	end
+	function frame:SetFrameStrata(strata)
+		self.strata = strata
+	end
+	function frame:EnableMouse(enabled)
+		self.mouse = enabled
+	end
+	created[#created + 1] = frame
+	return frame
+end
+
 -- A fresh session: the module enabled, the chat announcing its visibility.
 -- `options` change the damage meter config.
 -- `chatOptions` the chat config.
@@ -124,12 +141,19 @@ local function Session(meter, options, chatOptions)
 	for key, value in pairs(options or {}) do
 		config[key] = value
 	end
-	local chat = { enabled = true, width = 570, height = 300, alertGap = 4, alertHeight = 63 }
+	local chat = { enabled = true, width = 570, height = 300, alertGap = 4, alertHeight = 63, openAlpha = 0.45 }
 	for key, value in pairs(chatOptions or {}) do
 		chat[key] = value
 	end
 	local ns = {
-		config = { damageMeter = config, chat = chat },
+		config = {
+			damageMeter = config,
+			chat = chat,
+			style = { palette = { panel = { 0.1, 0.2, 0.3, 0.9 } } },
+		},
+		CreatePanel = function(frame, opts)
+			frame.panelOptions = opts
+		end,
 		ChatInternal = {
 			ChatWidth = function()
 				return chat.width
@@ -279,6 +303,18 @@ _, placed = Session(Frame(), nil, { height = 450, alertGap = 6 })
 check(placed.layout.y == -384 - 152 and placed.layout.x == 12, "a taller chat moves the meter down")
 _, placed = Session(Frame(), nil, { height = 200 })
 check(placed.layout.y == -284, "a shorter chat moves it up")
+
+-- The chat's panel sits behind the meter: its child (shown, hidden and faded
+-- with it), its size, below its bars, no mouse, no glass edge.
+created = {}
+meter = Frame()
+Session(meter)
+local panel = created[1]
+check(#created == 1 and panel.parent == meter and panel.allPoints == meter, "panel on the meter")
+check(panel.strata == "LOW" and panel.mouse == false, "panel below the bars, click-through")
+local color = panel.panelOptions.color
+check(color[1] == 0.1 and color[3] == 0.3 and color[4] == 0.45, "the theme's panel color at the chat's opacity")
+check(panel.panelOptions.edge == false, "no glass edge, like the chat")
 
 -- Blizzard's meter addon loading after ours.
 meterLoaded = false
