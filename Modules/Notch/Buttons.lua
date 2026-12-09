@@ -90,6 +90,15 @@ local function StripFrameArt(button)
 	end
 end
 
+-- Whether button a (own: one of stevio-ui's, its global name) comes before
+-- button b: our own buttons first, then the others by name.
+function Buttons.SlotOrder(aOwn, aName, bOwn, bName)
+	if aOwn ~= bOwn then
+		return aOwn
+	end
+	return aName < bName
+end
+
 local function Adopt(button, size)
 	if adopted[button] then
 		return
@@ -100,13 +109,8 @@ local function Adopt(button, size)
 	slot:SetSize(size, size)
 	slot.button = button
 	slots[#slots + 1] = slot
-	-- Our own buttons come first, then the others by name.
 	table.sort(slots, function(a, b)
-		local aOwn, bOwn = own[a.button] ~= nil, own[b.button] ~= nil
-		if aOwn ~= bOwn then
-			return aOwn
-		end
-		return a.button:GetName() < b.button:GetName()
+		return Buttons.SlotOrder(own[a.button] ~= nil, a.button:GetName(), own[b.button] ~= nil, b.button:GetName())
 	end)
 
 	StripFrameArt(button)

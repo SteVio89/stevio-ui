@@ -38,4 +38,10 @@ check(positions[5].x == 40 and positions[5].y == 25, "rest centred on the next l
 positions = Buttons.Grid(2, 10, 20, 5)
 check(positions[2].y == 25, "at least one column")
 
+-- Slot order: stevio-ui's own buttons first, then the others by name.
+check(Buttons.SlotOrder(true, "Z", false, "A"), "own before foreign")
+check(not Buttons.SlotOrder(false, "A", true, "Z"), "foreign after own")
+check(Buttons.SlotOrder(false, "A", false, "B") and not Buttons.SlotOrder(false, "B", false, "A"), "then by name")
+check(Buttons.SlotOrder(true, "A", true, "B"), "own ones by name too")
+
 print("notch buttons tests passed")
