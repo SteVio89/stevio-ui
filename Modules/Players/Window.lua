@@ -59,8 +59,19 @@ function Window.Store()
 	return ns.Players.store
 end
 
+-- The selected player. One opened by name who isn't in the database yet
+-- (state.pending: /sui players Name, the chat's "Player info") shows as an
+-- empty page and is only saved with the first edit, so a typo leaves no
+-- entry behind (#138).
 local function Selected()
-	return state.selected and Window.Store():Player(state.selected)
+	if not state.selected then
+		return nil
+	end
+	local player = Window.Store():Player(state.selected)
+	if not player and state.pending == state.selected then
+		player = { name = state.selected, sessions = {} }
+	end
+	return player
 end
 
 -- List ----------------------------------------------------------------------------
@@ -344,6 +355,21 @@ function Window.Select(name)
 	Window.Refresh()
 end
 
+-- Scrolls the list just enough to show the row of the player `name`.
+local function ScrollListTo(name)
+	local list = frame.list
+	for _, item in ipairs(list.items or {}) do
+		if item.player and item.player.name == name then
+			local top, height = list:GetVerticalScroll(), list:GetHeight()
+			if item.y < top then
+				list:ScrollTo(item.y)
+			elseif item.y + item.height > top + height then
+				list:ScrollTo(item.y + item.height - height)
+			end
+		end
+	end
+end
+
 -- The next or previous player in the list (arrow keys), keeping it in view.
 local function Step(delta)
 	local players = frame.list.players or {}
@@ -358,17 +384,7 @@ local function Step(delta)
 		return
 	end
 	Window.Select(target.name)
-	for _, item in ipairs(frame.list.items) do
-		if item.player == target then
-			local list = frame.list
-			local top, height = list:GetVerticalScroll(), list:GetHeight()
-			if item.y < top then
-				list:ScrollTo(item.y)
-			elseif item.y + item.height > top + height then
-				list:ScrollTo(item.y + item.height - height)
-			end
-		end
-	end
+	ScrollListTo(target.name)
 end
 
 -- Window -----------------------------------------------------------------------------
@@ -656,7 +672,7 @@ end
 
 -- After the database was emptied: back to the overview, filters cleared.
 function Window.Reset()
-	state.selected, state.search, state.filter, state.role = nil, "", "all", nil
+	state.selected, state.pending, state.search, state.filter, state.role = nil, nil, "", "all", nil
 	if not frame then
 		return
 	end
@@ -671,13 +687,23 @@ function Window.Open(name)
 	if not frame then
 		CreateWindow()
 	end
-	if name ~= nil then
-		state.selected = Window.Store():Key(name)
+	local key = name ~= nil and Window.Store():Key(name)
+	if key then
+		-- Shown even when not saved yet; see Selected.
+		state.pending = key
+		if key ~= state.selected then
+			state.selected = key
+			frame.content:ScrollTo(0)
+		end
 	end
 	if frame:IsShown() then
 		Window.Refresh()
 	else
 		frame:Show()
+	end
+	-- The list is only built while the window is shown.
+	if key then
+		ScrollListTo(key)
 	end
 end
 

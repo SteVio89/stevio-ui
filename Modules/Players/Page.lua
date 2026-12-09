@@ -128,6 +128,14 @@ local function PlayerLines(player)
 	local class = player.class and LOCALIZED_CLASS_NAMES_MALE[player.class]
 	local guild = player.guild and ("‹%s›"):format(player.guild) or T("guild unknown", "Gilde unbekannt")
 	local first = class and (class .. " · " .. guild) or guild
+	-- A player opened by name who isn't saved yet (Window.Open) has no dates.
+	if not player.firstSeen then
+		return first,
+			T(
+				"Not in the database yet: saved with your first edit.",
+				"Noch nicht gespeichert: das geschieht mit deiner ersten Änderung."
+			)
+	end
 	local second = T("First seen %s · last %s", "Zuerst gesehen %s · zuletzt %s"):format(
 		ns.NotesWidgets.Date(player.firstSeen),
 		ns.NotesWidgets.Date(player.lastSeen)
@@ -562,10 +570,12 @@ local function CreateNote(page)
 	edit:SetScript("OnEscapePressed", edit.ClearFocus)
 	edit:SetScript("OnTextChanged", function(self, userInput)
 		self.placeholder:SetShown(self:GetText() == "" and not self:HasFocus())
+		-- Saved with every key; the list (counts, note icons) only follows
+		-- once the typing is done, it goes over the whole database (#141).
 		if userInput then
 			local player = Store_():SetPlayerNote(page.player.name, self:GetText(), Window().Now())
 			card:UpdateEdited(player)
-			Changed()
+			self.edited = true
 		end
 	end)
 	edit:SetScript("OnEditFocusGained", function(self)
@@ -573,6 +583,10 @@ local function CreateNote(page)
 	end)
 	edit:SetScript("OnEditFocusLost", function(self)
 		self.placeholder:SetShown(self:GetText() == "")
+		if self.edited then
+			self.edited = nil
+			Changed()
+		end
 	end)
 	-- More lines push the history down.
 	edit:SetScript("OnSizeChanged", function(_, _, height)
@@ -718,6 +732,12 @@ local function CreateSessionCard(page)
 
 	-- Fills the card; returns its height.
 	function card:Set(player, session)
+		-- A pooled card can get another session while its comment is being
+		-- typed (another player, a filter, a star click under "Unrated"):
+		-- the typed text must not go into that session.
+		if session ~= self.session and self.comment:HasFocus() then
+			self.comment:ClearFocus()
+		end
 		self.session = session
 		local now = Window().Now()
 		self.date:SetText(ns.FormatDate(session.start))
@@ -905,8 +925,15 @@ function Page.Create(parent, width)
 	-- is true when another player was selected (the note is replaced even
 	-- while focused).
 	function page:Render(player)
-		local changedPlayer = self.player ~= player
+		-- By name: a player opened before being saved gets a new table with
+		-- the first edit, and that is still the same player.
+		local changedPlayer = not self.player or self.player.name ~= player.name
 		self.player = player
+		if changedPlayer and self.tags.input:IsShown() then
+			self.tags.input.edit:ClearFocus()
+			self.tags.input:Hide()
+			self.tags.add:Show()
+		end
 		local stack = K.Stack(self)
 		self.header:Update(player)
 		stack:Place(self.header, 104, 18)
