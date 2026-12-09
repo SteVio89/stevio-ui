@@ -330,6 +330,16 @@ local function OnShow(cell)
 	end
 end
 
+-- The secret-aware decisions and the unit glue, for tests/group_cell_test.lua.
+ns.GroupCell = {
+	UnitStatus = UnitStatus,
+	WantsDarkName = WantsDarkName,
+	IsPlayerCell = IsPlayerCell,
+	UpdateRange = UpdateRange,
+	UpdateThreat = UpdateThreat,
+	RefreshAllCells = RefreshAllCells,
+}
+
 -- Shared with the /sui test preview's stand-in icons (Preview.lua).
 local ICON_SPACING = 2
 local ICON_COUNT_SIZE = 9
