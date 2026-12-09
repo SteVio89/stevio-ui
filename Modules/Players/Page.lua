@@ -143,9 +143,15 @@ local function PlayerLines(player)
 	return first, second
 end
 
+-- Opens the chat's whisper channel with `name` ("First Last"), so Enter
+-- writes there. Blizzard's input box isn't opened from addon code: that left
+-- its chat globals tainted, and R then errored in boss fights (see the chat's
+-- Input.lua). Without the chat, a hint says how to whisper.
 local function Whisper(name)
-	local send = ChatFrameUtil and ChatFrameUtil.SendTell or ChatFrame_SendTell
-	send(name)
+	if ns.OpenChatWhisper and ns.OpenChatWhisper(name) then
+		return
+	end
+	ns.Print(T("Press Enter and write /w %s", "Drücke Enter und schreibe /w %s"):format(name))
 end
 
 local function CreateHeader(page)
