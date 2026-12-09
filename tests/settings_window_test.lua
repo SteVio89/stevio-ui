@@ -429,6 +429,48 @@ check(UI.ShortList({ "abäc" }, 4) == "abä …", "after ä: kept")
 check(UI.ShortList({ "a€" }, 3) == "a …", "inside a three-byte character")
 print("short list ok")
 
+-- #148: the group preview builds its cells once, and again only once the
+-- settings rest, not at every step of a slider drag.
+local builds, timers, clock = 0, {}, 0
+ns.CreateGroupSamples = function()
+	builds = builds + 1
+	local cells = {}
+	for index = 1, 4 do
+		cells[index] = CreateFrame("Frame")
+	end
+	return cells, 80, 50
+end
+_G.GetTime = function()
+	return clock
+end
+local after = C_Timer.After
+C_Timer.After = function(delay, fn)
+	timers[#timers + 1] = { at = clock + delay, fn = fn }
+end
+local function RunTimers()
+	while #timers > 0 do
+		local timer = table.remove(timers, 1)
+		clock = math.max(clock, timer.at)
+		timer.fn()
+	end
+end
+Window.Open("module", "group")
+RunTimers()
+check(builds == 1, "built once: " .. builds)
+for step = 1, 10 do
+	ns.config.group.nameFontSize = 10 + step
+	clock = clock + 0.05
+	Window.Render()
+end
+check(builds == 1, "not while dragging")
+RunTimers()
+check(builds == 2, "once it rests: " .. builds)
+ns.config.group.nameFontSize = 11
+Window.Render()
+RunTimers()
+C_Timer.After, ns.CreateGroupSamples = after, nil
+print("group preview ok")
+
 -- Positions, switches, lists and colors.
 row = RowOf("layout.group")
 row.control.onChange({ y = 200 })

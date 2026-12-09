@@ -213,9 +213,39 @@ local function Signature(value)
 	return "{" .. table.concat(parts, ",") .. "}"
 end
 
+-- How long the group settings must rest before the sample cells are built
+-- again: frames can't be destroyed, so a slider drag building new cells at
+-- every step would leave dozens of hidden ones behind (#148).
+local REBUILD_DELAY = 0.3
+
+-- Builds the cells again once the settings rested for REBUILD_DELAY.
+local function RebuildLater(card)
+	card.changedAt = GetTime()
+	if card.waiting then
+		return
+	end
+	card.waiting = true
+	local function Check()
+		local rest = card.changedAt + REBUILD_DELAY - GetTime()
+		if rest > 0 then
+			C_Timer.After(rest, Check)
+			return
+		end
+		card.waiting = false
+		card.rebuildNow = true
+		Window.Render()
+		card.rebuildNow = nil
+	end
+	C_Timer.After(REBUILD_DELAY, Check)
+end
+
 local function RenderGroupPreview(card)
 	local signature = Signature(ns.config.group) .. ns.config.style.theme
-	if card.signature ~= signature and ns.CreateGroupSamples then
+	-- The first cells are built at once, changes once they rest; until then
+	-- the old cells stay.
+	if card.signature ~= signature and card.cells and not card.rebuildNow then
+		RebuildLater(card)
+	elseif card.signature ~= signature and ns.CreateGroupSamples then
 		for _, cell in ipairs(card.cells or {}) do
 			cell:Hide()
 		end
@@ -374,21 +404,46 @@ local function Render(page, key, width)
 	end
 	local y = 16 + 30 + page.description:GetStringHeight() + 16
 
+	local bySection, advanced = SortItems(module)
+	local chipY = y
+
+	-- Chips to jump to the sections, wrapping onto more lines when the
+	-- window is narrow (#149); laid out first, the page starts below them.
+	local labels = {}
+	for _, section in ipairs(module.sections) do
+		if bySection[section.key] then
+			labels[#labels + 1] = T(section.title[1], section.title[2])
+		end
+	end
+	if #advanced > 0 then
+		labels[#labels + 1] = T("Advanced", "Erweitert")
+	end
+	local chipX, chipLine = 0, 0
+	for index, text in ipairs(labels) do
+		local chip = page.chips:Get(index)
+		chip:SetChip(text, nil, index == 1)
+		if chipX > 0 and chipX + chip:GetWidth() > width then
+			chipX, chipLine = 0, chipLine + 1
+		end
+		chip:ClearAllPoints()
+		chip:SetPoint("TOPLEFT", chipX, -(chipY + chipLine * 28))
+		chipX = chipX + chip:GetWidth() + 6
+	end
+	page.chips:HideFrom(#labels + 1)
+	local top = chipY + 40 + chipLine * 28
+	y = top
+
 	-- Theme cards on the appearance page.
 	for index, card in ipairs(page.themes) do
 		card:SetShown(isStyle)
 		if isStyle then
 			local cardWidth = (mainWidth - 12) / 2
 			card:ClearAllPoints()
-			card:SetPoint("TOPLEFT", (index - 1) * (cardWidth + 12), -(y + 40))
+			card:SetPoint("TOPLEFT", (index - 1) * (cardWidth + 12), -top)
 			card:SetWidth(cardWidth)
 			card:Set(Window.THEMES[index], Window.THEMES[index].key == ns.config.style.theme)
 		end
 	end
-
-	local bySection, advanced = SortItems(module)
-	local chipY = y
-	y = y + 40
 	if isStyle then
 		y = y + 84 + 24
 	end
@@ -396,18 +451,10 @@ local function Render(page, key, width)
 	page.rows:Begin()
 	page.groupIndex = 0
 	local headings, chips = 0, 0
-	local chipX = 0
-	local function Chip(text, top)
+	-- Where the next chip scrolls to.
+	local function Chip(at)
 		chips = chips + 1
-		local chip = page.chips:Get(chips)
-		chip:SetChip(text, nil, chips == 1)
-		chip.top = top
-		if chipX > 0 and chipX + chip:GetWidth() > width then
-			return
-		end
-		chip:ClearAllPoints()
-		chip:SetPoint("TOPLEFT", chipX, -chipY)
-		chipX = chipX + chip:GetWidth() + 6
+		page.chips:Get(chips).top = at
 	end
 
 	for _, section in ipairs(module.sections) do
@@ -422,7 +469,7 @@ local function Render(page, key, width)
 				T(section.title[1], section.title[2]),
 				section.subtitle and T(section.subtitle[1], section.subtitle[2])
 			)
-			Chip(T(section.title[1], section.title[2]), y - 8)
+			Chip(y - 8)
 			y = y + 28
 			y = PlaceRows(page, items, y, mainWidth) + HEADING_GAP
 		end
@@ -432,7 +479,7 @@ local function Render(page, key, width)
 	local fold = Folds(key)
 	page.advanced:SetShown(#advanced > 0)
 	if #advanced > 0 then
-		Chip(T("Advanced", "Erweitert"), y - 8)
+		Chip(y - 8)
 		page.advanced:ClearAllPoints()
 		page.advanced:SetPoint("TOPLEFT", 0, -y)
 		page.advanced:SetWidth(mainWidth)
@@ -449,7 +496,6 @@ local function Render(page, key, width)
 			y = PlaceRows(page, advanced, y, mainWidth, foldState) + HEADING_GAP
 		end
 	end
-	page.chips:HideFrom(chips + 1)
 	page.headings:HideFrom(headings + 1)
 	page.groupLines:HideFrom(page.groupIndex + 1)
 	page.rows:Finish()
@@ -464,9 +510,9 @@ local function Render(page, key, width)
 	page.side:SetShown(hasSide)
 	if hasSide then
 		page.side:ClearAllPoints()
-		page.side:SetPoint("TOPLEFT", mainWidth + SIDE_GAP, -(chipY + 40))
+		page.side:SetPoint("TOPLEFT", mainWidth + SIDE_GAP, -top)
 		local sideHeight = RenderSide(page.side, module)
-		y = math.max(y, chipY + 40 + sideHeight)
+		y = math.max(y, top + sideHeight)
 	end
 	page:SetHeight(y)
 	return y
