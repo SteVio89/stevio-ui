@@ -49,8 +49,24 @@ input line; our own input is gone.
   whose tag was clicked.
 - Start a line in a whisper channel, switch to Guild in the sidebar before
   pressing Enter: the line still goes to the whisper (the bug from #94).
-- A click on the input line, the chat input key and a click on a name open the
-  box too; a click on a name while typing switches the box to that whisper.
+- The addon never opens the box itself any more (that left Blizzard's chat
+  globals tainted, and `R` then errored in boss fights: "ChatFrameUtil.lua:638:
+  attempt to compare local 'value' (a secret string value ...)").
+  - A click on the input line opens the box through the game (the invisible
+    box takes the click): with chat style "IM" (Interface options, Social)
+    the box opens, writes to the shown channel and nothing in the error log.
+    With "Classic" the click only keeps the chat open; Enter opens the box.
+  - The chat input key only shows (pins) the chat; Enter then writes.
+  - A click on a name, a channel tag or "Whisper" in our name menu while not
+    typing only selects that channel: the input line says "Write to ..." and
+    the next Enter writes there. While typing it switches the box right away.
+  - A click on a Battle.net name or a Blizzard chat channel name in a line
+    does nothing (Blizzard would open its box from our click).
+- Must work without error: `/reload`, click the input line (send a line or
+  Escape), then receive a whisper during a boss fight, press `R`, write,
+  Enter: the box says "Tell ...", the whisper is sent, nothing in the error
+  log (no "secret string value ... tainted by 'stevio-ui'"). Same after Enter
+  instead of the click, after a click on a name and after Players → Whisper.
 - `R` answers the last whisper, also while Guild is open (the box must say
   "Tell ...", not "Guild:"). `/w First Last hi`, `/p hi`, `/dance`, `/roll`,
   `/cast`, `/sui` typed into the box work as in Blizzard's chat.
@@ -308,7 +324,9 @@ input line; our own input is gone.
   (worked out from #42 and the doubled entries, not seen directly). If
   `GetNormalizedRealmName()` differs from the realm in chat names, chat lookups
   make a third spelling.
-- Whisper opens the chat input to "First Last"; Invite invites them.
+- Whisper opens the chat's whisper channel with "First Last" (the next Enter
+  writes there, it doesn't open the input box); with the chat module off it
+  prints "Press Enter and write /w First Last". Invite invites them.
 - Window with an empty database and with a big one (200+ players): scrolling
   the list stays smooth, search and chips update, the sections and times are
   right, the selected row has the tint and the accent stripe, up/down and

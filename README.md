@@ -158,15 +158,21 @@ until it is needed, and as much as possible can be done from the keyboard.
 
   The boxed input line at the bottom of the channel view writes to the shown
   channel; while empty it says where to ("Write to Bob ..."). Typing (Enter,
-  a click on the line, or the chat input key) happens in Blizzard's own input
-  box, which sits on that line, so everything is sent by Blizzard's code: chat,
-  whispers, emotes and every slash command. When typing starts the box is set
+  or a click on the line) happens in Blizzard's own input box, which sits on
+  that line, so everything is sent by Blizzard's code: chat, whispers, emotes
+  and every slash command. The box is only ever opened by the game, never by
+  the addon (that left Blizzard's chat tainted, and `R` then failed in boss
+  fights): a click on the line opens it only with Blizzard's chat style
+  "IM" (the default); with "Classic" press Enter. The chat input key only
+  shows the chat; Enter then writes. When typing starts the box is set
   to the shown channel ("Guild:" in front of the text, the border in its
   colour) and keeps it until the line is sent, also when you switch channels
   meanwhile; `/p`, `/w Name` etc. still change it. `R` answers the last
   whisper. Clicking a player's name in a message opens the whisper channel
-  with them and starts typing into it; right click opens a menu to whisper or
-  invite them.
+  with them (while typing, the line goes there; otherwise Enter writes there
+  next); right click opens a menu to whisper or invite them. Battle.net
+  names and chat channel names in a message aren't clickable (Blizzard would
+  open its input box for them).
   The channel list has headings: chat channels come grouped by name ("General"
   with one row per zone, other channels under "Channels"), the read-only
   channels under "Log". A click on a heading shows the lines of all channels
@@ -356,7 +362,7 @@ first login.
 | Arrow keys | Move the group grid cursor (sets your target) |
 | `.` | Toggle chat |
 | `R` | Answer the last whisper (`Shift-R`: whisper the last one you wrote to) |
-| *(unbound)* | Chat: write message, next / previous channel |
+| *(unbound)* | Chat: show (Enter writes), next / previous channel |
 | `-` | Toggle objective tracker |
 | `,` | Toggle the lower right corner (minimap, mark toolbar, micro menu) |
 | `F12` | Game console (`consoleKey` in the settings options) |
