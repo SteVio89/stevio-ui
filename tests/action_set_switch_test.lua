@@ -280,6 +280,23 @@ check(state.current == "Leveling" and slots[1].id == 133, "next goes to the firs
 check(state.sets.PvP[1].id == 118 and state.sets.Leveling[1].id == 133, "lost set saved under its own name")
 print("lost set ok")
 
+-- Pages 11-12 (a vehicle's or override bar's actions) stay as the game set
+-- them; entries an older version saved there are ignored and dropped.
+state = Start({ [1] = Copy(heal), [121] = Copy(potion), [133] = Copy(heal) }, {
+	current = "Healing",
+	sets = { Leveling = { [1] = fireball, [122] = mount, [133] = fireball }, Healing = { [1] = heal } },
+	missing = {},
+})
+command("leveling")
+check(slots[1].id == 133, "set slots switched")
+check(slots[121].id == 118 and slots[122] == nil and slots[133].id == 2050, "pages 11-12 left alone")
+check(next(state.missing) == nil, "nothing missing there")
+check(state.sets.Healing[1].id == 2050 and state.sets.Healing[121] == nil, "not saved on leaving")
+command("healing")
+check(state.sets.Leveling[122] == nil and state.sets.Leveling[133] == nil, "older entries dropped on saving")
+check(slots[121].id == 118 and slots[133].id == 2050, "still left alone")
+print("game pages ok")
+
 -- Reordering names keeps each set's actions.
 state = Start({ [1] = Copy(heal) }, {
 	current = "Healing",

@@ -3,7 +3,9 @@ local _, ns = ...
 -- Switches between the action sets named in config.sets (e.g. levelling and
 -- healing), out of combat only. Leaving a set saves what its slots hold at
 -- that moment, entering one puts its actions back into the same slots, so
--- every bar and page changes and every keybinding stays where it was. The bars
+-- every bar and page changes and every keybinding stays where it was; pages
+-- 11-12, which the game fills for vehicles, possess and override bars, stay
+-- as they are (Sets.IsSetSlot). The bars
 -- in config.sharedBars (emotes, consumables) keep their actions in every set.
 -- Stored per character in StevioUIActionSets:
 --   { current = name, sets = { [name] = { [slot] = entry } }, missing = { [slot] = entry } }
@@ -38,10 +40,13 @@ local function ReadSlot(slot)
 	return entry
 end
 
+-- What the slots of a set hold now; pages 11-12 are the game's (Sets.IsSetSlot).
 local function Snapshot()
 	local slots = {}
 	for slot = 1, Sets.MAX_SLOT do
-		slots[slot] = ReadSlot(slot)
+		if Sets.IsSetSlot(slot) then
+			slots[slot] = ReadSlot(slot)
+		end
 	end
 	return slots
 end

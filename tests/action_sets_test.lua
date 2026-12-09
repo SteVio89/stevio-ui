@@ -33,6 +33,13 @@ check(changes[4].slot == 100, "bonus bar page")
 check(#Sets.Changes(wanted, wanted) == 0, "nothing to do")
 check(#Sets.Changes({ [181] = heal }, {}) == 0, "beyond the last slot")
 
+-- Pages 11-12 (slots 121-144) are the game's: never changed.
+check(Sets.IsSetSlot(1) and Sets.IsSetSlot(120) and Sets.IsSetSlot(145) and Sets.IsSetSlot(180), "set slots")
+check(not Sets.IsSetSlot(121) and not Sets.IsSetSlot(144), "pages 11-12 aren't")
+check(not Sets.IsSetSlot(0) and not Sets.IsSetSlot(181), "nor slots out of range")
+local game = Sets.Changes({ [121] = heal, [130] = potion }, { [130] = fireball, [144] = heal, [145] = heal })
+check(#game == 1 and game[1].slot == 145, "pages 11-12 neither cleared nor filled")
+
 -- Slots of shared bars stay as they are in every set.
 local shared = Sets.BarSlots({ "Bar4", "Bar5", "NoSuchBar" })
 check(shared[25] and shared[36] and shared[37] and shared[48], "both bars' slots")
@@ -87,5 +94,14 @@ state = { current = "Leveling", sets = {}, missing = { [1] = heal, [2] = potion 
 Sets.Save(state, { [1] = fireball })
 check(state.sets.Leveling[1] == fireball and state.sets.Leveling[2] == potion, "missing merged into empty slots")
 check(next(state.missing) == nil, "missing cleared")
+
+-- Pages 11-12 saved by an older version are dropped on the next save, and
+-- missing actions there on load.
+state = { current = "Leveling", sets = { Leveling = { [1] = fireball, [121] = heal } }, missing = { [130] = heal } }
+check(Sets.Load(state, names) == nil and next(state.missing) == nil, "missing on pages 11-12 dropped")
+Sets.Save(state, { [1] = fireball, [133] = potion, [145] = heal })
+local saved = state.sets.Leveling
+check(saved[1] == fireball and saved[145] == heal, "set slots saved")
+check(saved[121] == nil and saved[133] == nil, "pages 11-12 not saved")
 
 print("action sets tests passed")

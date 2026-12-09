@@ -1,7 +1,8 @@
 local _, ns = ...
 
--- Action sets: named snapshots of every action slot (all bars, all pages,
--- stance and form pages included). Keybindings belong to the buttons, not to
+-- Action sets: named snapshots of the action slots of every bar and page
+-- (stance and form pages included, the game's own pages 11-12 not, see
+-- Sets.IsSetSlot). Keybindings belong to the buttons, not to
 -- the slots, so swapping what sits in the slots keeps every key working as before.
 -- This file is the game-independent part: snapshot format, comparison and the
 -- list of slot changes a switch needs. SetSwitcher.lua does the rest.
@@ -11,9 +12,28 @@ ns.ActionSets = Sets
 
 -- 15 pages of 12 slots in Blizzard's numbering: 1-120 are pages 1-10 (the
 -- main bar's pages, the side and bottom bars, the stance and form pages
--- 7-10), 121-144 pages 11-12 (bonus and override pages the client fills
--- itself) and 145-180 MultiBar5-7 (MULTIBAR_5/6/7_ACTIONBAR_PAGE 13-15).
+-- 7-10), 121-144 pages 11-12 and 145-180 MultiBar5-7
+-- (MULTIBAR_5/6/7_ACTIONBAR_PAGE 13-15).
 Sets.MAX_SLOT = 180
+-- Pages 11-12 are filled by the game for vehicles, possess and override bars,
+-- not by the player: sets neither save nor switch them.
+Sets.GAME_FIRST_SLOT, Sets.GAME_LAST_SLOT = 121, 144
+
+-- Whether `slot` belongs to a set: 1-120 and 145-180.
+function Sets.IsSetSlot(slot)
+	return slot >= 1 and slot <= Sets.MAX_SLOT and (slot < Sets.GAME_FIRST_SLOT or slot > Sets.GAME_LAST_SLOT)
+end
+
+-- `slots` ({ [slot] = entry }) without the slots that don't belong to a set
+-- (sets saved before kept pages 11-12 too).
+function Sets.OnlySetSlots(slots)
+	for slot in pairs(slots) do
+		if type(slot) ~= "number" or not Sets.IsSetSlot(slot) then
+			slots[slot] = nil
+		end
+	end
+	return slots
+end
 
 -- An entry is { type = "spell" | "item" | "macro" | ..., id = number|string, name = string? }.
 -- Macros are kept by name as well: their index shifts when macros are added or removed.
@@ -58,12 +78,13 @@ end
 
 -- The slots whose content differs between `current` and `wanted`, ascending.
 -- A slot missing from `wanted` is to be emptied. Slots in `keep` (a set as
--- returned by Sets.BarSlots) are left as they are.
+-- returned by Sets.BarSlots) and slots that don't belong to a set are left as
+-- they are.
 function Sets.Changes(current, wanted, keep)
 	keep = keep or {}
 	local changes = {}
 	for slot = 1, Sets.MAX_SLOT do
-		if not keep[slot] and not Sets.Same(current[slot], wanted[slot]) then
+		if Sets.IsSetSlot(slot) and not keep[slot] and not Sets.Same(current[slot], wanted[slot]) then
 			changes[#changes + 1] = { slot = slot, action = wanted[slot] }
 		end
 	end
@@ -144,7 +165,7 @@ end
 -- next switch saves it there instead of over another set.
 function Sets.Load(state, names)
 	state.sets = state.sets or {}
-	state.missing = state.missing or {}
+	state.missing = Sets.OnlySetSlots(state.missing or {})
 	Sets.Migrate(state, names)
 	if state.current == nil then
 		state.current = names[1]
@@ -158,13 +179,14 @@ function Sets.Load(state, names)
 end
 
 -- Stores `slots` (what the bars hold now) as the active set, plus what it
--- could not place and still has no other action for.
+-- could not place and still has no other action for. Slots that don't belong
+-- to a set are dropped.
 function Sets.Save(state, slots)
 	for slot, entry in pairs(state.missing) do
 		if slots[slot] == nil then
 			slots[slot] = entry
 		end
 	end
-	state.sets[state.current] = slots
+	state.sets[state.current] = Sets.OnlySetSlots(slots)
 	state.missing = {}
 end
