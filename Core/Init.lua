@@ -69,6 +69,18 @@ function ns.UnregisterEvent(event, handler)
 	end
 end
 
+-- Runs `fn` whenever the addon restrictions (and with them the chat lockdown)
+-- may have changed: their event, and the end of combat. A frame later,
+-- because IsAddOnRestrictionActive only reports the new state once the event
+-- is through (RestrictedActionsDocumentation).
+function ns.OnRestrictionsChanged(fn)
+	local function Soon()
+		C_Timer.After(0, fn)
+	end
+	ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", Soon)
+	ns.RegisterEvent("PLAYER_REGEN_ENABLED", Soon)
+end
+
 -- Runs `fn`, reporting an error to the error handler instead of raising it.
 -- xpcall calls the handler before the stack unwinds, so the error log and
 -- BugSack show the failing code's stack and locals (Blizzard's own pattern,

@@ -379,17 +379,12 @@ end
 function C.SetupLockdown()
 	C.store:ForgetPending(UnreadableText())
 	lockedDown = C_ChatInfo.InChatMessagingLockdown()
-	-- A frame later: the lockdown may only be lifted once the event is through.
-	local function Changed()
-		C_Timer.After(0, function()
-			NoteLockdown()
-			if #pending > 0 then
-				C.ReadPending()
-			end
-		end)
-	end
-	ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", Changed)
-	ns.RegisterEvent("PLAYER_REGEN_ENABLED", Changed)
+	ns.OnRestrictionsChanged(function()
+		NoteLockdown()
+		if #pending > 0 then
+			C.ReadPending()
+		end
+	end)
 end
 
 -- Addon output (print()) normally lands in Blizzard's chat, which is never

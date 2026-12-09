@@ -168,6 +168,27 @@ check(table.concat(ran, " ") == "B", "function after a failing one still runs")
 check(#reported == 1 and reported[1]:find("queued broke", 1, true), "queued error reported")
 print("combat queue isolation ok")
 
+-- OnRestrictionsChanged: both events run the function a frame later.
+do
+	local timers, runs = {}, 0
+	_G.C_Timer = {
+		After = function(delay, callback)
+			check(delay == 0, "next frame")
+			timers[#timers + 1] = callback
+		end,
+	}
+	ns.OnRestrictionsChanged(function()
+		runs = runs + 1
+	end)
+	onEvent(nil, "ADDON_RESTRICTION_STATE_CHANGED")
+	check(runs == 0 and #timers == 1, "deferred")
+	timers[1]()
+	onEvent(nil, "PLAYER_REGEN_ENABLED")
+	timers[2]()
+	check(runs == 2, "after either event")
+end
+print("restrictions changed ok")
+
 -- A failing module is reported and doesn't keep the later ones from enabling.
 reported = {}
 local enabled = {}

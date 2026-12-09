@@ -236,6 +236,14 @@ do
 	ns.RegisterEvent = function(event, handler)
 		handlers[event] = handler
 	end
+	-- As Core/Init.lua: both events, a frame later.
+	ns.OnRestrictionsChanged = function(fn)
+		local function Soon()
+			C_Timer.After(0, fn)
+		end
+		ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", Soon)
+		ns.RegisterEvent("PLAYER_REGEN_ENABLED", Soon)
+	end
 	_G.C_Timer = {
 		After = function(_, callback)
 			timers[#timers + 1] = callback

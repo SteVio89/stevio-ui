@@ -176,13 +176,6 @@ local function ReadPending()
 	end, issecretvalue)
 end
 
--- A frame later: the lockdown may only be lifted once the event is through.
-local function ReadSoon()
-	if #pending > 0 then
-		C_Timer.After(0, ReadPending)
-	end
-end
-
 -- /sui loot: lists a few items from the bags and some gold to check the look.
 local function Preview()
 	local shown = 0
@@ -249,8 +242,7 @@ function LootTicker:OnEnable()
 	for event in pairs(readers) do
 		ns.RegisterEvent(event, OnMessage)
 	end
-	ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", ReadSoon)
-	ns.RegisterEvent("PLAYER_REGEN_ENABLED", ReadSoon)
+	ns.OnRestrictionsChanged(ReadPending)
 end
 
 ns.RegisterModuleCommand("loot", "lootTicker", Preview)

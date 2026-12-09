@@ -118,13 +118,6 @@ local function ReadPending()
 	end
 end
 
--- A frame later: the lockdown may only be lifted once the event is through.
-local function ReadSoon()
-	if #pending > 0 then
-		C_Timer.After(0, ReadPending)
-	end
-end
-
 local function OnStartRoll(_, rollID, rollTime)
 	if issecretvalue(rollID) or issecretvalue(rollTime) then
 		return
@@ -233,8 +226,7 @@ function Rolls:OnEnable()
 	ns.RegisterEvent("CANCEL_LOOT_ROLL", OnCancelRoll)
 	ns.RegisterEvent("CANCEL_ALL_LOOT_ROLLS", OnCancelAll)
 	ns.RegisterEvent("LOOT_HISTORY_UPDATE_DROP", OnDrop)
-	ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", ReadSoon)
-	ns.RegisterEvent("PLAYER_REGEN_ENABLED", ReadSoon)
+	ns.OnRestrictionsChanged(ReadPending)
 	OpenActiveRolls()
 end
 
