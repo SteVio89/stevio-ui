@@ -181,6 +181,29 @@ do
 	check(list[1].bar == "MainBar" and list[2].bar == "Bar2" and list[3].bar == "Bar3", "bars named in order")
 	check(list[4].bar == nil and list[2].point == "TOP", "the rest as it was")
 end
+-- A saved whole list with Bar4/Bar5 at the old fixed y gets the shipped y, so
+-- they follow the aura sizes again; other values are the player's and stay.
+do
+	ns.layout = {
+		actionBars = {
+			{ bar = "Bar4", point = "TOPRIGHT", x = -5, y = -172 },
+			{ bar = "Bar5", point = "TOPRIGHT", x = -43, y = -172 },
+		},
+	}
+	local migrating = {
+		["layout/actionBars"] = {
+			{ bar = "MainBar", point = "BOTTOM", x = 0, y = 38 },
+			{ bar = "Bar4", point = "TOPRIGHT", x = -5, y = -152 },
+			{ bar = "Bar5", point = "TOPRIGHT", x = -43, y = -100 },
+			{ bar = "Bar6", point = "TOPRIGHT", x = -81, y = -152 },
+		},
+	}
+	Overrides.Migrate(migrating, Overrides.MIGRATIONS, {})
+	local list = migrating["layout/actionBars"]
+	check(list[2].y == -172, "old shipped y becomes the shipped one")
+	check(list[3].y == -100 and list[4].y == -152 and list[1].y == 38, "other entries as they were")
+	ns.layout = nil
+end
 -- The player options of the notes move to the players module (#74).
 do
 	local migrating = {
