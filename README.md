@@ -389,7 +389,8 @@ window's start page as well):
 `/sui` alone opens the settings window, whose start page lists all commands;
 an unknown command lists them in the chat. `config`, `reset`, `export`,
 `apply` and `restore` only exist once you have accepted the first-login dialog. `test`,
-`loot`, `news`, `rolls`, `roll` and `qj` say so when their module is turned off.
+`loot`, `news`, `rolls`, `roll`, `bars`, `players`, `notes` and `wardrobe` say so when their
+module is turned off.
 
 ## Configuration
 
