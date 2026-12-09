@@ -266,24 +266,6 @@ function ns.PreviousChatChannel()
 	C.CycleChannel(-1)
 end
 
--- /sui chat: what the channel store holds, to check messages arrive at all.
-local function PrintChannels()
-	local channels = C.store:Sorted(config.kindOrder)
-	ns.Print(ns.T("%d chat channels", "%d Chatkanäle"):format(#channels))
-	for _, channel in ipairs(channels) do
-		ns.PrintLine(
-			ns.T("  %s%s|r [%s] %d messages, %d unread%s", "  %s%s|r [%s] %d Nachrichten, %d ungelesen%s"):format(
-				C.ColorCode(C.ChannelColor(channel)),
-				C.Label(channel),
-				channel.key,
-				#channel.messages,
-				C.Unread(channel),
-				channel.key == state.selected and ns.T(" (selected)", " (ausgewählt)") or ""
-			)
-		)
-	end
-end
-
 function Chat:OnEnable()
 	StevioUIChatHistory = StevioUIChatHistory or {}
 	C.store = ns.ChatHistory.New(StevioUIChatHistory, config.historyLimit, config.main.enabled)
@@ -308,7 +290,6 @@ function Chat:OnEnable()
 	for event in pairs(config.events) do
 		ns.RegisterEvent(event, C.OnChatMessage)
 	end
-	ns.RegisterSlashCommand("chat", PrintChannels)
 	hooksecurefunc("print", C.OnPrint)
 
 	C.SetupBlizzardChat()

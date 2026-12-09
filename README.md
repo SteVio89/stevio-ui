@@ -331,7 +331,6 @@ first login.
 | `/sui players reset` | Empty the player database (asks first) |
 | `/sui notes [item link]` | Toggle the notes window, or edit the note of that item |
 | `/sui wardrobe [set]` | List the wardrobe's sets, or put that set on |
-| `/sui chat` | List the chat channels with message and unread counts |
 | `/sui errors` | Show stevio-ui's logged Lua errors, kept across sessions (`/sui errors clear` empties the log) |
 | `/sui config` | Open the settings window (so does `/sui` alone) |
 | `/sui reset` | Reset all options to the defaults in code |
