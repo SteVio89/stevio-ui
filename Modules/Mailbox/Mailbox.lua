@@ -11,8 +11,8 @@ local Total = ns.MailTotal
 -- Like Blizzard's "Open All": one take at a time, the next one at least this
 -- long after the last and only once the server has answered it.
 local TAKE_DELAY = 0.15
--- A letter still holding the same gold after this many takes is given up on
--- (e.g. at the gold cap), instead of being asked forever.
+-- A letter still holding the same gold in an unchanged inbox after this many
+-- takes is given up on (e.g. at the gold cap), instead of being asked forever.
 local MAX_TAKES = 3
 
 local line, button
@@ -60,7 +60,11 @@ local function TakeNext()
 		StopTaking()
 		return
 	end
-	local key = index .. ":" .. letters[index].money
+	-- Only a take that changed nothing counts as a retry: a letter emptied and
+	-- deleted lowers the count (`total` too when `shown` stays at the cap), so
+	-- an identical letter moving up to the same index starts afresh.
+	local shown, total = GetInboxNumItems()
+	local key = table.concat({ index, letters[index].money, shown, total or shown }, ":")
 	takes = key == lastTake and takes + 1 or 1
 	lastTake = key
 	if takes > MAX_TAKES then
