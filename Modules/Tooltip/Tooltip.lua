@@ -9,7 +9,7 @@ local config = ns.config.tooltip
 -- above it, worked out by the minimap module), so this module must be
 -- enabled after the minimap one. The mark toolbar on top of the map stays
 -- uncovered.
-function ns.TooltipBottom(mapLayout, mapSize, marksY, marks, gap)
+local function TooltipBottom(mapLayout, mapSize, marksY, marks, gap)
 	local above = mapLayout.y + mapSize
 	if marks and marks.enabled ~= false then
 		local _, barHeight = ns.MarkSymbols.BarSize(marks)
@@ -27,7 +27,7 @@ local function PlaceDefaultAnchor(corner)
 	ns.SetEditModeSystem(Enum.EditModeSystem.HudTooltip, nil, {
 		point = "BOTTOMRIGHT",
 		x = mapLayout.x,
-		y = ns.TooltipBottom(mapLayout, size, marksY, ns.config.marks, config.gapAboveMinimap),
+		y = TooltipBottom(mapLayout, size, marksY, ns.config.marks, config.gapAboveMinimap),
 	})
 end
 
