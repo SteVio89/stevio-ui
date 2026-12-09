@@ -483,6 +483,7 @@ local function CreateAuraGroup(cell, options)
 		end,
 		-- The icons are display only; clicks go through to the cell underneath.
 		noMouse = true,
+		anchoredToContainer = options.relativeTo ~= nil,
 		flowAnchor = anchorPoint,
 		growth = options.growth,
 		key = options.key,

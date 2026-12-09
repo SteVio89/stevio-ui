@@ -667,10 +667,18 @@ end
 -- right after creation, then the setup, the group, the unit (if given) and
 -- enabling last. `options`: place, flowAnchor, growth, wrap, maxLineSize
 -- (where a row wraps; the container's own size never wraps it), key,
--- filter, max, spacing (also between rows), initializeFrame, unit, and
--- noMouse for display-only icons.
+-- filter, max, spacing (also between rows), initializeFrame, unit,
+-- noMouse for display-only icons, and anchoredToContainer for one anchored
+-- to another aura container.
 function ns.CreateAuraContainer(parent, options)
-	local container = CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")
+	-- A container takes Blizzard's UntrustedLayoutScriptExecution aspect with
+	-- its aura group, and the client refuses to anchor a frame without that
+	-- aspect to one that has it; a container anchored to another one takes it
+	-- from creation (Blizzard_CustomAuraContainer.lua, AddAuraGroup).
+	local template = options.anchoredToContainer
+			and "CustomAuraContainerTemplate, DisableUntrustedLayoutScriptsTemplate"
+		or "CustomAuraContainerTemplate"
+	local container = CreateFrame("AuraContainer", nil, parent, template)
 	options.place(container)
 	container:SetEditModePreviewEnabled(false)
 	if options.noMouse then

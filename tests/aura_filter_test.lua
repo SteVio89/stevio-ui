@@ -85,9 +85,9 @@ do
 		})
 		return container
 	end
-	local created
-	_G.CreateFrame = function()
-		created = Container()
+	local created, template
+	_G.CreateFrame = function(_, _, _, inherits)
+		created, template = Container(), inherits
 		return created
 	end
 	local function Create(extra)
@@ -114,6 +114,11 @@ do
 	calls = Create({})
 	check(calls.SetFlowLayoutMaximumLineSize == nil, "no line size: one row")
 	check(calls.SetFlowLayoutGrowthDirection[2] == -1, "wraps down by default")
+	check(template == "CustomAuraContainerTemplate", "plain container")
+	-- Anchored to another container (which forbids untrusted layout scripts
+	-- once it has a group), it takes that aspect from creation.
+	Create({ anchoredToContainer = true })
+	check(template:find("DisableUntrustedLayoutScriptsTemplate", 1, true), "anchored container takes the aspect")
 	_G.AnchorUtil = nil
 	print("container ok")
 end
