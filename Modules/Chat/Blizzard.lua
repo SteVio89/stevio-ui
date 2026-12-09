@@ -213,7 +213,15 @@ local function OnActivate(editBox)
 	C.RefreshInput()
 end
 
+-- Blizzard also deactivates boxes that aren't typed into (a temporary
+-- window opening for a whisper, all boxes on a chat settings update). Its own
+-- DeactivateChat only lets go of ACTIVE_CHAT_EDIT_BOX when that box is
+-- deactivated, and this hook runs after it: a box still active means the
+-- line being typed goes on.
 local function OnDeactivate()
+	if ACTIVE_CHAT_EDIT_BOX then
+		return
+	end
 	C.state.typing = false
 	C.state.mainTarget = nil
 	C.Update()
