@@ -174,4 +174,37 @@ loaded = target.config.settings.profile
 check(#loaded.actionBars == 0 and next(loaded.bindings) == nil and next(loaded.cvars) == nil, "empty profile")
 print("empty profile ok")
 
+-- #164: what applying the bindings changes: every other bound key is
+-- unbound, keys bound elsewhere are rebound, the right ones stay.
+local client = { W = "MOVEFORWARD", UP = "MOVEFORWARD", F = "INTERACT", SPACE = "JUMP" }
+local boundKeys = { "W", "UP", "F", "SPACE", "UP" }
+local unbind, bind = Model.BindingChanges(boundKeys, function(key)
+	return client[key]
+end, { W = "MOVEFORWARD", SPACE = "TOGGLEAUTORUN", ["SHIFT-A"] = "MOUNT" })
+check(table.concat(unbind, ",") == "F,UP", "foreign keys unbound once: " .. table.concat(unbind, ","))
+check(#bind == 2 and bind[1].key == "SHIFT-A" and bind[1].command == "MOUNT", "new key bound")
+check(bind[2].key == "SPACE" and bind[2].command == "TOGGLEAUTORUN", "rebound")
+unbind, bind = Model.BindingChanges({ "W" }, function()
+	return "MOVEFORWARD"
+end, { W = "MOVEFORWARD" })
+check(#unbind == 0 and #bind == 0, "nothing to do")
+print("binding changes ok")
+
+-- #164: restoring gives managed CVars the backup's value, else the default;
+-- unmanaged ones are left out.
+local values = Model.RestoreCVarValues(
+	{ farclip = "6000", newOne = "1" },
+	{ farclip = "3000", other = "7" },
+	function(name)
+		return name == "newOne" and "0" or nil
+	end
+)
+check(values.farclip == "3000" and values.newOne == "0" and values.other == nil, "restore values")
+print("restore values ok")
+
+-- #150: own CVars outside the profile.
+local unmanaged = Model.UnmanagedCVars({ farclip = "1", zeta = "1", alpha = "2" }, { farclip = "6000" })
+check(table.concat(unmanaged, ",") == "alpha,zeta", "unmanaged: " .. table.concat(unmanaged, ","))
+print("unmanaged ok")
+
 print("settings model tests passed")

@@ -571,6 +571,65 @@ function Info.Mirror(cvars)
 	return mirrored
 end
 
+-- Removes the overrides (name -> value) of raid variants whose base is in
+-- `cvars` (the profile with the overrides): while mirroring, Mirror replaces
+-- them with the base's value, so they never take effect and the graphics
+-- page doesn't show them (#161). Returns their names, sorted.
+function Info.RemoveMirroredVariants(overrides, cvars)
+	local removed = {}
+	for name in pairs(overrides) do
+		if Info.RaidBase(name, cvars) then
+			removed[#removed + 1] = name
+		end
+	end
+	for _, name in ipairs(removed) do
+		overrides[name] = nil
+	end
+	table.sort(removed)
+	return removed
+end
+
+-- The description of CVar `name` and whether `name` is its raid variant.
+-- Names are case-insensitive: "RAIDWaterDetail" is the raid variant of
+-- "waterDetail" (#163).
+function Info.Lookup(name)
+	local base = Info.RaidBase(name, Info.CVARS)
+	if base then
+		return Info.CVARS[base], true
+	end
+	local known = Info.CVARS[name]
+	if not known then
+		local lower = name:lower()
+		for key, info in pairs(Info.CVARS) do
+			if key:lower() == lower then
+				known = info
+				break
+			end
+		end
+	end
+	return known, false
+end
+
+-- A CVar value as the pages show it ("Level 2", "on", "50 %"); `info` from
+-- Info.Lookup (nil shows the value as it is).
+function Info.ValueText(info, value)
+	if value == nil then
+		return "–"
+	end
+	if not info then
+		return value
+	end
+	local Meta = ns.SettingsMeta
+	if info.control == "switch" then
+		return Meta.FormatValue(Info.FromCVar(info, value), {})
+	elseif info.control == "select" then
+		return Meta.OptionLabel(info.options, value) or value
+	elseif info.control == "slider" then
+		return Meta.FormatValue(tonumber(value) or 0, { percent = info.percent, unit = info.unit })
+	end
+	return value
+end
+
 -- Rows -------------------------------------------------------------------------------
 
 -- The value a control writes: "1"/"0" for a switch, a number without

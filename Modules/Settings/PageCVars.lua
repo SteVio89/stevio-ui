@@ -8,7 +8,6 @@ local _, ns = ...
 local K = ns.Kit
 local C = ns.SettingsControls
 local Info = ns.CVarInfo
-local Meta = ns.SettingsMeta
 local UI = ns.SettingsUI
 local Window = ns.SettingsWindow
 local config = ns.config.settings
@@ -57,23 +56,7 @@ local function ControlItem(info)
 	return info.control, { meta = meta, control = info.control }
 end
 
--- A CVar value as the page writes it ("Level 2", "on", "50 %").
-local function ValueText(info, value)
-	if value == nil then
-		return "–"
-	end
-	if not info then
-		return value
-	end
-	if info.control == "switch" then
-		return Meta.FormatValue(Info.FromCVar(info, value), {})
-	elseif info.control == "select" then
-		return Meta.OptionLabel(info.options, value) or value
-	elseif info.control == "slider" then
-		return Meta.FormatValue(tonumber(value) or 0, { percent = info.percent, unit = info.unit })
-	end
-	return value
-end
+local ValueText = Info.ValueText
 
 -- Rows ------------------------------------------------------------------------------------
 

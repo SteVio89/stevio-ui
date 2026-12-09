@@ -175,6 +175,17 @@ local BACKUP_PARTS = {
 	{ "Edit Mode layout", "Layout des Bearbeitungsmodus" },
 }
 
+-- Which binding sets the backup holds: the one in use when it was taken,
+-- and the account's as well when that was the character's (#162).
+local function BackupBindingsText(backup)
+	if backup.bindingSet ~= Enum.BindingSet.Character then
+		return T(BACKUP_PARTS[2][1], BACKUP_PARTS[2][2])
+	elseif backup.accountBindings then
+		return T("Keybindings (character and account)", "Tastenbelegung (Charakter und Account)")
+	end
+	return T("Keybindings (character only)", "Tastenbelegung (nur Charakter)")
+end
+
 local function CreateBackupCard(page)
 	local card = Card(page)
 	card.icon = card:CreateTexture(nil, "ARTWORK")
@@ -221,6 +232,9 @@ local function RenderBackupCard(card, width)
 	for _, line in ipairs(card.parts) do
 		line:SetShown(backup ~= nil)
 	end
+	if backup then
+		card.parts[2]:SetText("·  " .. BackupBindingsText(backup))
+	end
 	local y = backup and (58 + #card.parts * 18 + 8) or 58
 	card.note:ClearAllPoints()
 	card.note:SetPoint("TOPLEFT", PAD, -y)
@@ -235,23 +249,16 @@ end
 -- Deviations ------------------------------------------------------------------------
 
 local function CvarName(name)
-	local base = name:match("^RAID(.+)$")
-	local info = Info.CVARS[name] or (base and Info.CVARS[base])
+	local info, isRaid = Info.Lookup(name)
 	if not info then
 		return name
 	end
 	local label = T(info.name[1], info.name[2])
-	return base and ("%s (%s)"):format(label, T("raid", "Schlachtzug")) or label
+	return isRaid and ("%s (%s)"):format(label, T("raid", "Schlachtzug")) or label
 end
 
 local function CvarValue(name, value)
-	local info = Info.CVARS[name] or Info.CVARS[name:match("^RAID(.+)$") or ""]
-	if info and info.control == "switch" then
-		return value == "0" and T("off", "aus") or T("on", "an")
-	elseif info and info.control == "select" then
-		return Meta.OptionLabel(info.options, value) or value
-	end
-	return value
+	return Info.ValueText((Info.Lookup(name)), value)
 end
 
 local ActionName = Keys.ActionName

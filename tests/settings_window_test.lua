@@ -192,6 +192,7 @@ _G.StaticPopupDialogs = {}
 _G.YES, _G.NO, _G.OKAY = "Yes", "No", "Okay"
 _G.MenuUtil = { CreateContextMenu = function() end }
 
+_G.Enum = { BindingSet = { Account = 1, Character = 2 } }
 _G.C_Timer = {
 	After = function(_, fn)
 		fn()
@@ -429,6 +430,13 @@ check(UI.ShortList({ "abäc" }, 4) == "abä …", "after ä: kept")
 check(UI.ShortList({ "a€" }, 3) == "a …", "inside a three-byte character")
 print("short list ok")
 
+-- #163: CVar values as the pages show them.
+local Info = ns.CVarInfo
+check(Info.ValueText(nil, "3") == "3" and Info.ValueText(Info.Lookup("farclip"), nil) == "–", "plain and none")
+check(Info.ValueText((Info.Lookup("RAIDWaterDetail")), "2") ~= "2", "select shown by its label")
+check(Info.ValueText((Info.Lookup("lockActionBars")), "1") == "an", "switch")
+print("cvar texts ok")
+
 -- #148: the group preview builds its cells once, and again only once the
 -- settings rest, not at every step of a slider drag.
 local builds, timers, clock = 0, {}, 0
@@ -649,6 +657,11 @@ local profilePage = StevioUI_Settings.pages.profile
 check(profilePage.shown, "profile page")
 check(profilePage.profile.when.text:find("zugestimmt"), "consent time")
 check(profilePage.backup.title.text:find("Sicherung vom"), "backup date: " .. profilePage.backup.title.text)
+check(profilePage.backup.parts[2].text:find("%(Account%)"), "account bindings")
+StevioUIState.backup.bindingSet, StevioUIState.backup.accountBindings = Enum.BindingSet.Character, {}
+Window.Render()
+check(profilePage.backup.parts[2].text:find("Charakter und Account"), "both sets: " .. profilePage.backup.parts[2].text)
+StevioUIState.backup.bindingSet, StevioUIState.backup.accountBindings = nil, nil
 local deviationRows = profilePage.deviations.rows.frames
 check(#deviationRows >= 3, "deviations listed")
 check(deviationRows[1].entry.kind == "value" and deviationRows[1].change.text:find("12"), "a value first")
@@ -685,6 +698,24 @@ check(
 check(profilePage.share.preview.text:find("Übernommen"), "taken over")
 profilePage.danger.button.scripts.OnClick(profilePage.danger.button)
 check(popups[#popups].name == "STEVIOUI_RESET_CONFIG", "reset asks first")
+-- #150: own CVars outside the profile go back to the game default.
+local setCVars, reloaded = {}, false
+_G.SetCVar = function(name, value)
+	setCVars[#setCVars + 1] = name .. "=" .. tostring(value)
+end
+local reload = _G.ReloadUI
+_G.ReloadUI = function()
+	reloaded = true
+end
+ns.config.settings.profile.cvars = { farclip = "6000" }
+StevioUIConfig.cvars = { farclip = "4000", ownThing = "1" }
+StaticPopupDialogs.STEVIOUI_RESET_CONFIG.OnAccept()
+check(
+	#setCVars == 1 and setCVars[1]:find("^ownThing="),
+	"unmanaged CVar back to default: " .. table.concat(setCVars, ",")
+)
+check(next(StevioUIConfig.cvars) == nil and next(StevioUIConfig.values) == nil and reloaded, "reset and reloaded")
+_G.ReloadUI, _G.SetCVar = reload, nil
 profilePage.backup.restore.scripts.OnClick(profilePage.backup.restore)
 check(popups[#popups].name == "STEVIOUI_RESTORE_BACKUP", "restore asks first")
 Window.Open("profile", "share")
