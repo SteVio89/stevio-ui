@@ -66,6 +66,9 @@ _G.C_IncomingSummon = {
 _G.UnitHasIncomingResurrection = function(unit)
 	return Field(unit, "rez", false)
 end
+_G.UnitGUID = function(unit)
+	return Field(unit, "guid", "Player-" .. tostring(unit))
+end
 _G.GetReadyCheckStatus = function(unit)
 	return Field(unit, "ready", nil)
 end
@@ -332,6 +335,20 @@ check(badge.visible and badge.atlas == "UI-LFG-DeclineMark-Raid", "no answer is 
 check(#timers == 1, "the result fades later")
 timers[1]()
 check(badge.visible == false, "result gone after the delay")
+
+-- A finished result stays on its player, not on the token: after a roster
+-- change the header hands the cell the same token, now someone else's.
+units.raid1.ready = "ready"
+events.READY_CHECK()
+timers = {}
+events.READY_CHECK_FINISHED()
+badgeCell:SetAttribute("unit", "raid1")
+check(badge.visible and badge.atlas == "UI-LFG-ReadyMark-Raid", "same player keeps the result")
+units.raid1.guid = "Player-other"
+badgeCell:SetAttribute("unit", "raid1")
+check(badge.visible == false, "another player on the token doesn't get the result")
+timers[1]()
+units.raid1.ready, units.raid1.guid = nil, nil
 
 units.raid1.rez = true
 events.INCOMING_RESURRECT_CHANGED()

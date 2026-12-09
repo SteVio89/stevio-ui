@@ -227,12 +227,17 @@ local function UpdateStatusIcon(cell)
 	end
 end
 
--- The answer is read while the check runs and kept while its result shows.
+-- The answer is read while the check runs and kept while its result shows,
+-- but only on the player who gave it: the cell's token may now be someone
+-- else's (see OnAttributeChanged). An unreadable GUID matches nothing, so the
+-- answer is dropped rather than shown on the wrong player.
 local function UpdateStatus(cell)
 	if readyCheck == "active" then
 		cell.readyStatus = Readable(GetReadyCheckStatus(cell.unit))
-	elseif not readyCheck then
+		cell.readyGUID = Readable(UnitGUID(cell.unit))
+	elseif not readyCheck or cell.readyGUID == nil or cell.readyGUID ~= Readable(UnitGUID(cell.unit)) then
 		cell.readyStatus = nil
+		cell.readyGUID = nil
 	end
 	UpdateStatusIcon(cell)
 end
@@ -394,6 +399,7 @@ local function SetUnit(cell, unit)
 	cell.unit = unit
 	-- A finished check's result belongs to the previous unit.
 	cell.readyStatus = nil
+	cell.readyGUID = nil
 	cell:UnregisterAllEvents()
 	if not unit then
 		cell.nameText:SetText("")
