@@ -33,4 +33,14 @@ check(Taxi.PanelHeight(3, 18, 6, 500) == 66, "short list")
 check(Taxi.PanelHeight(50, 18, 6, 500) == 500, "long list capped at the map")
 check(Taxi.PanelHeight(50, 18, 6, nil) == 912, "no cap")
 
+-- The flight map pin of a node.
+local pins = { {}, { taxiNodeData = { slotIndex = 3 } }, { taxiNodeData = { slotIndex = 7 } } }
+-- Like the map's pin pools: pins are the keys of pairs().
+local active = {}
+for _, pin in ipairs(pins) do
+	active[pin] = true
+end
+check(Taxi.FindPin(7, pairs(active)) == pins[3], "pin of node 7")
+check(Taxi.FindPin(4, pairs(active)) == nil, "no pin for node 4")
+
 print("taxi tests passed")

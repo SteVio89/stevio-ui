@@ -490,3 +490,7 @@ Written without a client to test in; everything below needs a check.
   delivery letters, and stops by itself. The line counts down and
   disappears. Closing the mailbox mid-run stops it. Turning inbox pages
   updates the line.
+- Flight list: hovering a destination highlights its node on Blizzard's
+  flight map (route lines, the node's tooltip), on both the newer flight map
+  and the old taxi map; leaving the row or closing the map clears it. No
+  Lua error or taint message when flying afterwards.

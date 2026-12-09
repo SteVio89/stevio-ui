@@ -5,7 +5,9 @@ local Taxi = ns.RegisterModule("taxi", {})
 
 -- Reachable destinations as a compact list sorted by name next to Blizzard's
 -- flight map; the map stays for orientation. The list is one of Blizzard's
--- scroll boxes, so it scrolls once it is taller than the map.
+-- scroll boxes, so it scrolls once it is taller than the map. Hovering a row
+-- hovers its node on the map too: Blizzard then draws the route there and
+-- shows the node's tooltip.
 
 local panel, scrollBox
 
@@ -22,6 +24,57 @@ local function GetMapFrame()
 	end
 	if TaxiFrame and TaxiFrame:IsShown() then
 		return TaxiFrame
+	end
+end
+
+-- Testable without the game: the flight map pin of taxi node `index` among
+-- the pins the generic for iterator `...` returns (each has
+-- taxiNodeData.slotIndex), or nil.
+function Taxi.FindPin(index, ...)
+	for pin in ... do
+		if pin.taxiNodeData and pin.taxiNodeData.slotIndex == index then
+			return pin
+		end
+	end
+end
+
+-- The node on Blizzard's map as { Enter, Leave } calls of its own hover, or
+-- nil when the open map has none for it. The newer flight map (FlightMapFrame)
+-- has a pin per node, the older taxi map (TaxiFrame) a button "TaxiButton<n>".
+local function MapNode(index)
+	if FlightMapFrame and FlightMapFrame:IsShown() then
+		local pin = Taxi.FindPin(index, FlightMapFrame:EnumeratePinsByTemplate("FlightMap_FlightPointPinTemplate"))
+		if pin then
+			return function()
+				pin:OnMouseEnter()
+			end, function()
+				pin:OnMouseLeave()
+			end
+		end
+	elseif TaxiFrame and TaxiFrame:IsShown() and TaxiNodeOnButtonEnter then
+		local button = _G["TaxiButton" .. index]
+		if button and button:IsShown() then
+			return function()
+				TaxiNodeOnButtonEnter(button)
+			end, function()
+				TaxiNodeOnButtonLeave(button)
+			end
+		end
+	end
+end
+
+local function OnRowEnter(row)
+	local enter, leave = MapNode(row.nodeIndex)
+	if enter then
+		enter()
+		row.leaveMap = leave
+	end
+end
+
+local function OnRowLeave(row)
+	if row.leaveMap then
+		row.leaveMap()
+		row.leaveMap = nil
 	end
 end
 
@@ -68,6 +121,8 @@ local function InitRow(row, node)
 		row.cost:SetPoint("RIGHT", -4, 0)
 		row.name:SetPoint("RIGHT", row.cost, "LEFT", -6, 0)
 		row:SetScript("OnClick", TakeNode)
+		row:SetScript("OnEnter", OnRowEnter)
+		row:SetScript("OnLeave", OnRowLeave)
 	end
 	row.nodeIndex = node.index
 	row.name:SetText(node.name)

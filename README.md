@@ -50,7 +50,8 @@ until it is needed, and as much as possible can be done from the keyboard.
   on its cell with a thinner, dimmer border.
 - **Flight list** – flight masters get a list of the reachable destinations
   next to the map, sorted by name with their cost (none for free flights);
-  click one to fly there. A list taller than the map scrolls.
+  click one to fly there. Hovering one highlights it on the map with its
+  route, as hovering it there does. A list taller than the map scrolls.
 - **Group finder** – searching by hand in Blizzard's group browser (search
   button, category, activity reset, an activity group in the activity
   dropdown) finds groups of all languages, not only
