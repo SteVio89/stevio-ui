@@ -460,18 +460,6 @@ function Store:ForgetPending(text)
 	end
 end
 
--- Battle.net names (|K...|k) only hold within a session and may name someone
--- else after a relog; lines saved with one get `name` in its place.
-function Store:ForgetRealIDNames(name)
-	for _, channel in pairs(self.db.channels) do
-		for _, entry in ipairs(channel.messages) do
-			if type(entry.text) == "string" and entry.text:find("|K", 1, true) then
-				entry.text = entry.text:gsub("|K.-|k", name)
-			end
-		end
-	end
-end
-
 -- Messages that couldn't be read (secret) still count as unread.
 function Store:AddUnreadOnly(key, opts, time, inMain)
 	local channel = self:Ensure(key, opts)

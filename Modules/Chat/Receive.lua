@@ -115,7 +115,7 @@ local function Read(event, now, text, sender, ...)
 	local chatType = event:sub(10)
 	if def.format then
 		if not secret then
-			text = C.FormatLine(def, chatType, text, sender, channelName, otherPlayer, channelIndex, bnetID)
+			text = C.FormatLine(def, chatType, text, sender, channelName, otherPlayer, channelIndex)
 			if not text then
 				return -- a notice that isn't shown as text
 			end

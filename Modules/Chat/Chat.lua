@@ -291,9 +291,6 @@ function Chat:OnEnable()
 			channel.bnetID = nil
 		end
 	end
-	-- Battle.net notices were saved with the session's Real ID name before
-	-- they named friends by BattleTag.
-	C.store:ForgetRealIDNames(ns.ChatHistory.BATTLE_NET_LABEL)
 	-- Turned off, Main keeps its history until deleted with `x`.
 	if config.main.enabled then
 		C.store:Ensure(config.main.key, config.main)

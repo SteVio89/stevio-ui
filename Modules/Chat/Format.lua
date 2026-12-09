@@ -7,9 +7,8 @@ local History = ns.ChatHistory
 -- achievements, ...) are stored as one finished line, worded like Blizzard's
 -- chat words them. `def.format` in config.events names the formatter.
 -- Each gets the chat type (event name without CHAT_MSG_), the message text,
--- the sender, the channel arguments, the channel definition and the
--- Battle.net account id; it returns the line, or nil when the message isn't
--- shown at all.
+-- the sender and the channel arguments; it returns the line, or nil when the
+-- message isn't shown at all.
 
 local formatters = {}
 C.formatters = formatters -- for the tests
@@ -127,34 +126,21 @@ function formatters.noticeUser(_, token, sender, channelName, otherPlayer, chann
 	return format(template, channelIndex, channelName, sender)
 end
 
--- The sender of Battle.net notices is the friend's Real ID name (|K...|k),
--- which only holds within a session: a saved line would name someone else
--- after a relog. They are named by BattleTag instead, as their whisper
--- channels are (History.Route), or neutrally when that can't be looked up.
-local function BattleNetName(bnetID)
-	local info = bnetID and not issecretvalue(bnetID) and C_BattleNet.GetAccountInfoByID(bnetID)
-	local battleTag = info and info.battleTag
-	if type(battleTag) == "string" and battleTag ~= "" then
-		return History.BattleTagName(battleTag)
-	end
-	return History.BATTLE_NET_LABEL
-end
-
--- Battle.net notices arrive as a token (e.g. "FRIEND_ONLINE") plus the friend;
--- Blizzard's text for it is a global. Only the tokens listed in `def.toast`
--- are shown, others (requests, pending) take different arguments.
-function formatters.toast(_, token, _, _, _, _, def, bnetID)
+-- Battle.net notices arrive as a token (e.g. "FRIEND_ONLINE") plus the friend's
+-- name; Blizzard's text for it is a global. Only the tokens listed in
+-- `def.toast` are shown, others (requests, pending) take different arguments.
+function formatters.toast(_, token, sender, _, _, _, def)
 	local template = def.toast[token] and _G["BN_INLINE_TOAST_" .. token]
-	return template and format(template, BattleNetName(bnetID))
+	return template and format(template, sender)
 end
 
-function formatters.broadcast(_, text, _, _, _, _, _, bnetID)
+function formatters.broadcast(_, text, sender)
 	if text == "" then
 		return nil
 	end
 	-- Cleaned up like Blizzard's chat does, so a broadcast stays on one line.
 	text = RemoveNewlines((RemoveExtraSpaces(text)))
-	return format(BN_INLINE_TOAST_BROADCAST, "[" .. BattleNetName(bnetID) .. "]", text)
+	return format(BN_INLINE_TOAST_BROADCAST, "[" .. sender .. "]", text)
 end
 
 function formatters.broadcastInform(_, text)
@@ -166,9 +152,9 @@ end
 
 -- Returns the finished line for a message of `def`, or nil when it isn't shown.
 -- A formatter failing (a missing global string) falls back to the raw text.
-function C.FormatLine(def, chatType, text, sender, channelName, otherPlayer, channelIndex, bnetID)
+function C.FormatLine(def, chatType, text, sender, channelName, otherPlayer, channelIndex)
 	local formatter = formatters[def.format]
-	local ok, line = pcall(formatter, chatType, text, sender, channelName, otherPlayer, channelIndex, def, bnetID)
+	local ok, line = pcall(formatter, chatType, text, sender, channelName, otherPlayer, channelIndex, def)
 	if not ok then
 		return text
 	end
