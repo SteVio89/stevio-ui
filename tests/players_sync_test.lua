@@ -405,6 +405,17 @@ check(#MenuEntries("MENU_UNIT_PARTY", { unit = "party1" }) == 0, "not for an NPC
 _G.UnitIsPlayer = function(unit)
 	return UnitExists(unit)
 end
+-- On restricted maps UnitIsUnit can be secret; the menu still works.
+local unitIsUnit = _G.UnitIsUnit
+_G.UnitIsUnit = function(a, b)
+	return fake.Secret(a == b)
+end
+check(#MenuEntries("MENU_UNIT_PARTY", { unit = "party1" }) == 1, "entry while UnitIsUnit is secret")
+check(#MenuEntries("MENU_UNIT_PLAYER", { unit = "player" }) == 0, "not for yourself while UnitIsUnit is secret")
+_G.UnitIsUnit = unitIsUnit
+_G.UnitIsPlayer = function(unit)
+	return UnitExists(unit)
+end
 entries = MenuEntries("MENU_UNIT_FRIEND", { name = "Ivy", surname = "Stone" })
 entries[1].onClick()
 check(opened[2] == "Ivy-Stone", "a friend by name and surname")

@@ -492,10 +492,12 @@ local function MenuPlayerKey(contextData)
 	local unit = contextData and contextData.unit
 	if unit and not issecretvalue(unit) then
 		local isPlayer = UnitIsPlayer(unit)
-		if issecretvalue(isPlayer) or not isPlayer or UnitIsUnit(unit, "player") then
+		if issecretvalue(isPlayer) or not isPlayer then
 			return nil
 		end
-		return UnitKey(unit)
+		-- Names, not UnitIsUnit: that comparison can be secret.
+		local key = UnitKey(unit)
+		return key ~= UnitKey("player") and key or nil
 	end
 	-- Without a unit (friends, guild) the menu split the name into name and
 	-- surname, the part UnitName gives as its second value.
