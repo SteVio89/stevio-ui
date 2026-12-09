@@ -10,10 +10,7 @@ ns.NotesWidgets = W
 local config = ns.config.notes
 local colors = config.colors
 
-function W.ClassColored(name, class)
-	local color = class and C_ClassColor.GetClassColor(class)
-	return color and color:WrapTextInColorCode(name) or name
-end
+W.ClassColored = ns.ClassColored
 
 function W.Date(time)
 	return time and ns.FormatDate(time, true) or ""

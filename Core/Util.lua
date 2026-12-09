@@ -459,6 +459,29 @@ function ns.UnitHealthColor(unit)
 	return UnitSelectionColor(unit)
 end
 
+-- A name in its class color; a class that is unknown or secret (chat
+-- lockdown) leaves it plain, as secrets must not even be tested.
+function ns.ClassColored(name, class)
+	local color = not issecretvalue(class) and class and C_ClassColor.GetClassColor(class)
+	return color and color:WrapTextInColorCode(name) or name
+end
+
+-- Red, green and blue of an item: its quality's color (Blizzard's, which
+-- follows the player's color overrides), else the link's own color, else white.
+function ns.ItemColor(link, quality)
+	if quality then
+		local r, g, b = C_Item.GetItemQualityColor(quality)
+		if r then
+			return r, g, b
+		end
+	end
+	local hex = ns.LinkColor(link)
+	if hex then
+		return ns.HexToRGB(hex)
+	end
+	return 1, 1, 1
+end
+
 function ns.UnitPowerColor(unit)
 	local powerType, powerToken, altR, altG, altB = UnitPowerType(unit)
 	local color = PowerBarColor[powerToken] or PowerBarColor[powerType]

@@ -46,13 +46,10 @@ local function Known(value)
 	return not issecretvalue(value) and value
 end
 
-function Cards.ClassColored(name, class)
-	local color = Known(class) and C_ClassColor.GetClassColor(class)
-	return color and color:WrapTextInColorCode(name) or name
-end
+Cards.ClassColored = ns.ClassColored
 
 local function QualityColor(quality)
-	if Known(quality) and C_Item.GetItemQualityColor then
+	if Known(quality) then
 		local r, g, b = C_Item.GetItemQualityColor(quality)
 		if r then
 			return { r, g, b }
