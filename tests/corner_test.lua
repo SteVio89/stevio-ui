@@ -44,12 +44,60 @@ local function EndCombat()
 	end
 end
 
+-- The secure toggle button the corner key clicks: its snippet runs as the
+-- restricted environment would (attributes, the toolbar hidden in combat
+-- too), then the hooked OnClick.
+local toggle, overrides, bindingHandler
+local bindingKeys = { "," }
+_G.GetBindingKey = function()
+	return unpack(bindingKeys)
+end
+_G.ClearOverrideBindings = function()
+	overrides = {}
+end
+_G.SetOverrideBindingClick = function(_, _, key, name)
+	overrides[key] = name
+end
+_G.CreateFrame = function(_, name)
+	toggle = { name = name, attributes = {}, refs = {}, hooks = {} }
+	function toggle:GetName()
+		return self.name
+	end
+	function toggle:SetAttribute(key, value)
+		self.attributes[key] = value
+	end
+	function toggle:GetAttribute(key)
+		return self.attributes[key]
+	end
+	function toggle:SetFrameRef(key, frame)
+		self.refs[key] = frame
+	end
+	function toggle:HookScript(_, hook)
+		self.hooks[#self.hooks + 1] = hook
+	end
+	function toggle:Click()
+		local hidden = not self.attributes.cornerHidden
+		self.attributes.cornerHidden = hidden
+		self.refs.markBar.shown = not hidden
+		for _, hook in ipairs(self.hooks) do
+			hook(self)
+		end
+	end
+	return toggle
+end
+
 -- A fresh session: the module loaded and enabled with the saved state.
 local function Session(state)
 	_G.Minimap, _G.StevioUI_MarkBar, _G.MicroMenu = Frame(false), Frame(true), Frame(false)
 	_G.StevioUIState = state
+	toggle, overrides = nil, {}
 	local module
 	local ns = {
+		RegisterEvent = function(event, handler)
+			if event == "UPDATE_BINDINGS" then
+				bindingHandler = handler
+			end
+		end,
 		RegisterModule = function(_, m)
 			module = m
 			return m
@@ -108,6 +156,36 @@ check(not Minimap.shown and not MicroMenu.shown, "unprotected frames hide in com
 check(StevioUI_MarkBar.shown and StevioUI_MarkBar.alpha == 0, "toolbar only invisible in combat")
 EndCombat()
 check(AllShown(false), "toolbar hides after combat")
+
+-- The corner key clicks the secure toggle, which hides the toolbar in
+-- combat too (no clickable invisible marks).
+ns, module = Session({ consented = true })
+module:OnEnable()
+check(toggle and toggle.refs.markBar == StevioUI_MarkBar, "toggle knows the toolbar")
+check(overrides[","] == "StevioUI_CornerToggle", "the corner key clicks the toggle")
+inCombat = true
+toggle:Click()
+check(not StevioUI_MarkBar.shown and StevioUI_MarkBar.alpha == 0, "toolbar really hidden in combat")
+check(not Minimap.shown and not MicroMenu.shown and StevioUIState.cornerHidden == true, "the rest follows")
+toggle:Click()
+check(StevioUI_MarkBar.shown and StevioUI_MarkBar.alpha == 1 and Minimap.shown, "shown again in combat")
+EndCombat()
+check(AllShown(true) and StevioUIState.cornerHidden == nil, "shown after combat")
+
+-- The key path without the toggle keeps the toggle's state in step.
+ns.ToggleCorner()
+check(toggle.attributes.cornerHidden == true, "toggle follows a hide by the binding")
+toggle:Click()
+check(AllShown(true), "the next click shows the corner")
+
+-- Rebound keys follow; an unchanged binding isn't set again.
+bindingKeys = { "F5", "SHIFT-F5" }
+bindingHandler()
+check(overrides[","] == nil and overrides["F5"] and overrides["SHIFT-F5"], "new keys bound")
+overrides["F5"] = "changed"
+bindingHandler()
+check(overrides["F5"] == "changed", "unchanged keys not bound again")
+bindingKeys = { "," }
 
 -- Without the marks module the rest still toggles.
 ns, module = Session({ consented = true })
