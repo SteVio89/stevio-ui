@@ -419,8 +419,10 @@ Left out on purpose:
   shows the normal loot window, nothing is taken.
 - Full bags, a bind-on-pickup confirmation or locked master loot: the window
   appears after `revealDelay` with what is left.
-- The hidden window stays invisible (Blizzard's open fade is stopped) and
-  doesn't catch clicks until it appears.
+- The hidden window stays invisible (Blizzard's open fade is stopped, its
+  close fade starts at alpha 0) and its item rows and close button don't
+  catch clicks until it appears; the scroll bar (only with more rows than
+  fit) is not covered. After it closes, the next loot window opens normally.
 - Two corpses looted quickly one after the other (well within `revealDelay`)
   are both emptied at once.
 - Fishing, mining, herbalism and skinning loot the same way.
