@@ -67,6 +67,11 @@ function C.RenderMessages(channel)
 	if not channel then
 		return
 	end
+	-- Room for every stored line and a date line before each: a heading's
+	-- view (#78) holds the lines of all its channels, also those that arrive
+	-- while it is open.
+	local channels = channel.members and math.max(1, #channel.members) or 1
+	messages:SetMaxLines(channels * config.historyLimit * 2)
 	local previous
 	for _, entry in ipairs(channel.messages) do
 		C.ShowEntry(channel, previous, entry)
@@ -375,13 +380,8 @@ local function CreateMessages(frame)
 	lines:SetPoint("BOTTOMRIGHT", ui.input, "TOPRIGHT", 0, config.inputClipGap)
 	messages:EnableMouseWheel(true)
 	messages:SetScript("OnMouseWheel", function(self, delta)
-		for _ = 1, config.scrollStep do
-			if delta > 0 then
-				self:ScrollUp()
-			else
-				self:ScrollDown()
-			end
-		end
+		-- Wheel up (delta > 0) scrolls back, like ScrollUp.
+		self:ScrollByAmount(delta * config.scrollStep)
 	end)
 	messages:SetHyperlinksEnabled(true)
 	-- A click on a channel tag in Main writes to that channel, in a heading's
