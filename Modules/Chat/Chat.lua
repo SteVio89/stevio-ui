@@ -262,6 +262,21 @@ function ns.PreviousChatChannel()
 	C.CycleChannel(-1)
 end
 
+-- The chat's width is a share of the screen (`widthFraction`), which a
+-- change of UI scale or window size changes; the copy view follows the
+-- message area by itself. Blizzard's own (invisible) chat window keeps the
+-- size written into the Edit Mode layout at login.
+function C.ApplyWidth()
+	local width = C.ChatWidth()
+	C.ui.frame:SetWidth(width)
+	C.SetPreviewWidth(width)
+end
+
+local function ApplyWidthSoon()
+	-- A frame later, once UIParent has its new size (as in Notch.lua).
+	C_Timer.After(0, C.ApplyWidth)
+end
+
 function Chat:OnEnable()
 	StevioUIChatHistory = StevioUIChatHistory or {}
 	C.store = ns.ChatHistory.New(StevioUIChatHistory, config.historyLimit, config.main.enabled)
@@ -290,6 +305,8 @@ function Chat:OnEnable()
 		ns.RegisterEvent(event, C.OnChatMessage)
 	end
 	hooksecurefunc("print", C.OnPrint)
+	ns.RegisterEvent("UI_SCALE_CHANGED", ApplyWidthSoon)
+	ns.RegisterEvent("DISPLAY_SIZE_CHANGED", ApplyWidthSoon)
 
 	C.SetupBlizzardChat()
 	C.SetupInput()
