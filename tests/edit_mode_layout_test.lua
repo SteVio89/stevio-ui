@@ -1,7 +1,7 @@
 -- Run with: lua tests/edit_mode_layout_test.lua  (from the repo root)
 -- Core/EditModeLayout.lua against a fake C_EditMode: when the layout is
 -- applied, how it is saved, the layout limit and the callbacks afterwards.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 _G.Enum = {
 	EditModeLayoutType = { Preset = 0, Account = 1, Character = 2 },
@@ -78,9 +78,7 @@ local function Load(saved, initialized)
 		UnregisterEvent = function(event)
 			handlers[event] = nil
 		end,
-		RunAfterCombat = function(fn)
-			fn()
-		end,
+		RunAfterCombat = fake.Combat().RunAfterCombat,
 		SafeCall = function(fn, ...)
 			return pcall(fn, ...)
 		end,

@@ -3,7 +3,7 @@
 -- target changes), with faked frames. The restricted snippets themselves are
 -- covered by tests/keyboard_healing_test.lua; here the fake SecureHandlerExecute
 -- only reads the position it is given and parents the cursor like UPDATE_CURSOR.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local MAX_GROUPS, UNITS_PER_GROUP = 8, 5
 
@@ -113,7 +113,8 @@ local function NextFrame()
 end
 
 local events, module = {}, nil
-local inCombat, queued = false, {}
+local combat = fake.Combat()
+_G.InCombatLockdown = combat.InCombatLockdown
 local ns = {
 	MAX_GROUPS = MAX_GROUPS,
 	UNITS_PER_GROUP = UNITS_PER_GROUP,
@@ -126,13 +127,7 @@ local ns = {
 	RegisterEvent = function(event, handler)
 		events[event] = handler
 	end,
-	RunAfterCombat = function(fn)
-		if inCombat then
-			queued[fn] = true
-		else
-			fn()
-		end
-	end,
+	RunAfterCombat = combat.RunAfterCombat,
 	CreateBorder = function()
 		return Frame()
 	end,
@@ -149,13 +144,6 @@ loadAddonFile("Modules/KeyboardHealing/KeyboardHealing.lua", ns)
 
 local function At(g, s)
 	return placed[1] == g and placed[2] == s
-end
-local function LeaveCombat()
-	inCombat = false
-	for fn in pairs(queued) do
-		fn()
-	end
-	queued = {}
 end
 
 -- At login the cursor starts on the player's cell.
@@ -192,11 +180,11 @@ events.PLAYER_TARGET_CHANGED()
 check(At(1, 5), "follows a member targeted another way")
 
 -- In combat it can't move; it catches up once combat ends.
-inCombat = true
+combat.active = true
 units.target = "3-1"
 events.PLAYER_TARGET_CHANGED()
 check(At(1, 5), "doesn't move in combat")
-LeaveCombat()
+combat.End()
 check(At(3, 1), "moves after combat")
 
 -- Its cell is gone and the target isn't in the group: back to the player.

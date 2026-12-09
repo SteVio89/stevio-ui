@@ -24,31 +24,10 @@ local function Frame(protected)
 	return frame
 end
 
-local inCombat, queued = false, {}
-_G.InCombatLockdown = function()
-	return inCombat
-end
-local function EndCombat()
-	inCombat = false
-	local pending = queued
-	queued = {}
-	for _, fn in ipairs(pending) do
-		fn()
-	end
-end
+local combat = fake.Combat()
+_G.InCombatLockdown = combat.InCombatLockdown
 local ns = {
-	RunAfterCombat = function(fn)
-		if inCombat then
-			for _, queuedFn in ipairs(queued) do
-				if queuedFn == fn then
-					return
-				end
-			end
-			queued[#queued + 1] = fn
-		else
-			fn()
-		end
-	end,
+	RunAfterCombat = combat.RunAfterCombat,
 }
 loadAddonFile("Core/Visibility.lua", ns)
 
@@ -66,11 +45,11 @@ check(controller:IsHidden(), "remembered")
 -- In combat with immediate: the unprotected frame at once, the protected one
 -- by alpha and after combat.
 controller:SetHidden(false)
-inCombat = true
+combat.active = true
 controller:SetHidden(true)
 check(not plain.shown and plain.alpha == 0, "unprotected hidden in combat")
 check(secure.shown and secure.alpha == 0, "protected only faded in combat")
-EndCombat()
+combat.End()
 check(not secure.shown, "protected hidden after combat")
 print("immediate ok")
 
@@ -87,10 +66,10 @@ print("reassert ok")
 -- Without immediate, every frame waits for the end of combat.
 local other = Frame(false)
 controller = ns.ManageShown({ other })
-inCombat = true
+combat.active = true
 controller:SetHidden(true)
 check(other.shown and other.alpha == 0, "waits in combat")
-EndCombat()
+combat.End()
 check(not other.shown, "hidden after combat")
 print("deferred ok")
 

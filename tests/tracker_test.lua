@@ -1,7 +1,7 @@
 -- Run with: lua tests/tracker_test.lua  (from the repo root)
 -- The objective tracker toggle: alpha at once, the real Show/Hide only out of
 -- combat and only once our Edit Mode layout is in place.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local function Noop() end
 
@@ -33,7 +33,8 @@ _G.Enum = {
 	EditModeObjectiveTrackerSetting = { Height = 0 },
 }
 
-local inCombat, queued = false, {}
+local combat = fake.Combat()
+_G.InCombatLockdown = combat.InCombatLockdown
 local layoutCallbacks = {}
 local editModeSettings, module
 local ns = {
@@ -63,25 +64,11 @@ local ns = {
 		}
 	end,
 	CreateBorder = Noop,
-	RunAfterCombat = function(fn)
-		if inCombat then
-			queued[#queued + 1] = fn
-		else
-			fn()
-		end
-	end,
+	RunAfterCombat = combat.RunAfterCombat,
 	OnEditModeLayoutApplied = function(fn)
 		layoutCallbacks[#layoutCallbacks + 1] = fn
 	end,
 }
-local function EndCombat()
-	inCombat = false
-	local due = queued
-	queued = {}
-	for _, fn in ipairs(due) do
-		fn()
-	end
-end
 loadAddonFile("Core/Visibility.lua", ns)
 loadAddonFile("Modules/Tracker/Tracker.lua", ns)
 
@@ -115,10 +102,10 @@ check(not tracker.shown and tracker.alpha == 0, "re-shown by Blizzard is hidden 
 
 -- In combat: alpha now, Show/Hide after combat.
 ns.ToggleTracker()
-inCombat = true
+combat.active = true
 ns.ToggleTracker()
 check(tracker.alpha == 0 and tracker.shown, "in combat only invisible")
-EndCombat()
+combat.End()
 check(not tracker.shown, "hidden after combat")
 print("toggle ok")
 

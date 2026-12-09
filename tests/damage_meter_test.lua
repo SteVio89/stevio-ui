@@ -9,19 +9,8 @@ _G.Clamp = function(value, min, max)
 	return math.max(min, math.min(max, value))
 end
 
-local inCombat = false
-_G.InCombatLockdown = function()
-	return inCombat
-end
-local queued = {}
-local function EndCombat()
-	inCombat = false
-	local pending = queued
-	queued = {}
-	for _, fn in ipairs(pending) do
-		fn()
-	end
-end
+local combat = fake.Combat()
+_G.InCombatLockdown = combat.InCombatLockdown
 
 -- Blizzard_DamageMeter's addon loading: either before ours or later.
 local meterLoaded, onMeterLoaded = true, nil
@@ -169,13 +158,7 @@ local function Session(meter, options, chatOptions)
 		OnChatVisibility = function(fn)
 			listener = fn
 		end,
-		RunAfterCombat = function(fn)
-			if inCombat then
-				queued[#queued + 1] = fn
-			else
-				fn()
-			end
-		end,
+		RunAfterCombat = combat.RunAfterCombat,
 	}
 	loadAddonFile("Modules/DamageMeter/DamageMeter.lua", ns)
 	module:OnEnable()
@@ -225,14 +208,14 @@ check(meter.shown, "hideWithChat off keeps the meter")
 meter = Frame()
 SetChatHidden = Session(meter)
 SetChatHidden(false)
-inCombat = true
+combat.active = true
 SetChatHidden(true)
-check(not meter.shown and #queued == 0, "meter hides at once in combat")
+check(not meter.shown and #combat.queue == 0, "meter hides at once in combat")
 meter:UpdateShownState()
 check(not meter.shown, "Blizzard's show on entering combat is undone at once")
 SetChatHidden(false)
-check(meter.shown and #queued == 0, "meter shows at once in combat")
-EndCombat()
+check(meter.shown and #combat.queue == 0, "meter shows at once in combat")
+combat.End()
 
 -- Back with the chat, it follows Blizzard's rules, not just the chat (#169):
 -- "in combat" visibility and the chat shown again after the fight.
@@ -246,10 +229,10 @@ check(not meter.shown, "meter Blizzard doesn't want stays hidden with the chat")
 -- A protected meter waits for the end of combat.
 meter = Frame(true)
 SetChatHidden = Session(meter)
-inCombat = true
+combat.active = true
 SetChatHidden(true)
-check(meter.shown and #queued == 1, "protected meter waits in combat")
-EndCombat()
+check(meter.shown and #combat.queue == 1, "protected meter waits in combat")
+combat.End()
 check(not meter.shown, "and hides after combat")
 
 -- Edit Mode shows the meter while the chat is hidden, and leaving it hides

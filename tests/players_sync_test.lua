@@ -80,7 +80,8 @@ _G.TooltipDataProcessor = { AddTooltipPostCall = function() end }
 _G.Enum = { TooltipDataType = { Unit = 2 } }
 
 local handlers, module, command = {}, nil, nil
-local inCombat, afterCombat = false, {}
+local combat = fake.Combat()
+_G.InCombatLockdown = combat.InCombatLockdown
 local popups, printed, opened = {}, {}, {}
 local ns = {
 	config = {},
@@ -95,13 +96,7 @@ local ns = {
 	RegisterModuleCommand = function(_, _, handler)
 		command = handler
 	end,
-	RunAfterCombat = function(fn)
-		if inCombat then
-			afterCombat[#afterCombat + 1] = fn
-		else
-			fn()
-		end
-	end,
+	RunAfterCombat = combat.RunAfterCombat,
 	RegisterEvent = function(event, handler)
 		handlers[event] = handler
 	end,
@@ -176,13 +171,11 @@ print("roster ok")
 inGroup, party, popups = true, { { name = "Lou", role = "HEALER" }, { name = "Kim", role = "TANK" } }, {}
 now = 1310 + 400
 Fire("GROUP_ROSTER_UPDATE")
-inCombat, inGroup, party = true, false, {}
+combat.active, inGroup, party = true, false, {}
 now = 1800
 Fire("GROUP_ROSTER_UPDATE")
-check(#popups == 0 and #afterCombat == 1, "no popup in combat")
-inCombat = false
-afterCombat[1]()
-afterCombat = {}
+check(#popups == 0 and #combat.queue == 1, "no popup in combat")
+combat.End()
 check(#popups == 1 and #popups[1] == 2, "shown after the fight")
 popups = {}
 -- Without popupAfterGroup nothing is offered.

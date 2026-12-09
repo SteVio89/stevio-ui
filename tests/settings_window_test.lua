@@ -283,9 +283,7 @@ local ns = {
 	SafeCall = function(fn, ...)
 		return true, fn(...)
 	end,
-	RunAfterCombat = function(fn)
-		fn()
-	end,
+	RunAfterCombat = fake.Combat().RunAfterCombat,
 	ApplyOverridesNow = function() end,
 	KnownCVarName = function(name)
 		return name

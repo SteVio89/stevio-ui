@@ -23,19 +23,8 @@ local function Frame(protected)
 	return frame
 end
 
-local inCombat = false
-_G.InCombatLockdown = function()
-	return inCombat
-end
-local queued = {}
-local function EndCombat()
-	inCombat = false
-	local pending = queued
-	queued = {}
-	for _, fn in ipairs(pending) do
-		fn()
-	end
-end
+local combat = fake.Combat()
+_G.InCombatLockdown = combat.InCombatLockdown
 
 -- The secure toggle button the corner key clicks: its snippet runs as the
 -- restricted environment would (attributes, the toolbar hidden in combat
@@ -95,13 +84,7 @@ local function Session(state)
 			module = m
 			return m
 		end,
-		RunAfterCombat = function(fn)
-			if inCombat then
-				queued[#queued + 1] = fn
-			else
-				fn()
-			end
-		end,
+		RunAfterCombat = combat.RunAfterCombat,
 	}
 	loadAddonFile("Core/Visibility.lua", ns)
 	loadAddonFile("Modules/Corner/Corner.lua", ns)
@@ -143,11 +126,11 @@ check(AllShown(false), "hidden state restored at login")
 
 -- In combat the protected toolbar only turns invisible until combat ends.
 ns.ToggleCorner()
-inCombat = true
+combat.active = true
 ns.ToggleCorner()
 check(not Minimap.shown and not MicroMenu.shown, "unprotected frames hide in combat")
 check(StevioUI_MarkBar.shown and StevioUI_MarkBar.alpha == 0, "toolbar only invisible in combat")
-EndCombat()
+combat.End()
 check(AllShown(false), "toolbar hides after combat")
 
 -- The corner key clicks the secure toggle, which hides the toolbar in
@@ -156,13 +139,13 @@ ns, module = Session({ consented = true })
 module:OnEnable()
 check(toggle and toggle.refs.markBar == StevioUI_MarkBar, "toggle knows the toolbar")
 check(overrides[","] == "StevioUI_CornerToggle", "the corner key clicks the toggle")
-inCombat = true
+combat.active = true
 toggle:Click()
 check(not StevioUI_MarkBar.shown and StevioUI_MarkBar.alpha == 0, "toolbar really hidden in combat")
 check(not Minimap.shown and not MicroMenu.shown and StevioUIState.cornerHidden == true, "the rest follows")
 toggle:Click()
 check(StevioUI_MarkBar.shown and StevioUI_MarkBar.alpha == 1 and Minimap.shown, "shown again in combat")
-EndCombat()
+combat.End()
 check(AllShown(true) and StevioUIState.cornerHidden == nil, "shown after combat")
 
 -- The key path without the toggle keeps the toggle's state in step.
