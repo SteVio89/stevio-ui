@@ -121,6 +121,7 @@ input line; our own input is gone.
   so pins of other addons can't cover them. Check: mail arrives while the
   corner is hidden, then show it; hide the corner during the icon's
   animation. Unverified which of these was the actual cause.
+
 ### Target buffs (#96)
 - Target another player (and an NPC): all of their buffs show right of the
   group grid, above the row of your own debuffs, in rows of eight growing
