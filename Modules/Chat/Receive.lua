@@ -443,8 +443,12 @@ local lastCaptured
 local SECRET_LINE = {}
 local capturing = false
 
+-- Blizzard's Camelot chat writes its level-up lines (and the stat gains) on
+-- PLAYER_LEVEL_UP; the level-up notice is Notices.lua's (PLAYER_LEVEL_CHANGED).
+local alsoTaken = { PLAYER_LEVEL_UP = true }
+
 local function TakenElsewhere(event)
-	return event:sub(1, 8) == "CHAT_MSG" or C.noticeEvents[event] ~= nil
+	return event:sub(1, 8) == "CHAT_MSG" or C.noticeEvents[event] ~= nil or alsoTaken[event] ~= nil
 end
 
 -- The message of the day is a notice of its own (Notices.lua); Blizzard's

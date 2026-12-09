@@ -368,6 +368,13 @@ do
 	OnEvent("CHAT_MSG_SYSTEM", "Bob has come online.")
 	OnEvent("TIME_PLAYED_MSG", "Total time played: 1 day")
 	check(#system == count + 1, "lines of events taken already aren't taken again")
+	-- The Camelot chat's level-up lines: the notice is Notices.lua's (PLAYER_LEVEL_CHANGED).
+	frame:ConfigEventHandler("PLAYER_LEVEL_UP")
+	frame:AddMessage("Congratulations, you have reached level 10!", 1, 1, 0, 1)
+	frame:AddMessage("You have gained 14 hit points and 20 mana.", 1, 1, 0, 1)
+	frame:AddMessage("Your Stamina increases by 1.", 1, 1, 0, 1)
+	scripts.OnEvent(frame, "PLAYER_LEVEL_UP")
+	check(#system == count + 1, "Blizzard's level-up and stat lines aren't taken")
 	OnEvent("UPDATE_INSTANCE_INFO", "You are not saved to any instances.")
 	check(system[#system].text == "You are not saved to any instances.", "Blizzard's lines without a chat event")
 	frame:AddMessage("Guild Message of the Day: raid at 8")
