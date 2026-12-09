@@ -19,6 +19,14 @@ Symbols.LIST = {
 	{ index = 1, name = { "Star", "Stern" } },
 }
 
+-- The toolbar's width and height for the marks config: the symbols and the
+-- clear button in a row, with the padding around them.
+function Symbols.BarSize(config)
+	local count = #Symbols.LIST + 1
+	return count * config.buttonSize + (count - 1) * config.buttonGap + 2 * config.padding,
+		config.buttonSize + 2 * config.padding
+end
+
 function Symbols.Texture(index)
 	return "Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. index
 end

@@ -240,6 +240,13 @@ local function Derive(layout, defaults, derived)
 	return placed
 end
 
+-- Whether ns.layout[name][field] is still the shipped value, so it may follow
+-- what it depends on (the mark toolbar moving up above the target's auras).
+function ns.IsLayoutShipped(name, field)
+	local defaults = Defaults(name)
+	return Shipped(ns.layout[name][field], defaults and defaults[field])
+end
+
 local Resolve
 
 -- The fields that follow the sizes, by position name.

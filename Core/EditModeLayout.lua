@@ -11,8 +11,16 @@ local Systems = ns.EditModeSystems
 
 local desiredSystems = {}
 
+-- Wishes a module has for a system (its position and settings). Calling it
+-- again for the same system replaces the wish (see ns.UpdateEditModeLayout).
 function ns.SetEditModeSystem(system, systemIndex, layout, settings)
-	desiredSystems[#desiredSystems + 1] = {
+	local index = #desiredSystems + 1
+	for existing, desired in ipairs(desiredSystems) do
+		if desired.system == system and desired.systemIndex == systemIndex then
+			index = existing
+		end
+	end
+	desiredSystems[index] = {
 		system = system,
 		systemIndex = systemIndex,
 		anchorInfo = {
@@ -165,6 +173,16 @@ ns.RegisterEvent("PLAYER_SPECIALIZATION_CHANGED", function(_, unit)
 		ns.RunAfterCombat(Reapply)
 	end
 end)
+
+-- Writes changed wishes (ns.SetEditModeSystem) into the layout once it is in
+-- place, e.g. positions that follow the minimap's size after a UI scale
+-- change; out of combat, as Blizzard then re-places protected frames.
+-- Before that, the first apply picks them up anyway.
+function ns.UpdateEditModeLayout()
+	if layoutDone then
+		ns.RunAfterCombat(Reapply)
+	end
+end
 
 -- Called by Init once all modules have registered their systems.
 function ns.ApplyEditModeLayout()

@@ -63,17 +63,62 @@ local function PlaceQueueButton()
 	button:SetFrameLevel(Minimap:GetFrameLevel() + 5)
 end
 
--- Derived from the layout instead of a fixed size so the map scales with the
--- space right of the target frame, whatever the screen width or UI scale.
-local function GetMapSize()
-	return ns.MinimapGeometry.MapSize(
-		UIParent:GetWidth(),
-		ns.layout.target.x,
-		ns.MinimapGeometry.TargetWidth(ns.config.units.frames),
-		ns.layout.minimap.x,
-		config.gapToTarget,
-		config.sizeScale
+-- The target's aura block, if the unit frames show it.
+local function TargetAuraBlock()
+	local units = ns.config.units
+	if not units or units.enabled == false then
+		return nil
+	end
+	local buffs = units.targetBuffs
+	local perRow, rows = ns.TargetBuffLayout(buffs)
+	return ns.MinimapGeometry.AuraBlock(
+		units.targetAuras,
+		ns.LayoutPosition("targetAuras"),
+		buffs,
+		ns.LayoutPosition("targetBuffs"),
+		rows,
+		perRow
 	)
+end
+
+-- Derived from the layout instead of a fixed size so the map scales with the
+-- space right of the target frame and its auras, whatever the screen width
+-- or UI scale; the mark toolbar on top of it moves up above the target's
+-- auras where it would cover them (unless its position was set in the options).
+local function GetCorner()
+	local marks = ns.config.marks
+	local barWidth, barHeight = ns.MarkSymbols.BarSize(marks)
+	local mapLayout = ns.layout.minimap
+	return ns.MinimapGeometry.Corner(UIParent:GetWidth(), {
+		targetX = ns.LayoutPosition("target").x,
+		targetWidth = ns.MinimapGeometry.TargetWidth(ns.config.units.frames),
+		mapX = mapLayout.x,
+		mapY = mapLayout.y,
+		gap = config.gapToTarget,
+		sizeScale = config.sizeScale,
+		auras = TargetAuraBlock(),
+		barWidth = barWidth,
+		barHeight = barHeight,
+		barY = ns.layout.marks.y,
+		raiseBar = marks.enabled ~= false and ns.IsLayoutShipped("marks", "y"),
+	})
+end
+
+-- The map's size and the mark toolbar's offset above it, as last applied.
+local corner
+
+-- The corner as placed now ({ size, marksY }), for the mark toolbar and the
+-- tooltip position; nil while the module is off.
+function ns.MinimapCorner()
+	return corner
+end
+
+local cornerCallbacks = {}
+
+-- Runs `fn(corner)` whenever the corner changes after it was first placed
+-- (UI scale or window size), out of combat.
+function ns.OnMinimapCornerChanged(fn)
+	cornerCallbacks[#cornerCallbacks + 1] = fn
 end
 
 -- The leave button would sit on the action bars; under the map's lower left
@@ -152,8 +197,40 @@ local function CreateHeader()
 	end
 end
 
+-- A size change needs a forced redraw, otherwise the map keeps rendering at the old size.
+local function RedrawMap()
+	Minimap:SetZoom(Minimap:GetZoom() > 0 and 0 or 1)
+	Minimap:SetZoom(0)
+end
+
+-- A UI scale or window size change makes UIParent narrower or wider in UI
+-- units: the map, the mark toolbar and what Edit Mode places by them follow,
+-- out of combat (the toolbar holds secure buttons and hangs from the map).
+local function UpdateCorner()
+	local size, marksY = GetCorner()
+	if size == corner.size and marksY == corner.marksY then
+		return
+	end
+	corner = { size = size, marksY = marksY }
+	Minimap:SetSize(size, size)
+	RedrawMap()
+	PlaceVehicleLeaveButton(size)
+	for _, fn in ipairs(cornerCallbacks) do
+		ns.SafeCall(fn, corner)
+	end
+	ns.UpdateEditModeLayout()
+end
+
+local function OnScreenChanged()
+	-- UIParent takes its new size a moment later (as for the notch).
+	C_Timer.After(0, function()
+		ns.RunAfterCombat(UpdateCorner)
+	end)
+end
+
 function MinimapModule:OnEnable()
-	local size = GetMapSize()
+	local size, marksY = GetCorner()
+	corner = { size = size, marksY = marksY }
 	Minimap:SetParent(UIParent)
 	Minimap:SetSize(size, size)
 	ns.PinFrame(Minimap, function(frame)
@@ -176,9 +253,9 @@ function MinimapModule:OnEnable()
 	Minimap:EnableMouseWheel(true)
 	Minimap:SetScript("OnMouseWheel", OnMouseWheel)
 
-	-- The size change needs a forced redraw, otherwise the map keeps rendering at the old size.
-	Minimap:SetZoom(Minimap:GetZoom() > 0 and 0 or 1)
-	Minimap:SetZoom(0)
+	RedrawMap()
+	ns.RegisterEvent("UI_SCALE_CHANGED", OnScreenChanged)
+	ns.RegisterEvent("DISPLAY_SIZE_CHANGED", OnScreenChanged)
 
 	KeepNorthUp()
 	ns.RegisterEvent("CVAR_UPDATE", function(_, name)
