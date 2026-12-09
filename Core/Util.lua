@@ -634,9 +634,12 @@ end
 
 -- Sets up a button of Blizzard's secure aura container. This runs once per
 -- button before Blizzard locks it against tainted access while auras are
--- secret, so it is the only place our code may touch it.
-function ns.InitAuraButton(button, size, countSize, borderColor)
-	button:EnableMouse(false)
+-- secret, so it is the only place our code may touch it. With `tooltip` the
+-- button keeps the mouse, so hovering shows Blizzard's aura tooltip (its
+-- secure OnEnter fills it, also with secret values); otherwise clicks pass
+-- through to what is below (a group cell).
+function ns.InitAuraButton(button, size, countSize, borderColor, tooltip)
+	button:EnableMouse(tooltip == true)
 	ns.StyleAuraIcon(button, size, countSize, borderColor)
 	button:SetIcon(button.texture)
 	button:SetDurationCooldown(button.cooldown)
@@ -644,9 +647,9 @@ function ns.InitAuraButton(button, size, countSize, borderColor)
 end
 
 -- An initializeFrame callback for AuraContainer:AddAuraGroup.
-function ns.AuraButtonInitializer(size, countSize, borderColor)
+function ns.AuraButtonInitializer(size, countSize, borderColor, tooltip)
 	return function(button)
-		ns.InitAuraButton(button, size, countSize, borderColor)
+		ns.InitAuraButton(button, size, countSize, borderColor, tooltip)
 	end
 end
 
@@ -662,8 +665,10 @@ end
 -- `options.growth` and then in `options.wrap` (default down). Its calls stay in one fixed order, as the
 -- template may depend on it: `options.place(container)` sizes and anchors it
 -- right after creation, then the setup, the group, the unit (if given) and
--- enabling last. `options`: place, flowAnchor, growth, wrap, key, filter,
--- max, spacing, initializeFrame, unit, and noMouse for display-only icons.
+-- enabling last. `options`: place, flowAnchor, growth, wrap, maxLineSize
+-- (where a row wraps; the container's own size never wraps it), key,
+-- filter, max, spacing (also between rows), initializeFrame, unit, and
+-- noMouse for display-only icons.
 function ns.CreateAuraContainer(parent, options)
 	local container = CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")
 	options.place(container)
@@ -673,13 +678,16 @@ function ns.CreateAuraContainer(parent, options)
 	end
 	container:SetFlowLayoutAnchorPoint(options.flowAnchor)
 	container:SetFlowLayoutGrowthDirection(options.growth, options.wrap or AnchorUtil.FlowDirection.Down)
+	if options.maxLineSize then
+		container:SetFlowLayoutMaximumLineSize(options.maxLineSize)
+	end
 	-- Filters can be edited in the options panel. Blizzard's container asserts
 	-- on an invalid one, which would break the whole cell or frame; with the
 	-- same check first, only this group stays empty and the typo is reported.
 	if ns.IsValidAuraFilter(options.filter) then
 		container:AddAuraGroup(options.key, options.filter, {
 			maxFrameCount = options.max,
-			layout = { elementSpacing = options.spacing },
+			layout = { elementSpacing = options.spacing, lineSpacing = options.spacing },
 			initializeFrame = options.initializeFrame,
 		})
 	else

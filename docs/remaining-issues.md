@@ -126,10 +126,12 @@ input line; our own input is gone.
 - Target another player (and an NPC): all of their buffs show right of the
   group grid, above the row of your own debuffs, in rows of eight growing
   upwards; also in combat, and they change with the target.
-- Unverified: whether Blizzard's `AnchorUtil.FlowDirection` has `Up` here.
-  Without it the buffs stay in one row of eight (no wrapping over the
-  debuffs), so more than eight buffs are cut off. Also check that the rows
-  don't reach the minimap on narrow screens.
+- The rows wrap through the container's line size (`maxLineSize`, Blizzard's
+  flow layout ignores the container's own size): with 9 or more buffs the
+  ninth starts a second row above the first, 2 units apart, not a single
+  long row running into the minimap.
+- Hovering one of the target's buffs or own debuffs shows Blizzard's aura
+  tooltip, also in combat (secret auras); a click on them does nothing.
 
 ### Mark toolbar (#52)
 - The toolbar sits on top of the minimap, right aligned (#56); on narrow
