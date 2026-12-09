@@ -8,7 +8,7 @@ local UnitExists, UnitName, UnitIsUnit, UnitInRange = UnitExists, UnitName, Unit
 local UnitThreatSituation, UnitGetDetailedHealPrediction = UnitThreatSituation, UnitGetDetailedHealPrediction
 local UnitIsConnected, UnitIsDeadOrGhost, UnitIsPlayer, UnitClass =
 	UnitIsConnected, UnitIsDeadOrGhost, UnitIsPlayer, UnitClass
-local issecretvalue = issecretvalue
+local issecretvalue, GetTime = issecretvalue, GetTime
 
 -- Where things sit on the health bar, shared with the /sui test preview
 -- (Preview.lua): name and role in the top row, debuffs right below on the
@@ -238,22 +238,35 @@ end
 -- Every cell the headers created.
 local cells = {}
 local rosterRefreshPending = false
+-- When the last roster change came in. GetTime() is the same all frame long,
+-- so it also tells which cells the headers refreshed for that change.
+local rosterTime = 0
 
 -- Defined below, next to the attribute handler.
 local SyncUnit
 
+-- Catches up on what the headers' own refresh missed: a shown cell they
+-- didn't hand its unit again since the roster change, or a hidden cell whose
+-- unit differs (OnShow refreshes hidden cells once they show).
 local function RefreshAllCells()
 	rosterRefreshPending = false
 	for _, cell in ipairs(cells) do
-		SyncUnit(cell)
+		if cell:IsShown() then
+			if (cell.refreshedAt or -1) < rosterTime then
+				SyncUnit(cell)
+			end
+		elseif cell:GetAttribute("unit") ~= cell.unit then
+			SyncUnit(cell)
+		end
 	end
 end
 
--- A roster change refreshes all cells once, on the next frame: the headers
--- reassign units in their own handler, and cells handed a new unit update
--- right then (OnAttributeChanged). Several roster events in one frame share
--- the one refresh.
+-- The headers reassign units in their own GROUP_ROSTER_UPDATE handler, and a
+-- cell handed a unit (also the same one again) refreshes right then
+-- (OnAttributeChanged). On the next frame the rest catch up; several roster
+-- events in one frame share that one pass.
 ns.RegisterEvent("GROUP_ROSTER_UPDATE", function()
+	rosterTime = GetTime()
 	if not rosterRefreshPending then
 		rosterRefreshPending = true
 		C_Timer.After(0, RefreshAllCells)
@@ -293,6 +306,7 @@ local function OnAttributeChanged(cell, name, value)
 	if name ~= "unit" then
 		return
 	end
+	cell.refreshedAt = GetTime()
 	if value ~= cell.unit then
 		SetUnit(cell, value)
 	elseif value then
