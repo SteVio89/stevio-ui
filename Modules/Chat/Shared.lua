@@ -55,9 +55,8 @@ function C.ChannelColor(channel)
 	return C.TypeColor(channel.chatType)
 end
 
-function C.ColorCode(r, g, b)
-	return ("|cff%02x%02x%02x"):format(r * 255, g * 255, b * 255)
-end
+-- "|cffrrggbb" for a color given as r, g, b.
+C.ColorCode = RGBToColorCode
 
 -- Color code of time stamps and date lines; the theme's faint text color once
 -- the channel view exists (View.lua).

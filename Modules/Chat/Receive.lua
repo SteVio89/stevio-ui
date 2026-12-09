@@ -313,7 +313,7 @@ end
 -- get their message, lines whose channel wasn't known then (whispers) arrive
 -- now, with the time they were sent.
 function C.ReadPending()
-	if #pending == 0 or C_ChatInfo.InChatMessagingLockdown() then
+	if #pending == 0 or C.InLockdown() then
 		return
 	end
 	local lines = pending
@@ -358,7 +358,7 @@ end
 local lockedDown = false
 
 local function NoteLockdown()
-	local now = C_ChatInfo.InChatMessagingLockdown()
+	local now = C.InLockdown()
 	if now == lockedDown then
 		return
 	end
@@ -378,7 +378,7 @@ end
 -- The chat lockdown comes with the addon restrictions (boss encounters, PvP, ...).
 function C.SetupLockdown()
 	C.store:ForgetPending(UnreadableText())
-	lockedDown = C_ChatInfo.InChatMessagingLockdown()
+	lockedDown = C.InLockdown()
 	ns.OnRestrictionsChanged(function()
 		NoteLockdown()
 		if #pending > 0 then

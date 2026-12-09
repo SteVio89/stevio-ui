@@ -74,6 +74,10 @@ loadAddonFile("Modules/Chat/History.lua", ns)
 loadAddonFile("Modules/Chat/Receive.lua", ns)
 local C, History = ns.ChatInternal, ns.ChatHistory
 local config = ns.config.chat
+-- From Input.lua.
+C.InLockdown = function()
+	return lockdown
+end
 
 C.store = History.New({}, 10, true)
 C.store:Ensure("main", config.main)

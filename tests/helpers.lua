@@ -13,6 +13,14 @@ if not rawget(_G, "stevioXpcallShim") then
 	end
 end
 
+-- Blizzard's color helper (Blizzard_SharedXML/ColorUtil.lua), which addon
+-- files may take at load.
+if not rawget(_G, "RGBToColorCode") then
+	_G.RGBToColorCode = function(r, g, b)
+		return string.format("|cff%02x%02x%02x", r * 255, g * 255, b * 255)
+	end
+end
+
 -- Fails the test at the caller's line.
 local function check(cond, msg)
 	if not cond then
