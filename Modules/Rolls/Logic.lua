@@ -275,32 +275,85 @@ function Logic.Record(summary, fight, lootListKey, now)
 	}
 end
 
+-- Fight times may differ by a second or two, since they are worked out from
+-- the client's clock.
+local function SameFight(a, b)
+	return math.abs((a or 0) - b) <= 5
+end
+
 -- The index of the saved record of this drop, looking back over the newest
--- records only (the loot history repeats drops after a reload). Fight times
--- may differ by a second or two, since they are worked out from the
--- client's clock.
+-- records only (the loot history repeats drops after a reload).
 function Logic.FindRecord(records, encounterID, lootListKey, fightTime)
 	for i = #records, math.max(1, #records - 200), -1 do
 		local record = records[i]
 		if
 			record.encounterID == encounterID
 			and record.lootListKey == lootListKey
-			and math.abs((record.fightTime or 0) - fightTime) <= 5
+			and SameFight(record.fightTime, fightTime)
 		then
 			return i
 		end
 	end
 end
 
--- Adds a record, or replaces the one of the same drop. Returns its index.
-function Logic.SaveRecord(records, record)
+-- Drops recorded before, kept apart from the records (`seen`:
+-- "encounterID:lootListKey" -> the fight times): a cleared history stays
+-- cleared when the loot history repeats the session's drops after a
+-- reload, and they don't count twice in the player database (#113).
+local function SeenKey(encounterID, lootListKey)
+	return ("%s:%s"):format(tostring(encounterID), tostring(lootListKey))
+end
+
+function Logic.WasSeen(seen, encounterID, lootListKey, fightTime)
+	for _, seenTime in ipairs(seen[SeenKey(encounterID, lootListKey)] or {}) do
+		if SameFight(seenTime, fightTime) then
+			return true
+		end
+	end
+	return false
+end
+
+function Logic.MarkSeen(seen, record)
+	if Logic.WasSeen(seen, record.encounterID, record.lootListKey, record.fightTime) then
+		return
+	end
+	local key = SeenKey(record.encounterID, record.lootListKey)
+	seen[key] = seen[key] or {}
+	table.insert(seen[key], record.fightTime)
+end
+
+-- Forgets drops of fights before `oldest` (the loot history only holds the
+-- current session's).
+function Logic.PruneSeen(seen, oldest)
+	for key, times in pairs(seen) do
+		for i = #times, 1, -1 do
+			if times[i] < oldest then
+				table.remove(times, i)
+			end
+		end
+		if #times == 0 then
+			seen[key] = nil
+		end
+	end
+end
+
+-- Saves the record of a decided drop: replaces the saved one of the same
+-- drop, adds it when the drop is new and leaves it out when it was recorded
+-- before and cleared since. Returns whether it is new: only then does it go
+-- to the player database (Modules/Players).
+function Logic.StoreRecord(records, seen, record)
 	local index = Logic.FindRecord(records, record.encounterID, record.lootListKey, record.fightTime)
 	if index then
 		records[index] = record
-		return index
+		Logic.MarkSeen(seen, record)
+		return false
+	end
+	if Logic.WasSeen(seen, record.encounterID, record.lootListKey, record.fightTime) then
+		return false
 	end
 	records[#records + 1] = record
-	return #records
+	Logic.MarkSeen(seen, record)
+	return true
 end
 
 local function Contains(text, search)

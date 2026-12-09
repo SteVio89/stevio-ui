@@ -15,6 +15,10 @@ check(Logic.ItemID(link) == 19019 and Logic.ItemID("money") == nil, "item id")
 check(Logic.StateOfRollType(Logic.RollType.Need) == State.NeedMainSpec, "need click")
 check(Logic.StateOfRollType(Logic.RollType.Transmog) == State.Transmog, "transmog click")
 check(Logic.StateOfRollType(Logic.RollType.Pass) == State.Pass, "pass click")
+check(Logic.RollTypeOfState(State.NeedOffSpec) == Logic.RollType.Need, "off spec need is a need roll")
+check(Logic.RollTypeOfState(State.Transmog) == Logic.RollType.Transmog, "transmog roll")
+check(Logic.RollTypeOfState(State.Pass) == Logic.RollType.Pass, "pass roll")
+check(Logic.RollTypeOfState(State.NoRoll) == nil, "no choice yet")
 
 -- Loot history drops.
 local function Info(name, state, roll, isSelf, class)
@@ -175,12 +179,42 @@ check(record.mine == true, "greed counts as rolled on")
 check(Logic.Record(mineFromState, fight, 3, 1060).mine == nil, "a pass doesn't")
 check(Logic.Record({ rolls = {}, winner = { isSelf = true } }, fight, 4, 1060).mine == true, "a win does")
 
-local records = {}
-check(Logic.SaveRecord(records, record) == 1, "added")
+local records, seen = {}, {}
+check(Logic.StoreRecord(records, seen, record) and records[1] == record, "added, new")
 local again = Logic.Record(decided, { encounterID = 672, name = "Ragnaros", time = 1002 }, 2, 1070)
-check(Logic.SaveRecord(records, again) == 1 and records[1] == again and #records == 1, "same drop replaced")
+check(not Logic.StoreRecord(records, seen, again), "the same drop again is not new")
+check(records[1] == again and #records == 1, "same drop replaced")
 local nextFight = Logic.Record(decided, { encounterID = 672, name = "Ragnaros", time = 5000 }, 2, 5060)
-check(Logic.SaveRecord(records, nextFight) == 2, "same boss and key in a later fight is new")
+check(
+	Logic.StoreRecord(records, seen, nextFight) and records[2] == nextFight,
+	"same boss and key in a later fight is new"
+)
+
+-- Fight times match within 5 seconds (the saved one started at 1002).
+check(Logic.FindRecord(records, 672, 2, 1007) == 1, "5 seconds apart: the same fight")
+check(Logic.FindRecord(records, 672, 2, 1008) == nil, "6 seconds apart: another fight")
+check(Logic.FindRecord(records, 672, 3, 1000) == nil, "another drop")
+
+-- Only the newest records are looked at; the seen drops still know an old one.
+local many, manySeen = {}, {}
+Logic.StoreRecord(many, manySeen, record)
+for i = 1, 201 do
+	Logic.StoreRecord(many, manySeen, Logic.Record(decided, { encounterID = 1, time = 1000 }, 100 + i, 1060))
+end
+check(#many == 202 and Logic.FindRecord(many, 672, 2, 1000) == nil, "out of the look-back")
+check(not Logic.StoreRecord(many, manySeen, again) and #many == 202, "an old drop isn't new again")
+
+-- Cleared, then the loot history repeats the drops after a reload (#113):
+-- they don't come back and aren't new.
+records = {}
+check(not Logic.StoreRecord(records, seen, again) and #records == 0, "a cleared drop stays cleared")
+local later = Logic.Record(decided, { encounterID = 672, name = "Ragnaros", time = 9000 }, 1, 9060)
+check(Logic.StoreRecord(records, seen, later) and #records == 1, "a drop after clearing is new")
+
+-- Seen drops of old fights are forgotten.
+Logic.PruneSeen(seen, 5000)
+check(not Logic.WasSeen(seen, 672, 2, 1000), "old fight forgotten")
+check(Logic.WasSeen(seen, 672, 2, 5000) and Logic.WasSeen(seen, 672, 1, 9002), "newer fights kept")
 
 local function linkName(itemLink)
 	return itemLink:match("|h%[(.-)%]|h")

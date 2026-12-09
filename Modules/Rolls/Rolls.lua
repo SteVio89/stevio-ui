@@ -14,8 +14,9 @@ local History = ns.RollHistory
 local config = ns.config.rolls
 local T = ns.T
 
--- Drops ({ encounterID, lootListKey }) that couldn't be read yet.
-local pending = {}
+-- Drops ({ encounterID, lootListKey }) that couldn't be read yet, in the
+-- order they came, each once ("encounterID:lootListKey" -> true in `queued`).
+local pending, queued = {}, {}
 -- The instance each encounter of this session was fought in, taken when its
 -- first drop shows up (the player may have left when the roll ends).
 local instances = {}
@@ -26,22 +27,33 @@ local function Saved()
 	return StevioUIRollHistory.records
 end
 
+-- The drops recorded before, which the Clear button leaves alone (Logic.StoreRecord).
+local function Seen()
+	StevioUIRollHistory = StevioUIRollHistory or {}
+	StevioUIRollHistory.seen = StevioUIRollHistory.seen or {}
+	return StevioUIRollHistory.seen
+end
+
+-- The loot history holds the current session only; older drops can't repeat.
+local SEEN_FOR = 2 * 24 * 60 * 60
+
 -- Whether any text of a drop is secret (can't be read, e.g. in encounters).
 local function HasSecrets(drop)
-	if issecretvalue(drop.itemHyperlink) or issecretvalue(drop.allPassed) then
+	if issecretvalue(drop.itemHyperlink) or issecretvalue(drop.allPassed) or issecretvalue(drop.playerRollState) then
 		return true
 	end
-	local winner = drop.winner
-	if winner and (issecretvalue(winner.playerName) or issecretvalue(winner.roll) or issecretvalue(winner.isSelf)) then
-		return true
-	end
-	for _, info in ipairs(drop.rollInfos or {}) do
-		if
-			issecretvalue(info.playerName)
+	local function Secret(info)
+		return issecretvalue(info.playerName)
+			or issecretvalue(info.playerClass)
 			or issecretvalue(info.state)
 			or issecretvalue(info.roll)
 			or issecretvalue(info.isSelf)
-		then
+	end
+	if drop.winner and Secret(drop.winner) then
+		return true
+	end
+	for _, info in ipairs(drop.rollInfos or {}) do
+		if Secret(info) then
 			return true
 		end
 	end
@@ -74,7 +86,11 @@ local function ReadDrop(encounterID, lootListKey)
 	end
 	-- Secret values can't even be tested, so this comes first.
 	if HasSecrets(drop) then
-		pending[#pending + 1] = { encounterID = encounterID, lootListKey = lootListKey }
+		local key = ("%s:%s"):format(encounterID, lootListKey)
+		if not queued[key] then
+			queued[key] = true
+			pending[#pending + 1] = { encounterID = encounterID, lootListKey = lootListKey }
+		end
 		return
 	end
 	if not drop.itemHyperlink then
@@ -88,11 +104,9 @@ local function ReadDrop(encounterID, lootListKey)
 	Cards.UpdateDrop(("%s:%s"):format(encounterID, lootListKey), summary)
 	if not summary.pending then
 		local record = Logic.Record(summary, Fight(encounterID), lootListKey, time())
-		local saved = Saved()
 		-- The loot history repeats drops after a reload: only new ones go to
 		-- the player database (Modules/Players).
-		local isNew = not Logic.FindRecord(saved, record.encounterID, record.lootListKey, record.fightTime)
-		Logic.SaveRecord(saved, record)
+		local isNew = Logic.StoreRecord(Saved(), Seen(), record)
 		History.Refresh()
 		if isNew and ns.PlayersRecordLoot then
 			ns.PlayersRecordLoot(record)
@@ -112,7 +126,7 @@ local function ReadPending()
 		return
 	end
 	local drops = pending
-	pending = {}
+	pending, queued = {}, {}
 	for _, drop in ipairs(drops) do
 		ReadDrop(drop.encounterID, drop.lootListKey)
 	end
@@ -128,6 +142,26 @@ end
 local function OnCancelRoll(_, rollID)
 	if not issecretvalue(rollID) then
 		Cards.Ended(rollID)
+	end
+end
+
+-- What the player chose on a roll, from our card or Blizzard's popup, and
+-- whether the game asked to confirm it (bind on pickup, #112).
+local function OnRolled(rollID, rollType)
+	if not issecretvalue(rollID) and not issecretvalue(rollType) then
+		Cards.Clicked(rollID, rollType)
+	end
+end
+
+local function OnConfirmed(rollID, rollType)
+	if not issecretvalue(rollID) and not issecretvalue(rollType) then
+		Cards.Confirmed(rollID, rollType)
+	end
+end
+
+local function OnConfirmAsked(_, rollID)
+	if not issecretvalue(rollID) then
+		Cards.Asked(rollID)
 	end
 end
 
@@ -152,27 +186,47 @@ local function OpenActiveRolls()
 	end
 end
 
+-- Blizzard's roll frames opened on a loading screen, closed again once
+-- out of combat: they lay out frames of UIParent's bottom stack.
+local closeAfterCombat = false
+
+local function CloseBlizzardRolls()
+	if InCombatLockdown() then
+		closeAfterCombat = true
+		return
+	end
+	closeAfterCombat = false
+	-- Nothing opened (no rolls): leave Blizzard's container untouched.
+	if GroupLootContainer:IsShown() then
+		GroupLootContainer_RemoveAllRolls(GroupLootContainer)
+	end
+end
+
+local function OnCombatEnd()
+	if closeAfterCombat then
+		CloseBlizzardRolls()
+	end
+end
+
 -- Blizzard opens its popup from its game event router; without that route
 -- its roll frames never show, while the bind-on-pickup confirmation (its own
--- event) still comes from Blizzard.
+-- event) still comes from Blizzard. After every loading screen (and a
+-- /reload) Blizzard opens its frames again for the rolls still open
+-- (GameEvent.HandlePlayerEnteringWorld -> GroupLootContainer_RefreshRolls);
+-- the cards show those rolls, so the frames are closed again (#111). Not
+-- covered: the gamepad UI's own roll frame (GamepadGroupLootRollFrame).
 local function SuppressBlizzard()
 	if config.replaceBlizzardRolls then
 		GameEvent.UnregisterInternalEvent("START_LOOT_ROLL")
+		hooksecurefunc("GroupLootContainer_RefreshRolls", CloseBlizzardRolls)
+		ns.RegisterEvent("PLAYER_REGEN_ENABLED", OnCombatEnd)
 	end
 end
 
 -- /sui rolls: two made-up cards with an item from the bags and the history
 -- with made-up entries, to check the look.
 local function Preview()
-	local link
-	for bag = 0, NUM_BAG_SLOTS do
-		for slot = 1, C_Container.GetContainerNumSlots(bag) do
-			local info = C_Container.GetContainerItemInfo(bag, slot)
-			if info and info.hyperlink and not link then
-				link = info.hyperlink
-			end
-		end
-	end
+	local link = Cards.BagItems()[1]
 	if not link then
 		ns.Print(
 			T("Put an item in your bags for the preview", "Für die Vorschau einen Gegenstand in die Taschen legen")
@@ -216,6 +270,7 @@ end
 function Rolls:OnEnable()
 	Cards.Setup()
 	History.SetRecords(Saved())
+	Logic.PruneSeen(Seen(), time() - SEEN_FOR)
 	SuppressBlizzard()
 	-- The players window's dice button opens the history (no notch button).
 	ns.OpenRollHistory = History.Toggle
@@ -224,6 +279,9 @@ function Rolls:OnEnable()
 
 	ns.RegisterEvent("START_LOOT_ROLL", OnStartRoll)
 	ns.RegisterEvent("CANCEL_LOOT_ROLL", OnCancelRoll)
+	ns.RegisterEvent("CONFIRM_LOOT_ROLL", OnConfirmAsked)
+	hooksecurefunc("RollOnLoot", OnRolled)
+	hooksecurefunc("ConfirmLootRoll", OnConfirmed)
 	ns.RegisterEvent("CANCEL_ALL_LOOT_ROLLS", OnCancelAll)
 	ns.RegisterEvent("LOOT_HISTORY_UPDATE_DROP", OnDrop)
 	ns.OnRestrictionsChanged(ReadPending)
