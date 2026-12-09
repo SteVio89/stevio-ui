@@ -181,6 +181,7 @@ M["tooltip.unitFrames"] = Switch("tooltip")
 
 M["damageMeter.width"] = Slider("meter", 200, 600, 10, "px")
 M["damageMeter.height"] = Slider("meter", 120, 400, 10, "px")
+M["damageMeter.hideWithChat"] = Switch("meter")
 
 -- Action bars ----------------------------------------------------------------------
 
