@@ -229,6 +229,8 @@ input line; our own input is gone.
 - The objective tracker is made invisible at login, but really hidden only
   after our Edit Mode layout is applied. Check `/console taintLog 1` shows no
   blocked action for the right-side action bars.
+- With no tracked quests, toggling the tracker on (or `shownOnLogin`) shows
+  no empty tracker frame; tracking a quest afterwards shows it as usual.
 - Edit Mode: with five account layouts already, a chat line asks to delete
   one instead of saving a sixth. Our layout is saved only once Blizzard has
   the layouts (`EditModeManagerFrame:IsInitialized()` at entering the world).
@@ -410,8 +412,11 @@ Left out on purpose:
   loot window doesn't flash; holding the auto loot key (or auto loot off)
   shows the normal loot window, nothing is taken.
 - Full bags, a bind-on-pickup confirmation or locked master loot: the window
-  appears after `revealDelay` with what is left; LOOT_READY passes the auto
-  loot flag in this client (otherwise the CVar and modifier fallback runs).
+  appears after `revealDelay` with what is left.
+- The hidden window stays invisible (Blizzard's open fade is stopped) and
+  doesn't catch clicks until it appears.
+- Two corpses looted quickly one after the other (well within `revealDelay`)
+  are both emptied at once.
 - Fishing, mining, herbalism and skinning loot the same way.
 
 ### Unit frame tooltips (#91)
@@ -487,15 +492,13 @@ Simpler than the design, on purpose:
   Blizzard's title or buttons, updates when you take gold, and is gone on the
   send tab.
 
-### News band test mode and config (#99)
-- `/sui news test` (or "Test mode" on the news page): a "Sold: …" item comes
-  in at once and then every 10 seconds; running it again stops it.
-- With the test mode on, changing the sold-auction duration, width, font size,
-  speed or separator in the settings window changes the band at once, without
-  the reload prompt (new items get the new duration; ones already running
-  keep theirs).
-- The made-up sale goes through the client's own ERR_AUCTION_SOLD_S text, so
-  it also checks the pattern on a German client.
+### News band config (#99)
+- With `/sui news` running, changing the sold-auction duration, width, font
+  size, speed or separator in the settings window changes the band at once,
+  without the reload prompt (new items get the new duration; ones already
+  running keep theirs).
+- The news test mode (`/sui news test`, `testInterval`) was removed in #112;
+  a saved `testInterval` is dropped at login.
 
 ### Wardrobe (#103)
 Written without a client to test in; everything below needs a check.
@@ -571,3 +574,21 @@ Written without a client to test in; everything below needs a check.
   Group Finder size in Edit Mode: 0.8.
 - The clock on the map and in the notch follows Blizzard's clock options
   (12/24 hours, local/server time) and changes with the minute.
+
+### Review fixes (#112)
+- Group finder on a German client: tick an activity group in the activity
+  dropdown; the list shows groups of every language without pressing the
+  search button, and no "blocked action" message appears.
+- Mailbox: hovering the gold line shows a hint; clicking it takes the gold
+  out of every letter (also those with items, which stay), skips cash on
+  delivery letters, and stops by itself. The line counts down and
+  disappears. Closing the mailbox mid-run stops it. Turning inbox pages
+  updates the line.
+- Flight list: hovering a destination highlights its node on Blizzard's
+  flight map (route lines, the node's tooltip), on both the newer flight map
+  and the old taxi map; leaving the row or closing the map clears it. No
+  Lua error or taint message when flying afterwards.
+- Loot ticker: looting the same item again while its line shows only updates
+  the count; the line doesn't blink out and fade in again.
+- Mark toolbar: the symbol tooltips use the client's own names (German
+  client: Blizzard's German wording, which may differ slightly from before).

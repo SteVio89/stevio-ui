@@ -26,4 +26,12 @@ check(
 )
 check(Total.Text(0, 0, 50, 72, Money, English) ~= nil, "no gold yet, but more letters waiting")
 
+-- Taking the gold skips letters without money, cash on delivery and GM letters.
+check(
+	Total.NextGoldLetter({ {}, { money = 0 }, { money = 5, cod = 100 }, { money = 5, gm = true }, { money = 7 } }) == 5,
+	"next gold letter"
+)
+check(Total.NextGoldLetter({ { money = 5, cod = 100 } }) == nil, "only cash on delivery")
+check(Total.NextGoldLetter({}) == nil, "empty inbox, nothing to take")
+
 print("mailbox total tests passed")

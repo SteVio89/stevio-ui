@@ -6,7 +6,11 @@ local check, loadAddonFile = dofile("tests/helpers.lua")
 local function Noop() end
 
 -- ObjectiveTrackerFrame with hooks that run after the method, like hooksecurefunc.
-local tracker = { shown = true, alpha = 1, hooks = {} }
+local content = { height = 10 }
+function content:GetContentsHeight()
+	return self.height
+end
+local tracker = { shown = true, alpha = 1, hooks = {}, modules = { content } }
 function tracker:SetShown(shown)
 	self.shown = shown
 	for _, hook in ipairs(self.hooks.SetShown or {}) do
@@ -117,5 +121,16 @@ check(tracker.alpha == 0 and tracker.shown, "in combat only invisible")
 EndCombat()
 check(not tracker.shown, "hidden after combat")
 print("toggle ok")
+
+-- Showing an empty tracker is left to Blizzard, which shows it once it has content.
+check(not tracker.shown, "hidden")
+content.height = 0
+ns.ToggleTracker()
+check(not tracker.shown and tracker.alpha == 1, "empty tracker not shown")
+ns.ToggleTracker()
+content.height = 10
+ns.ToggleTracker()
+check(tracker.shown, "shown with content")
+print("empty ok")
 
 print("tracker tests passed")

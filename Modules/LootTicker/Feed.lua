@@ -145,12 +145,15 @@ end
 
 -- entries[1] is the newest. Adding to a full feed drops the oldest entry.
 -- With `merge`, an entry with the same `key` (the same item, all money) is
--- replaced and its count added.
-function Feed:Add(entry, now, merge)
+-- replaced and its count added. The merged line doesn't fade in again from
+-- nothing: a visible one stays fully visible and holds anew, one still fading
+-- in (`fadeInTime`) goes on fading.
+function Feed:Add(entry, now, merge, fadeInTime)
 	entry.time = now
 	if merge and entry.key then
 		for i, old in ipairs(self.entries) do
 			if old.key == entry.key then
+				entry.time = math.max(old.time, now - (fadeInTime or 0))
 				entry.y = old.y
 				table.remove(self.entries, i)
 				entry.count = entry.count + old.count

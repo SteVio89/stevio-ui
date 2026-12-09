@@ -19,6 +19,21 @@ local function Apply()
 	badge.texture:SetColorTexture(unpack(shown and badgeStyle.shownColor or badgeStyle.hiddenColor))
 end
 
+-- Blizzard hides the tracker itself while no module has anything to show
+-- (outside Edit Mode); showing it then would leave an empty header until its
+-- next layout pass. Read only: running Blizzard's update from here would taint.
+local function HasContent(frame)
+	if EditModeManagerFrame and EditModeManagerFrame:IsEditModeActive() then
+		return true
+	end
+	for _, module in ipairs(frame.modules or {}) do
+		if (module:GetContentsHeight() or 0) > 0 then
+			return true
+		end
+	end
+	return false
+end
+
 -- Bound to a key even while the module is off; then there is nothing to toggle.
 function ns.ToggleTracker()
 	if not badge then
@@ -42,8 +57,11 @@ function Tracker:OnEnable()
 	})
 
 	-- Blizzard re-shows the tracker on its own (quest updates, layout passes),
-	-- which is undone.
-	tracker = ns.ManageShown({ ObjectiveTrackerFrame }, { waitUntil = ns.OnEditModeLayoutApplied })
+	-- which is undone. Once it has content, Blizzard shows it on its own.
+	tracker = ns.ManageShown({ ObjectiveTrackerFrame }, {
+		waitUntil = ns.OnEditModeLayoutApplied,
+		canShow = HasContent,
+	})
 
 	badge = CreateBadge()
 	shown = config.shownOnLogin
