@@ -71,7 +71,9 @@ ns.layout = {
 	-- Above the bags, growing upwards until just below the damage meter.
 	lootTicker = { point = "BOTTOMLEFT", x = 12, y = 52 },
 	-- Blizzard's damage meter, hanging from below the chat (300 high at
-	-- y -10) and the toasts under it (4 + 63), above the loot ticker.
+	-- y -10) and the toasts under it (4 + 63), above the loot ticker. y is for
+	-- that chat size; the meter moves along with a taller or shorter chat
+	-- (Modules/DamageMeter).
 	damageMeter = { point = "TOPLEFT", x = 12, y = -384 },
 
 	-- Top right, stacked: two rows of buffs, two rows of debuffs, then the

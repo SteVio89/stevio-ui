@@ -6,6 +6,22 @@ local config = ns.config.damageMeter
 -- Edit Mode stores the meter size as the distance from the slider minimum.
 local MIN_WIDTH, MIN_HEIGHT = 200, 120
 
+-- Layout.lua's position holds for the chat's default size: 300 high at y -10,
+-- the toasts (4 + 63) below it. A taller or shorter chat moves the meter
+-- along (#171); like the chat's size, after a reload.
+local DEFAULT_CHAT_BOTTOM = 10 + 300 + 4 + 63
+
+local function Position()
+	local chat = ns.config.chat
+	local bottom = -(ns.layout.chat.y or 0) + chat.height + chat.alertGap + chat.alertHeight
+	local placed = {}
+	for key, value in pairs(ns.layout.damageMeter) do
+		placed[key] = value
+	end
+	placed.y = (placed.y or 0) - (bottom - DEFAULT_CHAT_BOTTOM)
+	return placed
+end
+
 -- The meter sits below the chat and hides with it (#111): with the chat away
 -- the left side of the screen is free. It comes back with the chat only if it
 -- was hidden for the chat; one Blizzard hid itself (meter turned off in its
@@ -96,7 +112,7 @@ end
 
 function DamageMeter:OnEnable()
 	local Setting = Enum.EditModeDamageMeterSetting
-	ns.SetEditModeSystem(Enum.EditModeSystem.DamageMeter, nil, ns.layout.damageMeter, {
+	ns.SetEditModeSystem(Enum.EditModeSystem.DamageMeter, nil, Position(), {
 		[Setting.FrameWidth] = ns.EditModeStep(Clamp(config.width, MIN_WIDTH, 600), MIN_WIDTH, 1),
 		[Setting.FrameHeight] = ns.EditModeStep(Clamp(config.height, MIN_HEIGHT, 400), MIN_HEIGHT, 1),
 	})

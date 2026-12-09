@@ -1453,8 +1453,8 @@ local pathLabels = {
 	["layout.damageMeter"] = {
 		nil,
 		nil,
-		"Blizzard's damage and healing meter.",
-		"Blizzards Schadens- und Heilungsanzeige.",
+		"Blizzard's damage and healing meter. y is for the default chat height; the meter moves along with a taller or shorter chat.",
+		"Blizzards Schadens- und Heilungsanzeige. Y gilt für die Standardhöhe des Chats; die Anzeige rückt mit einem höheren oder niedrigeren Chat mit.",
 	},
 	["layout.minimap"] = { nil, nil, "The map's corner.", "Die Ecke der Karte." },
 	["layout.tracker"] = { nil, nil, "The quest list.", "Die Questliste." },

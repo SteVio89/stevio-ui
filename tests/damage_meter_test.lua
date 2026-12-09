@@ -96,7 +96,8 @@ _G.Enum = {
 
 -- A fresh session: the module enabled, the chat announcing its visibility.
 -- `options` change the damage meter config.
-local function Session(meter, options)
+-- `chatOptions` the chat config.
+local function Session(meter, options, chatOptions)
 	_G.DamageMeter = meter
 	local module, listener
 	local placed = {}
@@ -104,9 +105,16 @@ local function Session(meter, options)
 	for key, value in pairs(options or {}) do
 		config[key] = value
 	end
+	local chat = { enabled = true, height = 300, alertGap = 4, alertHeight = 63 }
+	for key, value in pairs(chatOptions or {}) do
+		chat[key] = value
+	end
 	local ns = {
-		config = { damageMeter = config },
-		layout = { damageMeter = { point = "TOPLEFT", x = 12, y = -384 } },
+		config = { damageMeter = config, chat = chat },
+		layout = {
+			damageMeter = { point = "TOPLEFT", x = 12, y = -384 },
+			chat = { point = "TOPLEFT", x = 12, y = -10 },
+		},
 		RegisterModule = function(_, m)
 			module = m
 			return m
@@ -221,6 +229,12 @@ check(meter.shown, "and back with the chat")
 local _, placed = Session(Frame(), { width = 900, height = 210 })
 check(placed.system == 23 and placed.layout.y == -384, "the meter's system and position")
 check(placed.settings[3] == 400 and placed.settings[4] == 90, "width and height as steps above the minimum")
+
+-- The position follows the chat's height and its toasts (#171).
+_, placed = Session(Frame(), nil, { height = 450, alertGap = 6 })
+check(placed.layout.y == -384 - 152 and placed.layout.x == 12, "a taller chat moves the meter down")
+_, placed = Session(Frame(), nil, { height = 200 })
+check(placed.layout.y == -284, "a shorter chat moves it up")
 
 -- Blizzard's meter addon loading after ours.
 meterLoaded = false
