@@ -3,7 +3,6 @@ local _, ns = ...
 local config = ns.config.news
 local News = ns.RegisterModule("news", {})
 local Feed = ns.NewsFeed
-local LootFeed = ns.LootFeed
 
 -- A band below the notch with news running from right to left (#98):
 -- "Sold: Linen Cloth +++ Sold: Copper Ore +++". Each item stays as long as
@@ -25,8 +24,8 @@ local offset
 -- The width of one copy of the line; the shown string repeats it so that
 -- it always fills the band.
 local copyWidth = 0
-local soldPattern
-local pending = {}
+-- Whether sold auctions are announced.
+local listening = false
 -- The look the band was last built with, to notice settings changes.
 local applied = {}
 local testTicker
@@ -116,41 +115,21 @@ local function Label(text)
 	return ns.Hex(ns.config.style.palette.textMuted) .. text .. "|r "
 end
 
-local function ReadSystem(text)
-	local item = Feed.Match(text, soldPattern)
+local function AddSold(item)
+	ns.AddNews(Label(ns.T("Sold:", "Verkauft:")) .. item, config.auctionSoldDuration)
+end
+
+local function SoldKind()
+	return Enum.AuctionHouseNotification and Enum.AuctionHouseNotification.AuctionSold
+end
+
+-- The game doesn't send auction house notices as system chat messages:
+-- Blizzard's chat window writes "A buyer has been found for your auction of
+-- %s." itself when this event comes (#110).
+local function OnNotification(_, notification, text)
+	local item = Feed.SoldItem(notification, text, SoldKind(), issecretvalue)
 	if item then
-		ns.AddNews(Label(ns.T("Sold:", "Verkauft:")) .. item, config.auctionSoldDuration)
-	end
-end
-
--- Message contents can be secret during the chat lockdown (boss fights):
--- those are kept by their chat line id and read once it is over, like the
--- loot ticker does.
-local function OnSystem(_, text, _, ...)
-	if not issecretvalue(text) then
-		ReadSystem(text)
-		return
-	end
-	local lineID = select(9, ...)
-	if C_ChatInfo.GetChatLineText and not issecretvalue(lineID) and type(lineID) == "number" and lineID > 0 then
-		pending[#pending + 1] = { event = "CHAT_MSG_SYSTEM", lineID = lineID }
-	end
-end
-
-local function ReadPending()
-	if #pending == 0 or C_ChatInfo.InChatMessagingLockdown() then
-		return
-	end
-	local lines = pending
-	pending = {}
-	LootFeed.ReadPending(lines, C_ChatInfo.GetChatLineText, function(_, text)
-		ReadSystem(text)
-	end, issecretvalue)
-end
-
-local function ReadSoon()
-	if #pending > 0 then
-		C_Timer.After(0, ReadPending)
+		AddSold(item)
 	end
 end
 
@@ -163,10 +142,10 @@ local SAMPLES = {
 }
 
 -- A made-up sale, as the game would announce it, through the same path as a
--- real one (the pattern, the label and config.auctionSoldDuration).
+-- real one (the event handler, the label and config.auctionSoldDuration).
 local function FakeSale()
 	local sample = SAMPLES[math.random(#SAMPLES)]
-	ReadSystem(ERR_AUCTION_SOLD_S:format(ns.T(sample[1], sample[2])))
+	OnNotification(nil, SoldKind(), ns.T(sample[1], sample[2]))
 end
 
 local function StopTest()
@@ -194,7 +173,7 @@ local function ToggleTest()
 		ns.Print(ns.T("News test mode off", "Nachrichten-Testmodus aus"))
 		return
 	end
-	if not soldPattern then
+	if not listening then
 		ns.Print(
 			ns.T(
 				'The news test mode needs "Auction sold" turned on',
@@ -252,11 +231,9 @@ end
 
 function News:OnEnable()
 	Create()
-	if config.auctionSold and ERR_AUCTION_SOLD_S then
-		soldPattern = LootFeed.PatternFromFormat(ERR_AUCTION_SOLD_S)
-		ns.RegisterEvent("CHAT_MSG_SYSTEM", OnSystem)
-		ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", ReadSoon)
-		ns.RegisterEvent("PLAYER_REGEN_ENABLED", ReadSoon)
+	if config.auctionSold and SoldKind() then
+		listening = true
+		ns.RegisterEvent("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", OnNotification)
 	end
 end
 

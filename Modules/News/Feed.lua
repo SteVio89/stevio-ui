@@ -60,11 +60,16 @@ function Feed.Scroll(offset, elapsed, speed, textWidth)
 	return offset
 end
 
--- The item in a system message: `pattern` comes from a format string such
--- as ERR_AUCTION_SOLD_S (ns.LootFeed.PatternFromFormat).
-function Feed.Match(text, pattern)
-	if not pattern or type(text) ~= "string" then
+-- The sold item of an auction house notice (AUCTION_HOUSE_SHOW_FORMATTED_
+-- NOTIFICATION: the kind of notice and its item), or nil for other kinds and
+-- for contents that can't be read. `sold` is the kind for a sale
+-- (Enum.AuctionHouseNotification.AuctionSold).
+function Feed.SoldItem(notification, text, sold, isSecret)
+	if isSecret(notification) or isSecret(text) then
 		return nil
 	end
-	return text:match(pattern)
+	if sold == nil or notification ~= sold or type(text) ~= "string" or text == "" then
+		return nil
+	end
+	return text
 end
