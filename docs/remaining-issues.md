@@ -84,6 +84,35 @@ input line; our own input is gone.
   now built by `ns.CreateAuraContainer`, in the same call order as before).
 - Blizzard's party frame is now hidden by the group grid, not the unit frames.
 
+### Units, group and keyboard healing (#112)
+- Channel Drain Life or Arcane Missiles and press a spell on cooldown: the
+  cast bar stays until the channel ends. A cast still ends on its own stop,
+  failure or interruption. A focus that leaves visible range mid-cast drops
+  its cast bar instead of standing at 0.0.
+- A rogue's energy bar moves smoothly (frequent power event); target, focus
+  and pet still update as before.
+- Without the pet frame (removed in the options panel), the player's cast bar
+  sits below the combo points instead of covering them.
+- Target of target follows a target change at once.
+- `/reload` in a raid: each group header has five cells (`StevioUI_GroupHeader1`
+  has no `child6` attribute).
+- `/sui test 25` with keyboard healing off: hovering or clicking where the
+  invisible live cells sit shows no tooltip and targets nobody; after
+  `/sui test` they react again (in combat, once combat ends).
+- In a raid, a roster change refreshes each cell once (watch for stale names
+  or auras after people join, leave or swap groups).
+- Keyboard healing: arrow to the tank in group 3; someone else goes offline
+  or changes group: the cursor stays on the tank (and follows the tank to a
+  new cell). Target a group member with a party key or by clicking them in
+  the world: out of combat the cursor jumps to their cell; in combat it does
+  so once combat ends. In combat after a roster change the cursor's border
+  is full exactly when its cell's player is your target.
+- Group cells: main tank / main assist icons in a raid (raid menu → set main
+  tank), the ping key on a cell pings that player, a ready check shows the
+  answers bottom right (unanswered ones turn into a cross when it ends and
+  everything clears after 11 seconds), a pending summon and a pending
+  resurrection show there too.
+
 ### Other
 - The action bars are styled and placed from `ns.layout.actionBars` alone.
 - A channel's cast bar stays visible when it turns interruptible or not.
