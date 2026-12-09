@@ -31,6 +31,18 @@ function Systems.FindOwnLayout(customLayouts, layoutName)
 	end
 end
 
+-- Where a new account layout goes among `customLayouts`: after the last
+-- account layout, before the character layouts (as Blizzard's MakeNewLayout).
+function Systems.NewAccountLayoutIndex(customLayouts)
+	local index = 1
+	for customIndex, layoutInfo in ipairs(customLayouts) do
+		if layoutInfo.layoutType == Enum.EditModeLayoutType.Account then
+			index = customIndex + 1
+		end
+	end
+	return index
+end
+
 -- Whether there is room for our account layout among `customLayouts`: Edit
 -- Mode keeps at most `max` layouts per type (EditModeMaxLayoutsPerType).
 function Systems.HasRoomForOwnLayout(customLayouts, max)
