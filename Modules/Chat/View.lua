@@ -347,8 +347,11 @@ function C.RefreshInput()
 end
 
 -- The input line: the box and placeholder of the chat's input. The typing
--- itself happens in Blizzard's input box, which covers the line while it is
--- typed into (#94, see Input.lua); a click on the line opens it.
+-- itself happens in Blizzard's input box, which covers the line (#94, see
+-- Input.lua); while the chat is shown, a click on the line lands in that box,
+-- and the game opens it (Blizzard.lua). Only with chat style "classic", where
+-- Blizzard hides the idle box, does the click reach this line: it can't open
+-- the box (addon code never does), so it only keeps the chat open.
 local function CreateInput(frame)
 	local ui = C.ui
 	local input = CreateFrame("Button", nil, frame)
@@ -398,7 +401,9 @@ local function CreateMessages(frame)
 	-- view it opens that channel;
 	-- a left click on a player's name opens the whisper channel with them,
 	-- a right click our menu for them (see C.ShowPlayerMenu);
-	-- other clicks (shift click, ...) and links stay Blizzard's.
+	-- a shift click on a name and other links stay Blizzard's, except for
+	-- links whose click opens Blizzard's input box (C.OpensChatInput): from
+	-- here that would be addon code opening it (see Input.lua).
 	messages:SetScript("OnHyperlinkClick", function(self, link, text, button)
 		local channelKey = ns.ChatHistory.LinkedChannel(link)
 		if channelKey and C.IsGroupKey(C.state.selected) then
@@ -410,17 +415,20 @@ local function CreateMessages(frame)
 			return
 		end
 		local player = ns.ChatHistory.LinkedPlayer(link)
-		if player and button == "LeftButton" and not IsModifierKeyDown() then
+		local chatLink = IsModifiedClick("CHATLINK")
+		if player and button == "LeftButton" and not chatLink then
 			C.OpenWhisper(player)
 			return
 		end
-		if player and button == "RightButton" and not IsModifierKeyDown() then
+		if player and button == "RightButton" and not chatLink then
 			C.ShowPlayerMenu(self, player)
 			return
 		end
-		-- A modified click on a name whispers through a chat frame's edit box
-		-- (ChatFrameUtil.SendTell), which this view doesn't have: Blizzard's chat
-		-- frame takes it instead of erroring.
+		if C.OpensChatInput(link, chatLink) then
+			return
+		end
+		-- A shift click on a name puts it into the line being typed (or looks
+		-- them up), which Blizzard handles for a chat frame: its own takes it.
 		SetItemRef(link, text, button, player and DEFAULT_CHAT_FRAME or self)
 	end)
 	ui.messages = messages

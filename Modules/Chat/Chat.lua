@@ -160,8 +160,9 @@ function C.Pin()
 end
 
 -- Opens the whisper channel with `fullName` ("Name-Realm"), creating it when
--- there is none yet, and starts typing into it: what a click on a player's
--- name in the chat does.
+-- there is none yet, so the next line goes there: what a click on a player's
+-- name in the chat does. Blizzard's input box isn't opened from here (see
+-- Input.lua): Enter or a click on the input line writes to the whisper.
 function C.OpenWhisper(fullName)
 	local key = ns.ChatHistory.WhisperKey(fullName)
 	C.store:Ensure(key, {
@@ -173,8 +174,8 @@ function C.OpenWhisper(fullName)
 	-- Opened first: opening a hidden chat moves on from an empty channel.
 	ns.FocusChatInput()
 	C.Select(key)
-	-- Already typing: the line now goes to the whisper (see C.StartTyping).
-	C.StartTyping()
+	-- Already typing: the line now goes to the whisper (see C.RetargetTyping).
+	C.RetargetTyping()
 end
 
 -- A right click on a player's name in the chat: a menu of what to do with
@@ -241,8 +242,10 @@ function ns.ToggleChat()
 	C.Update()
 end
 
--- Opens the chat and starts typing into the selected channel (in
--- Blizzard's input box, see Input.lua).
+-- Opens the chat (pinned) for writing to the selected channel: Enter or a
+-- click on the input line then starts the line in Blizzard's input box, which
+-- isn't opened from here (see Input.lua). While typing, the line goes to the
+-- selected channel from now on.
 function ns.FocusChatInput()
 	if not C.ui.input then
 		return
@@ -251,7 +254,18 @@ function ns.FocusChatInput()
 		C.Pin()
 		C.Update()
 	end
-	C.StartTyping()
+	C.RetargetTyping()
+end
+
+-- Opens the whisper channel with `name` (a character on the own realm, as
+-- whispers go to it: "First Last") for the Players window's "Whisper"; false
+-- while the chat is off.
+function ns.OpenChatWhisper(name)
+	if not C.ui.input then
+		return false
+	end
+	C.OpenWhisper(ns.ChatHistory.FullName(name, ns.OwnRealm()))
+	return true
 end
 
 function ns.NextChatChannel()

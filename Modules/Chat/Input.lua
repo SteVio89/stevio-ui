@@ -9,6 +9,17 @@ local History = ns.ChatHistory
 -- code, also during the chat lockdown of boss fights, where the client
 -- refuses chat sent from addon code.
 --
+-- This addon never opens the box itself (no ChatFrameUtil.OpenChat, SendTell
+-- and the like from addon code): opening it writes Blizzard's globals
+-- ACTIVE_CHAT_EDIT_BOX and LAST_ACTIVE_CHAT_EDIT_BOX, which then count as
+-- written by addon code. Blizzard's own code reads them before writing them
+-- again (Enter, R, every later activation), so the taint stuck for the session,
+-- and R during a boss fight then compared the secret sender of the last
+-- whisper in tainted code and errored. The box opens through the game only:
+-- Enter, R, a slash key, or a click on the input line (Blizzard.lua lets the
+-- box take that click). Picking a channel, a click on a name or our menu's
+-- "Whisper" select where the next line goes.
+--
 -- When typing starts, the box is set to write to the open channel. The box
 -- then keeps that target while typing: switching channels doesn't redirect a
 -- half-written line (a whisper once went to Guild that way). During the
@@ -150,20 +161,46 @@ local function BlizzardPicked()
 	blizzardPicked = true
 end
 
--- Opens Blizzard's input box, or, while it is open, sets it to the open
--- channel (a click on a name or a channel tag asks to write there).
-function C.StartTyping()
+-- Blizzard's link types whose click (SetItemRef) opens the input box, or a
+-- menu whose "Whisper" does: player names (whisper), Battle.net names, chat
+-- channel names ("/2 ") and the "rewrite" offer on a censored line. A shift
+-- click (`chatLink`) on them only inserts the name or does nothing.
+local OPENS_INPUT = {
+	player = true,
+	playerCommunity = true,
+	playerGM = true,
+	BNplayer = true,
+	BNplayerCommunity = true,
+	channel = true,
+}
+
+-- Whether a click on `link` would have Blizzard's link handling open its
+-- input box; the chat view then leaves the click alone (see the top of this
+-- file).
+function C.OpensChatInput(link, chatLink)
+	local linkType = link:match("^([^:]+)")
+	if linkType == "censoredmessagerewrite" then
+		return true
+	end
+	return OPENS_INPUT[linkType] and not chatLink or false
+end
+
+-- While Blizzard's input box is typed into, sets it to the open channel (a
+-- click on a name or a channel tag asks to write there). Otherwise nothing:
+-- the box isn't opened from here (see the top of this file), the next Enter
+-- or click on the input line writes to the open channel.
+function C.RetargetTyping()
 	local active = ACTIVE_CHAT_EDIT_BOX
 	if active then
 		C.TargetEditBox(active)
-		return
 	end
-	ChatFrameUtil.OpenChat("")
 end
 
 -- ADDON_ACTION_BLOCKED / ADDON_ACTION_FORBIDDEN for us: the client refused a
 -- line typed into Blizzard's box, because what this addon had set on the box
--- counts as addon code during the lockdown. Picking the target by hand works.
+-- (its target, set when typing starts outside the lockdown) counts as addon
+-- code during the lockdown. Picking the target by hand works. The box itself
+-- is only ever opened by the game (see the top of this file).
 function C.OnActionBlocked(_, addon, action)
 	if addon ~= ns.name or not C.InLockdown() then
 		return

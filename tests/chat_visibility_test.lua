@@ -57,10 +57,11 @@ C.ui = {
 	input = {},
 	copy = { IsShown = NotShown },
 }
--- Typing happens in Blizzard's input box (Input.lua).
-local typingStarted = 0
-C.StartTyping = function()
-	typingStarted = typingStarted + 1
+-- Typing happens in Blizzard's input box (Input.lua), which only the game
+-- opens; picking a channel while typing switches the box to it.
+local retargeted = 0
+C.RetargetTyping = function()
+	retargeted = retargeted + 1
 end
 loadAddonFile("Modules/Chat/Chat.lua", ns)
 
@@ -106,7 +107,7 @@ C.Update()
 ns.FocusChatInput()
 FireTimers()
 check(not C.hidden and state.manual, "focusing the input pins a popped-up chat")
-check(typingStarted == 1, "the chat input key starts typing in Blizzard's input box")
+check(retargeted == 1, "the chat input key only switches a line being typed, it opens nothing")
 
 -- Popped up, then the player picks a channel or starts typing: stays open.
 Reset()
@@ -228,7 +229,7 @@ do
 	C.DeleteChannel("guild")
 	check(state.selected == "main", "a channel that can't be deleted changes nothing")
 
-	-- A click on a name opens the whisper channel with them and starts typing.
+	-- A click on a name opens the whisper channel with them; the next line goes there.
 	ns.ChatHistory = {
 		WhisperKey = function(name)
 			return "whisper:" .. name
@@ -238,13 +239,25 @@ do
 		return (name:gsub("%-.*", ""))
 	end
 	Reset()
-	typingStarted = 0
+	retargeted = 0
 	C.OpenWhisper("Bob-Realm")
 	local ensured = C.store.ensured
 	check(ensured.key == "whisper:Bob-Realm" and ensured.opts.target == "Bob-Realm", "the whisper channel exists")
 	check(ensured.opts.label == "Bob" and ensured.opts.kind == "whisper", "labelled by name")
 	check(state.selected == "whisper:Bob-Realm" and not C.hidden and state.manual, "opened by hand on it")
-	check(typingStarted >= 1, "typing into it")
+	check(retargeted >= 1, "a line being typed goes there")
+
+	-- The Players window's "Whisper": a name on the own realm, as whispers go to it.
+	ns.ChatHistory.FullName = function(name, realm)
+		return name .. "-" .. realm
+	end
+	ns.OwnRealm = function()
+		return "Realm"
+	end
+	Reset()
+	check(ns.OpenChatWhisper("First Last") == true, "Players' whisper: taken by the chat")
+	check(C.store.ensured.key == "whisper:First Last-Realm", "into the whisper channel chat lines use")
+	check(state.selected == "whisper:First Last-Realm", "opened on it")
 	C.store = nil
 end
 
