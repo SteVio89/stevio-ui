@@ -44,18 +44,31 @@ function CastBar.CastAction(event)
 	return "refresh"
 end
 
--- Whether a stop event ends the cast the bar shows. Like Blizzard's casting bar,
--- a cast's stop, failure or interruption must carry its castID: pressing another
--- spell during a cast fails that attempt, not the cast. Without both IDs
--- (channels, secret values) every stop counts.
-function CastBar.EndsShownCast(event, eventCastID, shownCastID)
-	if event == "UNIT_SPELLCAST_CHANNEL_STOP" or eventCastID == nil or shownCastID == nil then
+-- Whether a stop event ends what the bar shows. Like Blizzard's casting bar, a
+-- channel ends only with its own stop event: casting something else during it
+-- (on cooldown, say) fires STOP or FAILED for that attempt, not for the
+-- channel. A cast's stop, failure or interruption must carry its castID, for
+-- the same reason; without both IDs (secret values) every stop counts.
+function CastBar.EndsShownCast(event, eventCastID, shownCastID, isChannel)
+	if isChannel then
+		return event == "UNIT_SPELLCAST_CHANNEL_STOP"
+	elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
+		return false
+	end
+	if eventCastID == nil or shownCastID == nil then
 		return true
 	end
 	if issecretvalue(eventCastID) or issecretvalue(shownCastID) then
 		return true
 	end
 	return eventCastID == shownCastID
+end
+
+-- Whether the unit still casts (or channels) at all. isTradeskill is never
+-- secret, which makes it the one safe "is there a cast" check.
+function CastBar.IsCasting(unit, isChannel)
+	local info = isChannel and UnitChannelInfo or UnitCastingInfo
+	return select(6, info(unit)) ~= nil
 end
 
 -- The notInterruptible flag may be secret, and secret booleans can't be branched on;
@@ -83,12 +96,13 @@ local function Start(castBar, isChannel)
 		duration = UnitCastingDuration(unit)
 	end
 
-	-- isTradeskill is never secret, which makes it the one safe "is there a cast" check.
+	-- See CastBar.IsCasting.
 	if isTradeskill == nil then
 		castBar:Hide()
 		return
 	end
 	castBar.castID = castID
+	castBar.isChannel = isChannel
 
 	ApplyColor(castBar:GetStatusBarTexture(), notInterruptible)
 	local direction = isChannel and Enum.StatusBarTimerDirection.RemainingTime
@@ -110,7 +124,7 @@ end
 local function OnEvent(castBar, event, _, castID)
 	local action, isChannel = CastBar.CastAction(event)
 	if action == "stop" then
-		if CastBar.EndsShownCast(event, castID, castBar.castID) then
+		if CastBar.EndsShownCast(event, castID, castBar.castID, castBar.isChannel) then
 			castBar:Hide()
 		end
 	elseif action == "start" then
@@ -120,12 +134,19 @@ local function OnEvent(castBar, event, _, castID)
 	end
 end
 
+-- A missed stop event (the unit left the visible range mid-cast) would leave
+-- the bar standing at 0.0, so it also hides once the unit casts nothing.
+-- The remaining time may be secret and is never compared.
 local function OnUpdate(castBar, elapsed)
 	castBar.elapsed = castBar.elapsed + elapsed
 	if castBar.elapsed < TIME_INTERVAL or not castBar.duration then
 		return
 	end
 	castBar.elapsed = 0
+	if not CastBar.IsCasting(castBar.unit, castBar.isChannel) then
+		castBar:Hide()
+		return
+	end
 	castBar.time:SetFormattedText("%.1f", castBar.duration:GetRemainingDuration())
 end
 
