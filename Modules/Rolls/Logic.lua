@@ -54,21 +54,23 @@ local function RollOf(info)
 	}
 end
 
--- Rolls that count, best first: numbers high to low, then choices without a
--- number yet, passes last.
+-- Rolls that count, best first, ranked the way the game picks the winner
+-- (Logic.Winner): the better choice first (Need, then Transmog, then Greed,
+-- as the states are ordered), then numbers high to low, then choices without
+-- a number yet; passes last.
 local function Before(a, b)
 	local aPass, bPass = a.state == State.Pass, b.state == State.Pass
 	if aPass ~= bPass then
 		return bPass
+	end
+	if a.state ~= b.state then
+		return a.state < b.state
 	end
 	if (a.roll ~= nil) ~= (b.roll ~= nil) then
 		return a.roll ~= nil
 	end
 	if a.roll and a.roll ~= b.roll then
 		return a.roll > b.roll
-	end
-	if a.state ~= b.state then
-		return a.state < b.state
 	end
 	return (a.name or "") < (b.name or "")
 end
@@ -100,7 +102,8 @@ function Logic.Summary(drop)
 	local winner = summary.winner
 	if winner then
 		for i, roll in ipairs(summary.rolls) do
-			if roll.name == winner.name and i > 1 then
+			-- By the full name: two players of other realms may share a name.
+			if roll.fullName == winner.fullName and i > 1 then
 				table.remove(summary.rolls, i)
 				table.insert(summary.rolls, 1, roll)
 				break

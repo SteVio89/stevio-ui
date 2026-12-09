@@ -34,7 +34,7 @@ local open = Logic.Summary({
 })
 check(open.pending and not open.winner and not open.allPassed, "open roll")
 check(#open.rolls == 4, "players who haven't chosen are left out")
-check(open.rolls[1].name == "Ann" and open.rolls[2].name == "Cid", "numbers high to low")
+check(open.rolls[1].name == "Cid" and open.rolls[2].name == "Ann", "need before a higher greed")
 check(open.rolls[3].isSelf and open.rolls[4].state == State.Pass, "then choices without number, passes last")
 check(open.mine.isSelf and open.mine.state == State.Greed, "own choice")
 
@@ -52,6 +52,30 @@ local decided = Logic.Summary({
 })
 check(not decided.pending and decided.winner.name == "Cid", "decided")
 check(decided.rolls[1].name == "Cid" and decided.rolls[2].name == "Ann", "need beats a higher greed: winner first")
+
+-- Ranked like the game picks the winner (#118): choice first, then number.
+local ranked = Logic.Summary({
+	winner = Info("Cid", State.NeedMainSpec, 40),
+	rollInfos = {
+		Info("Ann", State.Greed, 99),
+		Info("Dan", State.NeedMainSpec, 30),
+		Info("Cid", State.NeedMainSpec, 40),
+		Info("Eve", State.Transmog, 10),
+		Info("Fay", State.NeedOffSpec, 90),
+	},
+})
+local names = {}
+for i, roll in ipairs(ranked.rolls) do
+	names[i] = roll.name
+end
+check(table.concat(names, " ") == "Cid Dan Fay Eve Ann", "ranked: " .. table.concat(names, " "))
+
+-- The winner is found by the full name (#115).
+local sameName = Logic.Summary({
+	winner = Info("Bob-A", State.NeedMainSpec, 12),
+	rollInfos = { Info("Bob-B", State.NeedMainSpec, 99), Info("Bob-A", State.NeedMainSpec, 12) },
+})
+check(sameName.rolls[1].fullName == "Bob-A", "the winner of two with the same name on top")
 
 local mineFromState = Logic.Summary({ playerRollState = State.Pass, rollInfos = {} })
 check(mineFromState.mine.state == State.Pass, "own choice from the drop state")
