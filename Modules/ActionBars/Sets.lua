@@ -78,12 +78,12 @@ function Sets.Next(current, count)
 	return (current or 0) % count + 1
 end
 
--- Index of the set before `current`, wrapping around.
+-- Index of the set before `current`, wrapping around; the last one without a current.
 function Sets.Previous(current, count)
 	if count < 1 then
 		return nil
 	end
-	return (current - 2) % count + 1
+	return ((current or 1) - 2) % count + 1
 end
 
 -- Index of a set given by number or (case-insensitive) name, nil if unknown.
@@ -99,4 +99,72 @@ function Sets.Find(names, query)
 		end
 	end
 	return nil
+end
+
+-- Index of the set named exactly `name` (as stored), nil if it is not in the list.
+function Sets.IndexOf(names, name)
+	for index, other in ipairs(names) do
+		if other == name then
+			return index
+		end
+	end
+	return nil
+end
+
+-- The saved state ({ current = name, sets = { [name] = slots }, missing = { [slot] = entry } })
+-- -------------------------------------------------------------------------------------------
+
+-- Sets used to be stored by their position in the list of names, so removing
+-- or reordering names gave a set's actions to another name. This moves such
+-- entries to the name at that position once. An entry whose position has no
+-- name any more is kept as "#<position>" instead of being dropped.
+function Sets.Migrate(state, names)
+	if type(state.current) == "number" then
+		state.current = names[state.current] or ("#" .. state.current)
+	end
+	local numbered = {}
+	for key in pairs(state.sets) do
+		if type(key) == "number" then
+			numbered[#numbered + 1] = key
+		end
+	end
+	table.sort(numbered)
+	for _, key in ipairs(numbered) do
+		local name = names[key] or ("#" .. key)
+		if state.sets[name] == nil then
+			state.sets[name] = state.sets[key]
+		end
+		state.sets[key] = nil
+	end
+end
+
+-- Fills in and migrates the saved state. On first use the bars as they are
+-- become the first set. Returns the active set's name when it is no longer in
+-- `names`: it stays active under that name (the bars still hold it), so the
+-- next switch saves it there instead of over another set.
+function Sets.Load(state, names)
+	state.sets = state.sets or {}
+	state.missing = state.missing or {}
+	Sets.Migrate(state, names)
+	if state.current == nil then
+		state.current = names[1]
+		state.missing = {}
+		return nil
+	end
+	if not Sets.IndexOf(names, state.current) then
+		return state.current
+	end
+	return nil
+end
+
+-- Stores `slots` (what the bars hold now) as the active set, plus what it
+-- could not place and still has no other action for.
+function Sets.Save(state, slots)
+	for slot, entry in pairs(state.missing) do
+		if slots[slot] == nil then
+			slots[slot] = entry
+		end
+	end
+	state.sets[state.current] = slots
+	state.missing = {}
 end
