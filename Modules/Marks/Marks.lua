@@ -53,7 +53,7 @@ local function ShowTooltip(button)
 	-- The default position, above the toolbar (Modules/Tooltip).
 	GameTooltip_SetDefaultAnchor(GameTooltip, button)
 	if button.symbol then
-		GameTooltip:SetText(ns.T(button.symbol.name[1], button.symbol.name[2]))
+		GameTooltip:SetText(_G["RAID_TARGET_" .. button.symbol.index])
 		GameTooltip:AddLine(ns.T("Left click: mark the target", "Linksklick: Ziel markieren"), 1, 1, 1)
 	else
 		GameTooltip:SetText(ns.T("Clear", "Entfernen"))

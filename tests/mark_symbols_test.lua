@@ -10,7 +10,6 @@ local seenIndex = {}
 for _, symbol in ipairs(Symbols.LIST) do
 	check(not seenIndex[symbol.index], "raid target index used once: " .. symbol.index)
 	seenIndex[symbol.index] = true
-	check(symbol.name[1] and symbol.name[2], "English and German name")
 end
 for i = 1, 8 do
 	check(seenIndex[i], "index " .. i .. " covered")
