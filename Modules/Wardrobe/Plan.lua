@@ -75,6 +75,82 @@ function Plan.IsWorn(items, where)
 	return any
 end
 
+-- Whether every item of the set that can be reached is worn in its slot,
+-- items in the bank or missing aside; at least one must be worn. What
+-- "the set worn now" means for the key that puts on the next set (#125).
+function Plan.IsWornReachable(items, where)
+	local any = false
+	for slot, item in pairs(items) do
+		local status = Plan.Status(item, slot, where)
+		if status == "worn" then
+			any = true
+		elseif status ~= "bank" and status ~= "missing" then
+			return false
+		end
+	end
+	return any
+end
+
+-- The index of the set in `sets` worn now: the first worn completely,
+-- otherwise the first worn as far as its items can be reached; nil when
+-- none is.
+function Plan.CurrentIndex(sets, where)
+	for index, set in ipairs(sets) do
+		if Plan.IsWorn(set.items, where) then
+			return index
+		end
+	end
+	for index, set in ipairs(sets) do
+		if Plan.IsWornReachable(set.items, where) then
+			return index
+		end
+	end
+	return nil
+end
+
+-- The put-on loop (Equip.PutOn) ----------------------------------------------
+--
+-- `run` is { passes, declined = { guid = true }, refused = { slot = true } };
+-- a pass that ends in a bind question doesn't count, one without an answer
+-- does, so an item the game keeps refusing without asking can't keep the
+-- loop going (#124).
+
+-- What follows a bind question ({ slot, guid, answer }; `answer` "yes",
+-- "no" or nil while none was given): "wait" while its dialog is still open
+-- unanswered, "pass" for the next pass, or "finish" once `maxPasses`
+-- passes are used up. The second value tells whether the cursor still
+-- holds the item and must be emptied (the game didn't ask after all, or
+-- the dialog went away unanswered). A "no" leaves the item off for the
+-- rest of the run.
+function Plan.AfterQuestion(run, question, dialogShown, maxPasses)
+	if question.answer == "no" then
+		run.declined[question.guid] = true
+		run.refused[question.slot] = true
+		return "pass", false
+	elseif question.answer then
+		return "pass", false
+	end
+	if dialogShown then
+		return "wait", false
+	end
+	run.passes = run.passes + 1
+	return run.passes >= maxPasses and "finish" or "pass", true
+end
+
+-- What follows a pass that left `pending` moves to make, `asking` the move
+-- whose bind question is open (or nil): "ask" (wait for the answer),
+-- "finish" (all done, or `maxPasses` used up) or "again".
+function Plan.AfterPass(run, pending, asking, maxPasses)
+	if asking then
+		return "ask"
+	end
+	run.passes = run.passes + 1
+	if pending == 0 or run.passes >= maxPasses then
+		return "finish"
+	end
+	return "again"
+end
+
 -- The GUIDs of the set's items lying in the bank, in Slots.ORDER.
 function Plan.Fetch(items, where)
 	local list = {}

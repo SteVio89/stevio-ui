@@ -7,9 +7,14 @@ Decisions from the brainstorm in #72, built in `Modules/LootTicker` and
 How Blizzard's popup is replaced: Blizzard opens it from its game event
 router (`GameEvent.HandleStartLootRoll` → `GroupLootContainer_AddRoll`), so
 the module calls `GameEvent.UnregisterInternalEvent("START_LOOT_ROLL")`.
-Blizzard's roll frames then never open, nothing of theirs is hidden or
-hooked, and the bind-on-pickup confirmation (`CONFIRM_LOOT_ROLL`, its own
-route) still comes from Blizzard.
+Blizzard's roll frames then don't open for new rolls, and the bind-on-pickup
+confirmation (`CONFIRM_LOOT_ROLL`, its own route) still comes from Blizzard.
+After every loading screen (and `/reload`) Blizzard opens its frames for the
+rolls still open (`GameEvent.HandlePlayerEnteringWorld` →
+`GroupLootContainer_RefreshRolls`); a hook on that closes them again with
+`GroupLootContainer_RemoveAllRolls` (after combat if it happens in combat),
+since the cards already show those rolls (#111). The gamepad UI's own roll
+frame (`GamepadGroupLootRollFrame`) is not covered.
 
 ## Loot ticker: personal only
 
@@ -70,7 +75,13 @@ Active card (roll open, from `START_LOOT_ROLL` / `GetLootRollItemInfo`):
   the drop is secret (lockdown).
 - Unavailable buttons are greyed out with `LOOT_ROLL_INELIGIBLE_REASON<n>`
   as tooltip.
-- The bind-on-pickup confirmation stays Blizzard's static popup.
+- The bind-on-pickup confirmation stays Blizzard's static popup. On an item
+  that may bind on pickup the card stays open after a click until the roll
+  is confirmed there (hook on `ConfirmLootRoll`); cancelled, it can be
+  clicked again, and if the roll ends unconfirmed it shows as a pass (#112).
+  Every roll made (`RollOnLoot`, our card or Blizzard's popup) is
+  remembered, so a roll ending (`CANCEL_LOOT_ROLL`) shows that choice; the
+  loot history's own choice wins once it is known (#114).
 - Hidden roll data (lockdown): our card is still shown with what the game
   lets us display (secret text can go into a font string, but can't be read
   or compared); the buttons still work. Quality color and stripe may be
@@ -79,7 +90,9 @@ Active card (roll open, from `START_LOOT_ROLL` / `GetLootRollItemInfo`):
 
 Compact card (after you chose; dimmed after Pass, but still shows the
 winner):
-- the top 3 rolls plus your own, filled in live from `C_LootHistory`, then
+- the top 3 rolls plus your own, filled in live from `C_LootHistory`, ranked
+  like the game picks the winner (Need, then Transmog, then Greed, then the
+  number; #118), then
   the winner: name in class color, "You" in green when you won; no glow or
   sound
 - ✕ closes it; it fades out ~15 s after the winner is known; hovering keeps
@@ -110,6 +123,10 @@ Blizzard's popup back if this ever causes taint.
   lockdown ends; the history keeps the encounter's drops.
 - Boss name from `C_LootHistory.GetInfoForEncounter`, instance from
   `GetInstanceInfo()` when the drop is recorded, date from the time recorded.
+- The loot history repeats the session's drops after a reload. Drops
+  recorded once are remembered apart from the history
+  (`StevioUIRollHistory.seen`, kept two days), so they go to the player
+  database only once and a cleared history stays cleared (#113).
 
 ### Preview
 - `/sui loot` stays the ticker preview.

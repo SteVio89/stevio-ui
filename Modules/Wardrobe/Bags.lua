@@ -124,9 +124,9 @@ local function Decorate(button, mode)
 end
 
 -- Blizzard's frames holding item buttons: the bags (combined or single) and
--- the bank.
+-- the bank (one panel for the character and the warband bank).
 local function Frames()
-	local frames = { ContainerFrameCombinedBags, BankPanel, AccountBankPanel }
+	local frames = { ContainerFrameCombinedBags, BankPanel }
 	for index = 1, NUM_CONTAINER_FRAMES or 13 do
 		frames[#frames + 1] = _G["ContainerFrame" .. index]
 	end

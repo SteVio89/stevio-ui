@@ -253,7 +253,10 @@ input line; our own input is gone.
 - Blizzard's Need/Greed/Pass popup no longer opens; our card does (top
   center, below the notch). `/console taintLog 1` shows nothing blocked after
   rolling. Bind-on-pickup items still ask for confirmation (Blizzard's
-  dialog).
+  dialog); the card stays open until you click Okay there and shrinks then;
+  after Cancel it stays open and you can choose again (#112). With a roll
+  open, `/reload` or zone (loading screen): only our card shows, not
+  Blizzard's popup next to it (#111).
 - Need/Greed/Transmog/Pass on the card really roll; greyed-out buttons show
   the reason on hover. Transmog replaces Greed for items that allow it.
 - The answered card fills in the rolls and winner; it matches the right
@@ -275,10 +278,13 @@ input line; our own input is gone.
   winner and fades after `resultTimeout`).
 - History: entries survive a relog, aren't doubled after a `/reload`,
   group under the right boss and instance, and drops decided during a fight
-  are added once it is over. Search, "Mine" and Clear work; Esc closes it;
+  are added once it is over. Search, "Mine" and Clear work (after Clear and
+  a `/reload` the session's drops don't come back, and the players window's
+  roll counts don't go up, #113); Esc closes it;
   the loot ticker comes back when it closes.
 - `replaceBlizzardRolls = false` + `/reload`: Blizzard's popup is back and
-  our card appears after rolling there.
+  our card appears after rolling there, with your choice (not "Pass" first,
+  #114).
 - `/sui roll 3` (#82): three cards with different bag items; the made-up
   players' choices show up within a few seconds, a click on Need/Greed/Pass
   shrinks the card (no real roll, no error), and the numbers and the winner
@@ -527,7 +533,12 @@ Written without a client to test in; everything below needs a check.
   and the chat says "not bound, so not put on: Head". If the dialog flashes
   and vanishes, C_Item.IsBound or the EQUIP_BIND dialog names differ in this
   client.
-- The keybinding "Wardrobe: put on next set" switches between two sets.
+- The keybinding "Wardrobe: put on next set" switches between two sets, also
+  when one of them has an item in the bank or missing (#125).
+- An item the game refuses without a dialog (e.g. a two-hander while main
+  and off hand are worn and the bags are full): "Put on" gives up after a
+  few tries and says "not everything could be put on", instead of trying
+  every 0.3 s (#124).
 - In the bags, set items show a dim cover with the initials ("HT" for an item
   in Heal and Tank); hovering shows the item and its tooltip line
   "Wardrobe: Heal, Tank". Also in the bank tabs and the warband bank.
