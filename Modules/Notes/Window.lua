@@ -324,6 +324,7 @@ local function CreateWindow()
 	frame.drop:SetFrameLevel(frame.list:GetFrameLevel() + 20)
 	frame.drop:SetScript("OnReceiveDrag", DropItem)
 	frame.drop:SetScript("OnMouseUp", DropItem)
+	frame.drop:EnableMouse(false)
 
 	local detail = CreateFrame("Frame", nil, frame)
 	detail:SetPoint("TOPLEFT", frame.list, "TOPRIGHT", 16, 0)
@@ -341,6 +342,10 @@ local function CreateWindow()
 			end
 		end
 	end)
+
+	-- New frames start shown; hidden, the first Window.Open shows it and
+	-- OnShow sets up the drop target.
+	frame:Hide()
 end
 
 -- Opens the window on `tab` ("items", "notes"), selecting `key` (an item ID
