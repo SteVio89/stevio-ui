@@ -219,7 +219,12 @@ local function CreateUnitFrame(spec)
 	end
 
 	if unit == "targettarget" then
+		-- Health and the rest are polled; a new target or a new target of the
+		-- target updates right away instead of up to one poll later.
 		frame:SetScript("OnUpdate", OnPollUpdate)
+		frame:RegisterEvent("PLAYER_TARGET_CHANGED")
+		frame:RegisterUnitEvent("UNIT_TARGET", "target")
+		frame:SetScript("OnEvent", UpdateAll)
 	else
 		for event in pairs(eventUpdaters) do
 			if event:find("^UNIT_") then
