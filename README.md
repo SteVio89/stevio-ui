@@ -47,7 +47,10 @@ until it is needed, and as much as possible can be done from the keyboard.
   While your target isn't friendly, the first press only returns to the
   cursor's player; moving starts with the next one.
   When you target something else (an enemy, loot, nothing), the cursor stays
-  on its cell with a thinner, dimmer border.
+  on its cell with a thinner, dimmer border. A group member targeted another
+  way (clicked in the world, a party targeting key) gets the cursor; in combat
+  it follows only once the fight is over, as the game doesn't let addons
+  compare units there.
 - **Flight list** – flight masters get a list of the reachable destinations
   next to the map, sorted by name with their cost (none for free flights);
   click one to fly there. A list taller than the map scrolls.

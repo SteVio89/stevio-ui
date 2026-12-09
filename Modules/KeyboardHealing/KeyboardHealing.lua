@@ -27,8 +27,12 @@ local testActive = false
 -- loot, or nothing); then it switches to the thinner, dimmer idle border, so
 -- it still shows where the arrow keys continue without looking like the target.
 -- Only the border textures change, which is allowed on a secure frame in combat.
+-- The unit is read from the cell the cursor sits on, not from the cursor's own
+-- copy: the header may hand that cell another unit in combat, which only
+-- reaches the copy with the next arrow press or click.
 local function UpdateCursorState()
-	local unit = cursor:GetAttribute("unit")
+	local cell = cursor:GetParent()
+	local unit = cell and cell:GetAttribute("unit")
 	local isTarget = unit ~= nil and UnitIsUnit(unit, "target")
 	-- isTarget may be secret. The FromBoolean setters take it either way and
 	-- also reset the alpha a secret evaluation may have left at 0.
@@ -97,7 +101,10 @@ local function SetCursor(mode, groupIndex, slot)
 	)
 end
 
-local function FindPlayerCell()
+-- The shown live cell (as { group, slot }) whose unit is `which` ("target",
+-- "player"), plus the first shown cell. A secret answer (only in combat)
+-- counts as no.
+local function FindCell(which)
 	local first
 	for groupIndex, header in ipairs(ns.groupHeaders) do
 		for slot = 1, UNITS_PER_GROUP do
@@ -105,23 +112,42 @@ local function FindPlayerCell()
 			local unit = cell and cell:IsShown() and cell:GetAttribute("unit")
 			if unit then
 				first = first or { groupIndex, slot }
-				local isPlayer = UnitIsUnit(unit, "player")
-				if not issecretvalue(isPlayer) and isPlayer then
-					return groupIndex, slot
+				local isUnit = UnitIsUnit(unit, which)
+				if not issecretvalue(isUnit) and isUnit then
+					return { groupIndex, slot }, first
 				end
 			end
 		end
 	end
-	if first then
-		return first[1], first[2]
+	return nil, first
+end
+
+-- The live cell the cursor sits on, if it is still shown.
+local function CurrentCell()
+	local cell = cursor:GetParent()
+	local groupIndex, slot = cell:GetAttribute("stevio-group"), cell:GetAttribute("stevio-slot")
+	if groupIndex and cell:IsShown() and GetLiveCell(groupIndex, slot) == cell then
+		return { groupIndex, slot }
 	end
 end
 
-local function ResetCursor()
+-- Out of combat only (it rewrites the snippets' state). The cursor goes to
+-- the target's cell when the target is in the group, however it was
+-- targeted; otherwise it stays on its cell, or starts on the player's (or the
+-- first shown) cell. Positions follow players, not slots: after a roster
+-- change the target's cell may be another one.
+local function PlaceCursor()
 	if testActive then
 		return
 	end
-	SetCursor(ns.GetGroupLayoutMode(ns.GetHighestUsedGroup()), FindPlayerCell())
+	local targetCell, first = FindCell("target")
+	local cell = targetCell or CurrentCell() or FindCell("player") or first
+	local mode = ns.GetGroupLayoutMode(ns.GetHighestUsedGroup())
+	if cell then
+		SetCursor(mode, cell[1], cell[2])
+	else
+		SetCursor(mode)
+	end
 end
 
 -- /sui test has no real units, so secure stand-ins cover the preview cells,
@@ -162,7 +188,7 @@ local function HideTestCells()
 	end
 	testActive = false
 	PointCellRefsAt(GetLiveCell)
-	ResetCursor()
+	PlaceCursor()
 end
 
 -- Secure frames can't be shown, hidden or re-referenced in combat.
@@ -180,13 +206,22 @@ function ns.OnGroupPreviewChanged(previewCells, count, mode)
 end
 
 -- The headers fill their cells in their own GROUP_ROSTER_UPDATE handler, so
--- the cursor waits a frame for them. In combat the cursor keeps its slot, whose
--- unit may now be someone else, so the border is checked against the target again.
+-- the cursor waits a frame for them. In combat the cursor keeps its slot,
+-- whose unit may now be someone else, so the border is checked against the
+-- target again; the cursor moves once combat ends.
 local function RequestReset()
 	C_Timer.After(0, function()
 		UpdateCursorState()
-		ns.RunAfterCombat(ResetCursor)
+		ns.RunAfterCombat(PlaceCursor)
 	end)
+end
+
+-- A group member targeted another way (clicking them in the world, a party
+-- targeting key) gets the cursor. Restricted snippets can't compare units,
+-- so in combat it only moves once combat ends.
+local function OnTargetChanged()
+	UpdateCursorState()
+	ns.RunAfterCombat(PlaceCursor)
 end
 
 function KeyboardHealing:OnEnable()
@@ -210,6 +245,6 @@ function KeyboardHealing:OnEnable()
 	end
 
 	ns.RegisterEvent("GROUP_ROSTER_UPDATE", RequestReset)
-	ns.RegisterEvent("PLAYER_TARGET_CHANGED", UpdateCursorState)
+	ns.RegisterEvent("PLAYER_TARGET_CHANGED", OnTargetChanged)
 	RequestReset()
 end
