@@ -71,9 +71,18 @@ local pickup = {
 	item = function(entry)
 		C_Item.PickupItem(entry.id)
 	end,
+	-- By name: indices shift when macros are added or removed. Only entries
+	-- saved without a name fall back to the index. A deleted (or renamed)
+	-- macro picks up nothing and is reported as missing.
 	macro = function(entry)
-		local index = entry.name and GetMacroIndexByName(entry.name)
-		PickupMacro((index and index > 0) and index or entry.id)
+		if entry.name and entry.name ~= "" then
+			local index = GetMacroIndexByName(entry.name)
+			if index and index > 0 then
+				PickupMacro(index)
+			end
+		else
+			PickupMacro(entry.id)
+		end
 	end,
 	equipmentset = function(entry)
 		local id = entry.id
