@@ -5,7 +5,7 @@ local _, ns = ...
 -- cards per module with their section and the control to change them right
 -- there, and a link to the module's page.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local C = ns.SettingsControls
 local UI = ns.SettingsUI
 local Search = ns.SettingsSearch

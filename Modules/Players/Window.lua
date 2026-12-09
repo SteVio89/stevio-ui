@@ -11,7 +11,7 @@ ns.PlayersWindow = Window
 
 local Store = ns.PlayersStore
 local PW = ns.PlayerWidgets
-local K = ns.PlayersKit
+local K = ns.Kit
 local config = ns.config.players
 local T = ns.T
 

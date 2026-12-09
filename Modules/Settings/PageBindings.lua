@@ -6,7 +6,7 @@ local _, ns = ...
 -- go into StevioUIConfig.bindings and are applied at once (after combat).
 -- Keyboard healing's arrow keys are shown, but locked.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local C = ns.SettingsControls
 local Keys = ns.SettingsKeys
 local Window = ns.SettingsWindow

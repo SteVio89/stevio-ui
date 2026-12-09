@@ -4,7 +4,7 @@ local _, ns = ...
 -- cards, every module as a tile with its switch, the profile and backup at
 -- a glance and the /sui commands.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local C = ns.SettingsControls
 local UI = ns.SettingsUI
 local Pages = ns.ConfigPages

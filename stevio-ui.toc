@@ -18,6 +18,7 @@ Core\Config.lua
 Core\Theme.lua
 Core\Layout.lua
 Core\Util.lua
+Core\Kit.lua
 Core\Realm.lua
 Core\TextWindow.lua
 Core\EditModeSystems.lua
@@ -139,7 +140,6 @@ Modules\Players\Config.lua
 Modules\Players\Store.lua
 Modules\Players\Stats.lua
 Modules\Players\Widgets.lua
-Modules\Players\Kit.lua
 Modules\Players\Overview.lua
 Modules\Players\Page.lua
 Modules\Players\Window.lua

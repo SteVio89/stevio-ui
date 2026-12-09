@@ -205,6 +205,7 @@ local ns = {
 loadAddonFile("Core/Config.lua", ns)
 loadAddonFile("Core/Theme.lua", ns)
 loadAddonFile("Core/Util.lua", ns)
+loadAddonFile("Core/Kit.lua", ns)
 loadAddonFile("Modules/Notes/Config.lua", ns)
 loadAddonFile("Modules/Notes/Widgets.lua", ns)
 for _, file in ipairs({
@@ -212,7 +213,6 @@ for _, file in ipairs({
 	"Store",
 	"Stats",
 	"Widgets",
-	"Kit",
 	"Overview",
 	"Page",
 	"Window",

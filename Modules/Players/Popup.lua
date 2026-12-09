@@ -11,7 +11,7 @@ ns.PlayersPopup = Popup
 
 local W = ns.NotesWidgets
 local PW = ns.PlayerWidgets
-local K = ns.PlayersKit
+local K = ns.Kit
 local T = ns.T
 
 local ROW_HEIGHT = 28

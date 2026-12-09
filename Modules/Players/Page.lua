@@ -10,7 +10,7 @@ ns.PlayersPage = Page
 
 local Store = ns.PlayersStore
 local PW = ns.PlayerWidgets
-local K = ns.PlayersKit
+local K = ns.Kit
 local T = ns.T
 
 local GAP = 12

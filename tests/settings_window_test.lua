@@ -309,7 +309,7 @@ for path in files:lines() do
 	loadAddonFile(path, ns)
 end
 files:close()
-loadAddonFile("Modules/Players/Kit.lua", ns)
+loadAddonFile("Core/Kit.lua", ns)
 for _, file in ipairs({
 	"Config",
 	"Profile",

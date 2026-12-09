@@ -6,7 +6,7 @@ local _, ns = ...
 -- setting; the technical settings folded away under "Advanced". Modules with
 -- a preview or test commands get a column on the right.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local C = ns.SettingsControls
 local UI = ns.SettingsUI
 local Pages = ns.ConfigPages

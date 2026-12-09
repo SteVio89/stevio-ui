@@ -5,7 +5,7 @@ local _, ns = ...
 -- yours from the code, sharing your settings as text, and resetting
 -- everything.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local C = ns.SettingsControls
 local UI = ns.SettingsUI
 local Pages = ns.ConfigPages

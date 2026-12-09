@@ -6,7 +6,7 @@ local _, ns = ...
 -- A bar at the bottom lists the changes that wait for a reload. The pages
 -- register themselves (Window.RegisterPage) from the Page*.lua files.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local UI = ns.SettingsUI
 local Pages = ns.ConfigPages
 local T = ns.T

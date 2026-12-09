@@ -5,7 +5,7 @@ local _, ns = ...
 -- them, the raid variants and a switch that makes them follow the normal
 -- values. Changes go into StevioUIConfig.cvars and are applied at once.
 
-local K = ns.PlayersKit
+local K = ns.Kit
 local C = ns.SettingsControls
 local Info = ns.CVarInfo
 local Meta = ns.SettingsMeta

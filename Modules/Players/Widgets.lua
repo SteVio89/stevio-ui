@@ -7,6 +7,9 @@ local _, ns = ...
 local PW = {}
 ns.PlayerWidgets = PW
 
+-- The roll choice and verdict colors ("need", "avoid", ...) by name in the kit.
+ns.Kit.AddColors(ns.config.players.colors)
+
 local Store = ns.PlayersStore
 local W = ns.NotesWidgets
 local T = ns.T
