@@ -350,8 +350,11 @@ Left out on purpose:
   loot window doesn't flash; holding the auto loot key (or auto loot off)
   shows the normal loot window, nothing is taken.
 - Full bags, a bind-on-pickup confirmation or locked master loot: the window
-  appears after `revealDelay` with what is left; LOOT_READY passes the auto
-  loot flag in this client (otherwise the CVar and modifier fallback runs).
+  appears after `revealDelay` with what is left.
+- The hidden window stays invisible (Blizzard's open fade is stopped) and
+  doesn't catch clicks until it appears.
+- Two corpses looted quickly one after the other (well within `revealDelay`)
+  are both emptied at once.
 - Fishing, mining, herbalism and skinning loot the same way.
 
 ### Unit frame tooltips (#91)
