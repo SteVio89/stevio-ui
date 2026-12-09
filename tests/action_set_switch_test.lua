@@ -1,11 +1,12 @@
 -- Run with: lua tests/action_set_switch_test.lua  (from the repo root)
 -- SetSwitcher.lua against a fake action bar: slots, a cursor, known spells,
 -- items in the bags and macros.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 -- luacheck: globals HasAction GetActionInfo GetActionText PickupAction PlaceAction
 -- luacheck: globals ClearCursor GetCursorInfo GetMacroIndexByName PickupMacro InCombatLockdown
 -- luacheck: globals CopyTable CountTable CreateFrame UIParent GameTooltip C_Spell C_Item
+-- luacheck: globals GameTooltip_Hide HIGHLIGHT_FONT_COLOR GRAY_FONT_COLOR
 
 local slots, cursor, combat = {}, nil, false
 local known, bags, macros = {}, {}, {}
@@ -94,23 +95,43 @@ function CountTable(t)
 	return count
 end
 
--- Frames: every method does nothing and returns another stub.
-local stub
-stub = setmetatable({}, {
-	__index = function()
-		return function()
-			return stub
-		end
+-- Frames: the shared fakes, so a misspelled or missing method fails here.
+CreateFrame = fake.CreateFrame
+UIParent = fake.NewWidget("Frame")
+-- The game tooltip's methods aren't in widget_methods.lua: only those used.
+local tooltip = { lines = {} }
+GameTooltip = {
+	SetOwner = function(_, owner)
+		tooltip.owner, tooltip.lines, tooltip.shown = owner, {}, false
 	end,
-})
-function CreateFrame()
-	return setmetatable({}, getmetatable(stub))
+	AddLine = function(_, text)
+		tooltip.lines[#tooltip.lines + 1] = text
+	end,
+	Show = function()
+		tooltip.shown = true
+	end,
+	Hide = function()
+		tooltip.owner, tooltip.shown = nil, false
+	end,
+	IsOwned = function(_, frame)
+		return tooltip.owner == frame
+	end,
+}
+function GameTooltip_Hide()
+	GameTooltip:Hide()
 end
-UIParent, GameTooltip = stub, stub
+HIGHLIGHT_FONT_COLOR = { r = 1, g = 1, b = 1 }
+GRAY_FONT_COLOR = { r = 0.5, g = 0.5, b = 0.5 }
 
 local printed = {}
 local command
-local config = { sets = { "Leveling", "Healing" }, sharedBars = { "Bar4" } }
+local config = {
+	sets = { "Leveling", "Healing" },
+	sharedBars = { "Bar4" },
+	setButtonWidth = 60,
+	setButtonHeight = 24,
+	highlightAlpha = 0.2,
+}
 local ns = {
 	config = { actionBars = config, style = { palette = { accent = { 1, 1, 1 }, text = { 1, 1, 1 } } } },
 	layout = {},
@@ -126,11 +147,11 @@ local ns = {
 	end,
 }
 ns.PrintLine, ns.Notify = ns.Print, ns.Print
-for _, name in ipairs({ "SetPoint", "LayoutPosition", "CreatePanel", "CreateFontString", "RegisterEvent" }) do
-	ns[name] = function()
-		return stub
-	end
+function ns.CreateFontString()
+	return fake.NewWidget("FontString")
 end
+local function Noop() end
+ns.SetPoint, ns.LayoutPosition, ns.CreatePanel, ns.RegisterEvent = Noop, Noop, Noop, Noop
 loadAddonFile("Modules/ActionBars/Sets.lua", ns)
 loadAddonFile("Modules/ActionBars/SetSwitcher.lua", ns)
 
@@ -269,5 +290,17 @@ check(#printed == 0, "nothing to report")
 command("next")
 check(state.current == "Leveling" and slots[1].id == 133 and state.sets.Healing[1].id == 2050, "reordered")
 print("reorder ok")
+
+-- The button: its tooltip lists the sets, a click switches and keeps it.
+local button = StevioUI_ActionSetButton -- luacheck: globals StevioUI_ActionSetButton
+check(button.shown and button.text.text == "LEVELING", "button shows the current set")
+button.scripts.OnEnter(button)
+check(tooltip.shown and tooltip.lines[2] == "Healing" and tooltip.lines[3] == "Leveling", "tooltip lists the sets")
+button.scripts.OnClick(button, "LeftButton")
+check(state.current == "Healing" and button.text.text == "HEALING", "click switches")
+check(tooltip.owner == button and tooltip.shown, "tooltip stays after the click")
+button.scripts.OnLeave(button)
+check(not tooltip.shown, "tooltip hides")
+print("button ok")
 
 print("action set switch tests passed")
