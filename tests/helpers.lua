@@ -1,5 +1,18 @@
 -- Shared by the tests: `local check, loadAddonFile = dofile("tests/helpers.lua")`.
 
+-- WoW's xpcall passes extra arguments on to the function (ns.SafeCall relies
+-- on it); plain Lua 5.1's doesn't, so they go through a closure here.
+if not rawget(_G, "stevioXpcallShim") then
+	_G.stevioXpcallShim = true
+	local nativeXpcall = xpcall
+	_G.xpcall = function(fn, handler, ...)
+		local args, count = { ... }, select("#", ...)
+		return nativeXpcall(function()
+			return fn(unpack(args, 1, count))
+		end, handler)
+	end
+end
+
 -- Fails the test at the caller's line.
 local function check(cond, msg)
 	if not cond then
