@@ -45,9 +45,14 @@ local function GuardAlpha(frame)
 end
 
 -- Whether `frame` should take mouse input: Blizzard's windows and tabs never,
--- the input box while it is typed into.
+-- the input box whenever the chat is shown. Idle it is invisible over the
+-- input line, so a click on the line lands in the box: the game focuses it and
+-- Blizzard's own OnEditFocusGained opens it (ChatFrameUtil.ActivateChat), as
+-- addon code mustn't (see Input.lua). That needs chat style "im", where
+-- Blizzard keeps the idle box shown; with "classic" it hides the box when
+-- idle, and the click reaches the input line, which can't open it.
 local function WantsMouse(frame)
-	return editBoxes[frame] and not IsSuppressed(frame) or false
+	return editBoxes[frame] and not C.hidden or false
 end
 
 -- Blizzard switches mouse input back on now and then (docking, new windows);
@@ -68,6 +73,21 @@ local function ApplyMouse(frame, method)
 	applyingMouse = true
 	frame[method](frame, WantsMouse(frame))
 	applyingMouse = false
+end
+
+-- Blizzard puts the idle input box down to the "LOW" strata, under the
+-- channel view, which would then take the click meant for the box (see
+-- WantsMouse). It stays in "DIALOG", where Blizzard puts it while typing.
+local applyingStrata = false
+local function KeepStrata(editBox)
+	hooksecurefunc(editBox, "SetFrameStrata", function(self, strata)
+		if strata ~= "DIALOG" and not applyingStrata then
+			applyingStrata = true
+			self:SetFrameStrata("DIALOG")
+			applyingStrata = false
+		end
+	end)
+	editBox:SetFrameStrata("DIALOG")
 end
 
 -- Blizzard anchors the input box to its own (invisible) chat window and
@@ -142,6 +162,7 @@ local function ManageChatFrame(frame)
 		editBoxes[editBox] = true
 		GuardAlpha(editBox)
 		GuardMouse(editBox, "EnableMouse")
+		KeepStrata(editBox)
 		StyleEditBox(editBox)
 		ns.PinFrame(editBox, PlaceEditBox)
 	end
@@ -199,7 +220,7 @@ function C.SizeSettings(Setting, width, height)
 end
 
 -- Typing in Blizzard's input box (Enter, a click into the input line, R, a
--- slash command) opens the chat by hand: it stays open after the line is sent
+-- slash key; always opened by the game, never from here) opens the chat by hand: it stays open after the line is sent
 -- (see C.Pin). Starting to type sets where the box writes (Input.lua); a
 -- channel tag picked in Main only counts until the line is sent.
 local function OnActivate(editBox)

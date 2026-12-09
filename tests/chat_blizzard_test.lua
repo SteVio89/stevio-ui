@@ -19,6 +19,9 @@ local function Widget()
 	function widget:EnableMouseWheel(enabled)
 		self.wheel = enabled
 	end
+	function widget:SetFrameStrata(strata)
+		self.strata = strata
+	end
 	return widget
 end
 
@@ -55,6 +58,7 @@ _G.ChatFrameUtil = {
 		if _G.ACTIVE_CHAT_EDIT_BOX == box then
 			_G.ACTIVE_CHAT_EDIT_BOX = nil
 		end
+		box:SetFrameStrata("LOW")
 		box:SetAlpha(0.35)
 	end,
 }
@@ -101,7 +105,10 @@ check(fonts[editBox] and fonts[editBox.header], "its text and target in the chat
 
 C.hidden = false
 C.ApplyBlizzardVisibility()
-check(editBox.alpha == 0 and not editBox.mouse, "open chat, not typing: input box stays invisible")
+check(editBox.alpha == 0, "open chat, not typing: input box stays invisible")
+-- It takes a click on the input line, so the game opens it (addon code mustn't).
+check(editBox.mouse, "open chat, not typing: the invisible box takes the click")
+check(editBox.strata == "DIALOG", "above the channel view, which would take the click otherwise")
 
 ChatFrameUtil.ActivateChat(editBox)
 check(C.state.typing, "Enter counts as typing")
@@ -117,7 +124,13 @@ local otherBox = Widget()
 ChatFrameUtil.DeactivateChat(otherBox)
 check(C.state.typing and C.state.mainTarget == "guild", "another box deactivated: still typing")
 ChatFrameUtil.DeactivateChat(editBox)
-check(editBox.alpha == 0 and not editBox.mouse, "sent: the input box hides again")
+check(editBox.alpha == 0, "sent: the input box hides again")
+check(editBox.mouse and editBox.strata == "DIALOG", "and still takes the next click, over the channel view")
+C.hidden = true
+C.ApplyBlizzardVisibility()
+check(not editBox.mouse, "hidden chat: the box takes no clicks")
+C.hidden = false
+C.ApplyBlizzardVisibility()
 check(not C.state.typing and C.state.mainTarget == nil, "sent: a picked Main target is used up")
 
 ChatFrameUtil.ActivateChat(editBox)
