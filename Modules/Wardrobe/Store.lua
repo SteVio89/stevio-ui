@@ -155,14 +155,6 @@ function Store:ReplaceItems(index, items)
 	end
 end
 
-function Store:Count(index)
-	local count = 0
-	for _ in pairs((self:Get(index) or { items = {} }).items) do
-		count = count + 1
-	end
-	return count
-end
-
 -- Whether the set at `index` holds the item with `guid`.
 function Store:Holds(index, guid)
 	local set = self:Get(index)

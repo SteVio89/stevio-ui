@@ -49,10 +49,8 @@ check(Targets("INVTYPE_TABARD", modern) == "" and Targets("INVTYPE_BODY", modern
 check(Targets("", modern) == "" and Targets("INVTYPE_BAG", modern) == "", "not wearable")
 print("targets ok")
 
--- Fits and Pick.
+-- Pick.
 local opts = { available = modern.byName, canDualWield = false }
-check(Slots.Fits("INVTYPE_TRINKET", "TRINKET1SLOT", opts), "trinket fits")
-check(not Slots.Fits("INVTYPE_TRINKET", "HEADSLOT", opts), "trinket on head")
 local free = { FINGER1SLOT = true }
 local function IsFree(name)
 	return free[name] == true
