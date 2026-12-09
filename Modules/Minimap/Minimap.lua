@@ -56,11 +56,19 @@ end
 
 -- Blizzard anchors the looking-for-group eye to the micro menu, which ends up
 -- covering the map; the map's lower left corner keeps it out of the way.
+-- The eye is an Edit Mode system whose own size setting scales it again
+-- (on layout changes, or changed in Edit Mode); the icon scale is put back
+-- each time.
 local function PlaceQueueButton()
 	local button = QueueStatusButton
 	AttachToMap(button, "BOTTOMLEFT", 2, 2)
 	-- Above the map; set after the reparenting, which changes the level.
 	button:SetFrameLevel(Minimap:GetFrameLevel() + 5)
+	hooksecurefunc(button, "SetScale", function(frame)
+		if math.abs(frame:GetScale() - config.iconScale) > 0.001 then
+			frame:SetScale(config.iconScale)
+		end
+	end)
 end
 
 -- The target's aura block, if the unit frames show it.
@@ -139,17 +147,16 @@ local function ApplySquareMask()
 	Minimap:SetMaskTexture(SQUARE_MASK)
 end
 
--- The map stays north up. A rotating map turns its mask into a circle, and
--- the circle stays after the rotation is switched off, so the square mask
--- is set again a moment after every change of the rotation CVar. The CVar
--- is saved, so a rotation left on from an earlier session (or set by Edit
--- Mode or another addon) would otherwise keep the map round.
+-- The map stays north up and square. Blizzard's UpdateMinimapConfig sets its
+-- round mask (for a rotating map and a fixed one alike) whenever the
+-- rotation CVar changes, so the square mask follows every call. The CVar is
+-- saved, so a rotation left on from an earlier session (or set by Edit Mode
+-- or another addon) is switched off again.
 local function KeepNorthUp()
 	if GetCVar("rotateMinimap") ~= "0" then
 		SetCVar("rotateMinimap", "0")
 	end
 	ApplySquareMask()
-	C_Timer.After(0.2, ApplySquareMask)
 end
 
 -- The zone name (after the tracking button) and the clock on a fade along
@@ -258,6 +265,7 @@ function MinimapModule:OnEnable()
 	ns.RegisterEvent("DISPLAY_SIZE_CHANGED", OnScreenChanged)
 
 	KeepNorthUp()
+	hooksecurefunc(MinimapCluster, "UpdateMinimapConfig", ApplySquareMask)
 	ns.RegisterEvent("CVAR_UPDATE", function(_, name)
 		-- Compared without case: the payload's spelling is unverified.
 		if name and name:lower() == "rotateminimap" then
