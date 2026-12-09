@@ -562,26 +562,14 @@ local function CreateNotchButton()
 	if not ns.NotchButtons then
 		return
 	end
-	-- Parked in a hidden frame until the notch island adopts it.
-	local parking = CreateFrame("Frame")
-	parking:Hide()
-	local button = CreateFrame("Button", "StevioUI_SettingsButton", parking)
-	local size = ns.config.notch.buttonSize
-	button:SetSize(size, size)
-	local icon = button:CreateTexture(nil, "ARTWORK")
-	icon:SetAllPoints()
-	icon:SetTexture("Interface\\Icons\\INV_Misc_Gear_01")
-	ns.CropIcon(icon)
-	button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-	button:SetScript("OnClick", Window.Toggle)
-	button:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-		GameTooltip:SetText(T("Settings", "Einstellungen"))
-		GameTooltip:AddLine("/sui config", 1, 1, 1)
-		GameTooltip:Show()
-	end)
-	button:SetScript("OnLeave", GameTooltip_Hide)
-	ns.NotchButtons.AddOwn(button, NAME)
+	ns.NotchButtons.CreateOwn(
+		"StevioUI_SettingsButton",
+		"Interface\\Icons\\INV_Misc_Gear_01",
+		T("Settings", "Einstellungen"),
+		"/sui config",
+		Window.Toggle,
+		NAME
+	)
 end
 
 function Window.Setup()

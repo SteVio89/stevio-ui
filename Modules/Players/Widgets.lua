@@ -14,6 +14,8 @@ local Store = ns.PlayersStore
 local W = ns.NotesWidgets
 local T = ns.T
 
+-- The player database's icon (notch button, window title).
+PW.ICON = "Interface\\Icons\\Achievement_GuildPerk_HaveGroup WillTravel"
 PW.STAR_TEXTURE = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"
 
 local ROLE_NAMES = {

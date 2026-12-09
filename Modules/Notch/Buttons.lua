@@ -216,6 +216,35 @@ function Buttons.AddOwn(button, windowName)
 	end
 end
 
+-- Creates one of stevio-ui's own island buttons: a cropped `icon`, a
+-- tooltip with `title` (and `subtitle` in white below it, if given), and
+-- `onClick`. It is parked in a hidden frame until the island adopts it.
+-- `name` is its global name, `windowName` as for AddOwn.
+function Buttons.CreateOwn(name, icon, title, subtitle, onClick, windowName)
+	local parking = CreateFrame("Frame")
+	parking:Hide()
+	local button = CreateFrame("Button", name, parking)
+	local size = ns.config.notch.buttonSize
+	button:SetSize(size, size)
+	local texture = button:CreateTexture(nil, "ARTWORK")
+	texture:SetAllPoints()
+	texture:SetTexture(icon)
+	ns.CropIcon(texture)
+	button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+	button:SetScript("OnClick", onClick)
+	button:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+		GameTooltip:SetText(title)
+		if subtitle then
+			GameTooltip:AddLine(subtitle, 1, 1, 1)
+		end
+		GameTooltip:Show()
+	end)
+	button:SetScript("OnLeave", GameTooltip_Hide)
+	Buttons.AddOwn(button, windowName)
+	return button
+end
+
 -- Places the shown buttons in a grid of the given width; returns its height.
 -- Buttons their addon hides (e.g. hidden in its options) leave no gap.
 function Buttons.Layout(width, size, gap)

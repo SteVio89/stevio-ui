@@ -407,25 +407,14 @@ local function CreateNotchButton()
 	if not ns.NotchButtons then
 		return
 	end
-	-- Parked in a hidden frame until the notch island adopts it.
-	local parking = CreateFrame("Frame")
-	parking:Hide()
-	local size = ns.config.notch.buttonSize
-	local button = CreateFrame("Button", "StevioUI_PlayersButton", parking)
-	button:SetSize(size, size)
-	local icon = button:CreateTexture(nil, "ARTWORK")
-	icon:SetAllPoints()
-	icon:SetTexture("Interface\\Icons\\Achievement_GuildPerk_HaveGroup WillTravel")
-	ns.CropIcon(icon)
-	button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-	button:SetScript("OnClick", ns.PlayersWindow.Toggle)
-	button:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-		GameTooltip:SetText(T("Players", "Spieler"))
-		GameTooltip:Show()
-	end)
-	button:SetScript("OnLeave", GameTooltip_Hide)
-	ns.NotchButtons.AddOwn(button, "StevioUI_Players")
+	ns.NotchButtons.CreateOwn(
+		"StevioUI_PlayersButton",
+		PW.ICON,
+		T("Players", "Spieler"),
+		nil,
+		ns.PlayersWindow.Toggle,
+		"StevioUI_Players"
+	)
 end
 
 -- Reset ------------------------------------------------------------------------
