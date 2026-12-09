@@ -296,6 +296,11 @@ SetChatHidden(true)
 check(meter.shown and #combat.queue == 1, "protected meter waits in combat")
 combat.End()
 check(not meter.shown, "and hides after combat")
+combat.active = true
+SetChatHidden(false)
+check(not meter.shown and #combat.queue == 1, "protected meter waits for the end of combat to show")
+combat.End()
+check(meter.shown, "and shows after combat")
 
 -- Edit Mode shows the meter while the chat is hidden, and leaving it hides
 -- it again (#170).
