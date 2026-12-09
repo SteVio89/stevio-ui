@@ -494,3 +494,7 @@ Written without a client to test in; everything below needs a check.
   flight map (route lines, the node's tooltip), on both the newer flight map
   and the old taxi map; leaving the row or closing the map clears it. No
   Lua error or taint message when flying afterwards.
+- Loot ticker: looting the same item again while its line shows only updates
+  the count; the line doesn't blink out and fade in again.
+- Mark toolbar: the symbol tooltips use the client's own names (German
+  client: Blizzard's German wording, which may differ slightly from before).
