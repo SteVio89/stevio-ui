@@ -432,15 +432,13 @@ Simpler than the design, on purpose:
   Blizzard's title or buttons, updates when you take gold, and is gone on the
   send tab.
 
-### News band test mode and config (#99)
-- `/sui news test` (or "Test mode" on the news page): a "Sold: …" item comes
-  in at once and then every 10 seconds; running it again stops it.
-- With the test mode on, changing the sold-auction duration, width, font size,
-  speed or separator in the settings window changes the band at once, without
-  the reload prompt (new items get the new duration; ones already running
-  keep theirs).
-- The made-up sale goes through the client's own ERR_AUCTION_SOLD_S text, so
-  it also checks the pattern on a German client.
+### News band config (#99)
+- With `/sui news` running, changing the sold-auction duration, width, font
+  size, speed or separator in the settings window changes the band at once,
+  without the reload prompt (new items get the new duration; ones already
+  running keep theirs).
+- The news test mode (`/sui news test`, `testInterval`) was removed in #112;
+  a saved `testInterval` is dropped at login.
 
 ### Wardrobe (#103)
 Written without a client to test in; everything below needs a check.

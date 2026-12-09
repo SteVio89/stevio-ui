@@ -218,9 +218,8 @@ until it is needed, and as much as possible can be done from the keyboard.
   The band is the least important thing up there: while the notch island is
   open or roll cards show it hides, and that time doesn't count.
   Click-through, no interaction. Lifetime, width, font size, speed and
-  separator take effect at once from the settings window, and
-  `/sui news test` makes up a sale every 10 seconds (`testInterval`) to try
-  them without waiting for a real one.
+  separator take effect at once from the settings window; `/sui news`
+  shows two sample items to try them.
 - **Mailbox** – a line at the top of the inbox with the gold in all letters
   together ("Gold in 3 letters: 12g 50s"); with more letters than the client
   loads at once (50), it says the sum covers only those. Clicking the line
@@ -325,7 +324,6 @@ first login.
 | `/sui test 1-40` | Preview the group grid with that many players (e.g. 5, 10, 25, 40); `/sui test` alone turns it off |
 | `/sui loot` | Preview the loot ticker with a few items from your bags |
 | `/sui news` | Show two sample items in the news band |
-| `/sui news test` | Turn the news test mode on or off: a made-up sale every `testInterval` seconds, through the same path as a real one |
 | `/sui rolls` | Preview two roll cards (with an item from your bags) and the roll history with made-up entries |
 | `/sui roll [1-5]` | Simulate group loot rolls without a group: that many drops from your bags, made-up group members roll along, the buttons work but don't really roll; `/sui roll history` shows the simulated results in the history window (not saved) |
 | `/sui bars [name\|number\|next]` | List the action sets or switch to one |

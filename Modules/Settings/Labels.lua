@@ -518,7 +518,6 @@ local labels = {
 	targetBuffs = { "Buffs on target", "Buffs am Ziel" },
 	targetColor = { "Target border", "Ziel-Rahmen" },
 	taxi = { "Flight list", "Flugliste" },
-	testInterval = { "Test mode interval", "Intervall im Testmodus" },
 	text = { "Text", "Text" },
 	textEmote = { "Text emote", "Text-Emote" },
 	textFaint = {
@@ -1132,12 +1131,6 @@ local pathLabels = {
 		nil,
 		"How long each sold auction stays in the band; time behind the notch island or roll cards doesn't count.",
 		"Wie lange jede verkaufte Auktion im Band bleibt; Zeit hinter der Notch-Insel oder den Würfelkarten zählt nicht.",
-	},
-	["news.testInterval"] = {
-		nil,
-		nil,
-		"Seconds between two made-up sales in the test mode (/sui news test).",
-		"Sekunden zwischen zwei erfundenen Verkäufen im Testmodus (/sui news test).",
 	},
 	["news.width"] = { nil, nil, "Width of the band.", "Breite des Bands." },
 	["news.fontSize"] = { nil, nil, "Text in the band.", "Text im Band." },

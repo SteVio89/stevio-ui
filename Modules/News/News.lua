@@ -13,8 +13,7 @@ local Feed = ns.NewsFeed
 -- Other modules add items with ns.AddNews(text, duration).
 --
 -- The band's look (width, font size, speed, separator) follows the settings
--- window at once (#99), and /sui news test makes up a sale every
--- config.testInterval seconds until it is run again.
+-- window at once (#99).
 
 local feed = Feed.New()
 local band, line, measure, driver
@@ -24,11 +23,8 @@ local offset
 -- The width of one copy of the line; the shown string repeats it so that
 -- it always fills the band.
 local copyWidth = 0
--- Whether sold auctions are announced.
-local listening = false
 -- The look the band was last built with, to notice settings changes.
 local applied = {}
-local testTicker
 
 local function Blocked()
 	return (ns.NotchOpen and ns.NotchOpen()) or (ns.RollCards and ns.RollCards.Shown())
@@ -136,71 +132,13 @@ end
 local SAMPLES = {
 	{ "Linen Cloth", "Leinenstoff" },
 	{ "Copper Ore", "Kupfererz" },
-	{ "Peacebloom", "Friedensblume" },
-	{ "Light Leather", "Leichtes Leder" },
-	{ "Rough Stone", "Rauer Stein" },
 }
 
--- A made-up sale, as the game would announce it, through the same path as a
--- real one (the event handler, the label and config.auctionSoldDuration).
-local function FakeSale()
-	local sample = SAMPLES[math.random(#SAMPLES)]
-	OnNotification(nil, SoldKind(), ns.T(sample[1], sample[2]))
-end
-
-local function StopTest()
-	if testTicker then
-		testTicker:Cancel()
-		testTicker = nil
+-- /sui news: two sample items to check the look.
+local function Command()
+	for _, sample in ipairs(SAMPLES) do
+		AddSold(ns.T(sample[1], sample[2]))
 	end
-end
-
--- Runs a made-up sale every config.testInterval seconds; the interval is
--- read again before each one, so settings changes apply at once.
-local function ScheduleTest()
-	testTicker = C_Timer.NewTimer(math.max(config.testInterval, 1), function()
-		if not testTicker then
-			return
-		end
-		FakeSale()
-		ScheduleTest()
-	end)
-end
-
-local function ToggleTest()
-	if testTicker then
-		StopTest()
-		ns.Print(ns.T("News test mode off", "Nachrichten-Testmodus aus"))
-		return
-	end
-	if not listening then
-		ns.Print(
-			ns.T(
-				'The news test mode needs "Auction sold" turned on',
-				'Der Nachrichten-Testmodus braucht "Auktion verkauft"'
-			)
-		)
-		return
-	end
-	ns.Print(
-		ns.T(
-			"News test mode on: a made-up sale every %d s, /sui news test again to stop",
-			"Nachrichten-Testmodus an: alle %d s ein erfundener Verkauf, nochmal /sui news test zum Beenden"
-		):format(config.testInterval)
-	)
-	FakeSale()
-	ScheduleTest()
-end
-
--- /sui news: two sample items to check the look; /sui news test: the test
--- mode.
-local function Command(input)
-	if (input or ""):lower() == "test" then
-		ToggleTest()
-		return
-	end
-	ns.AddNews(Label(ns.T("Sold:", "Verkauft:")) .. ns.T("Linen Cloth", "Leinenstoff"), config.auctionSoldDuration)
-	ns.AddNews(Label(ns.T("Sold:", "Verkauft:")) .. ns.T("Copper Ore", "Kupfererz"), config.auctionSoldDuration)
 end
 
 local function Create()
@@ -232,7 +170,6 @@ end
 function News:OnEnable()
 	Create()
 	if config.auctionSold and SoldKind() then
-		listening = true
 		ns.RegisterEvent("AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", OnNotification)
 	end
 end

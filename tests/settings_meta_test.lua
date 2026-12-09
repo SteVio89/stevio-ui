@@ -126,7 +126,7 @@ print("every config on a page")
 -- Values in the section that matches what they change.
 local SECTIONS = {
 	["style.borderColor"] = "frames",
-	["news.testInterval"] = "test",
+	["news.speed"] = "band",
 	["rolls.passedAlpha"] = "cards",
 	["chat.historyLimit"] = "channels",
 	["chat.cityChannels"] = "channels",
