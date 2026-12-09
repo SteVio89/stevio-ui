@@ -59,13 +59,7 @@ local function When(stamp)
 	return DateAndTime(stamp)
 end
 
-local function Count(map)
-	local count = 0
-	for _ in pairs(map or {}) do
-		count = count + 1
-	end
-	return count
-end
+local Count = Share.Count
 
 local function Card(parent)
 	return K.Box(parent, K.CardColors())
@@ -260,10 +254,7 @@ local function CvarValue(name, value)
 	return value
 end
 
-local function ActionName(command)
-	local name = GetBindingName(command)
-	return name ~= "" and name or command
-end
+local ActionName = Keys.ActionName
 
 local function DeviationList()
 	return Deviations.List({

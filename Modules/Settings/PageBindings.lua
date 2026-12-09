@@ -51,10 +51,7 @@ local function Actions()
 	return actions
 end
 
-local function ActionName(command)
-	local name = GetBindingName(command)
-	return name ~= "" and name or command
-end
+local ActionName = Keys.ActionName
 
 -- Capture --------------------------------------------------------------------------
 

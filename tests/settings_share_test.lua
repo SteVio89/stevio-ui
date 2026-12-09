@@ -78,6 +78,7 @@ check(
 		== "Enthält 6 Einstellungen, 1 Taste, 2 Spieleinstellungen",
 	"summary"
 )
+check(Share.Count(nil) == 0 and Share.Count({ a = 1, b = false }) == 2, "count of a map")
 local result = Share.Import("  " .. exported .. "\n", ctx)
 check(result and #result.values == 6, "values imported")
 local imported = {}

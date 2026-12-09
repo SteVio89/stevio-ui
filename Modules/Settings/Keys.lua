@@ -73,6 +73,13 @@ function Keys.DisplayName(key)
 	return table.concat(parts, " ")
 end
 
+-- The game's name of a binding command, or the command itself when the game
+-- has none (an addon's binding without a BINDING_NAME_ global).
+function Keys.ActionName(command)
+	local name = GetBindingName(command)
+	return name ~= "" and name or command
+end
+
 -- Keyboard healing's arrow keys (config.keyboardHealing.keys) while the
 -- module is on: they can't be bound here. A set of keys.
 function Keys.Locked(keyboardHealing)

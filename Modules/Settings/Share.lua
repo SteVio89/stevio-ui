@@ -206,7 +206,8 @@ function Share.Export(values, bindings, cvars)
 	return Share.PREFIX .. encode(Share.Serialize(payload))
 end
 
-local function Count(map)
+-- How many entries a map holds (0 for nil).
+function Share.Count(map)
 	local count = 0
 	for _ in pairs(map or {}) do
 		count = count + 1
@@ -216,7 +217,7 @@ end
 
 -- How many settings, keys and game settings a payload holds.
 function Share.Counts(payload)
-	return Count(payload.values), Count(payload.bindings), Count(payload.cvars)
+	return Share.Count(payload.values), Share.Count(payload.bindings), Share.Count(payload.cvars)
 end
 
 -- "contains 4 settings, 1 key, 2 game settings"

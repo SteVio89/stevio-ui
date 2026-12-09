@@ -83,4 +83,12 @@ groups = Keys.Rows(actions, profile, overrides, "all", "w")
 check(#groups == 1, "found by raw key")
 print("rows ok")
 
+-- ActionName: the game's name, or the command when it has none.
+_G.GetBindingName = function(command)
+	return command == "JUMP" and "Jump" or ""
+end
+check(Keys.ActionName("JUMP") == "Jump", "game name")
+check(Keys.ActionName("STEVIOUI_UNNAMED") == "STEVIOUI_UNNAMED", "command without a name")
+print("action names ok")
+
 print("settings keys tests passed")
