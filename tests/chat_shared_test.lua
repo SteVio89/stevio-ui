@@ -33,6 +33,9 @@ check(C.Label({ key = "party", label = "Saved" }) == "Party", "fixed channels ar
 check(C.Label({ key = "progress", label = "x" }) == "Loot & Progress", "progress label")
 check(C.Label({ key = "whisper:Bob", label = "Bob" }) == "Bob", "other channels keep their saved label")
 check(C.Time(5) == "t5" and C.Day(5) == "d5", "time and day")
+check(C.Upper("Kanäle") == "KANÄLE", "umlauts in capitals: " .. C.Upper("Kanäle"))
+check(C.Upper("öüé àç") == "ÖÜÉ ÀÇ", "accented letters")
+check(C.Upper("straße ÷") == "STRAßE ÷", "ß and ÷ stay")
 print("labels ok")
 
 -- The background's opacity (#69) and the preview lines.

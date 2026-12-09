@@ -58,6 +58,20 @@ end
 -- "|cffrrggbb" for a color given as r, g, b.
 C.ColorCode = RGBToColorCode
 
+-- `text` in capitals. string.upper only knows ASCII letters, so the accented
+-- Latin letters (ä, é, ...: two bytes, 0xC3 0xA0-0xBE in UTF-8) are raised
+-- to their capitals (0xC3 0x80-0x9E) here; ÷ (0xC3 0xB7) has none, ß stays.
+function C.Upper(text)
+	return (
+		text:upper():gsub("\195([\160-\190])", function(byte)
+			if byte == "\183" then
+				return nil
+			end
+			return "\195" .. string.char(byte:byte() - 32)
+		end)
+	)
+end
+
 -- Color code of time stamps and date lines; the theme's faint text color once
 -- the channel view exists (View.lua).
 C.GREY = "|cff808080"

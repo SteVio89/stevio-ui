@@ -280,7 +280,7 @@ function C.RefreshSidebar()
 			ui.headings[headingCount] = heading
 			heading.key = entry.group
 			heading.selected = entry.group == C.state.selected
-			heading.text:SetText(entry.header:upper())
+			heading.text:SetText(C.Upper(entry.header))
 			heading.highlight:SetShown(heading.selected)
 			heading.marker:SetShown(heading.selected)
 			UpdateHeadingColor(heading)
