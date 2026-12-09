@@ -77,8 +77,14 @@ until it is needed, and as much as possible can be done from the keyboard.
   A set used for the first time starts as a copy of the current bars. Sets are
   stored per character; actions that can't be placed right now (e.g. a talent
   that isn't learned) stay in the set for later. Each switch names them with
-  their slot; `/sui bars forget` drops them from the active set (so does putting
-  something else in their slot). The two columns on the right edge are left
+  their slot (a deleted or renamed macro counts as such an action);
+  `/sui bars forget` drops them from the active set (so does putting
+  something else in their slot). Sets are kept by name: removing or reordering
+  names leaves every set with its own actions. A renamed set starts as a new
+  one, and the old name's actions come back when the name is added again. If
+  the active set's name is removed, the bars keep it, a chat message says so,
+  and the next switch saves it under its old name instead of over another set.
+  The two columns on the right edge are left
   alone by every switch (`sharedBars` in the action bar options).
 - **Minimap** – square, borderless, mouse-wheel zoom, the looking-for-group
   button in its lower left corner, size derived from the screen. Other

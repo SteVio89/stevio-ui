@@ -48,11 +48,44 @@ check(Sets.Previous(2, 2) == 1 and Sets.Previous(1, 2) == 2, "previous wraps")
 check(Sets.Previous(1, 3) == 3 and Sets.Previous(3, 3) == 2, "previous of three")
 check(Sets.Previous(1, 1) == 1, "previous of one")
 check(Sets.Previous(1, 0) == nil, "previous without sets")
+check(Sets.Previous(nil, 3) == 3, "previous without a current set is the last")
 
 local names = { "Leveling", "Healing" }
 check(Sets.Find(names, "healing") == 2, "by name")
 check(Sets.Find(names, "1") == 1, "by number")
 check(Sets.Find(names, "3") == nil, "number out of range")
 check(Sets.Find(names, "tank") == nil, "unknown name")
+
+check(Sets.IndexOf(names, "Healing") == 2, "index by exact name")
+check(Sets.IndexOf(names, "healing") == nil, "stored names match exactly")
+
+-- Saved state: first use takes the first name.
+local state = {}
+check(Sets.Load(state, names) == nil, "nothing lost on first use")
+check(state.current == "Leveling" and next(state.sets) == nil and next(state.missing) == nil, "first use")
+
+-- Sets stored by position move to the name at that position, once.
+local a, b, c = { [1] = fireball }, { [1] = heal }, { [1] = potion }
+state = { current = 2, sets = { a, b, c }, missing = { [5] = heal } }
+check(Sets.Load(state, names) == nil, "migrated current is listed")
+check(state.current == "Healing" and state.sets.Leveling == a and state.sets.Healing == b, "moved by position")
+check(state.sets["#3"] == c and state.sets[1] == nil and state.sets[3] == nil, "unnamed position kept, numbers gone")
+check(state.missing[5] == heal, "missing actions stay with the active set")
+check(Sets.Load(state, names) == nil and state.sets.Leveling == a, "a second load changes nothing")
+state = { current = 3, sets = { a, b, c } }
+check(Sets.Load(state, names) == "#3" and state.current == "#3", "active position without a name stays active")
+
+-- Removing or reordering names keeps every set with its own actions.
+state = { current = "Healing", sets = { Leveling = a, Healing = b } }
+check(Sets.Load(state, { "Healing", "Leveling" }) == nil and state.current == "Healing", "reordered")
+state = { current = "PvP", sets = { Leveling = a, PvP = c }, missing = { [5] = heal } }
+check(Sets.Load(state, names) == "PvP", "removed active set is reported")
+check(state.current == "PvP" and state.sets.Leveling == a and state.missing[5] == heal, "nothing taken over")
+
+-- Save keeps unplaced actions in slots that are still empty.
+state = { current = "Leveling", sets = {}, missing = { [1] = heal, [2] = potion } }
+Sets.Save(state, { [1] = fireball })
+check(state.sets.Leveling[1] == fireball and state.sets.Leveling[2] == potion, "missing merged into empty slots")
+check(next(state.missing) == nil, "missing cleared")
 
 print("action sets tests passed")

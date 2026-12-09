@@ -6,7 +6,10 @@ local _, ns = ...
 -- every bar and page changes and every keybinding stays where it was. The bars
 -- in config.sharedBars (emotes, consumables) keep their actions in every set.
 -- Stored per character in StevioUIActionSets:
---   { current = index, sets = { [index] = { [slot] = entry } }, missing = { [slot] = entry } }
+--   { current = name, sets = { [name] = { [slot] = entry } }, missing = { [slot] = entry } }
+-- Sets are kept by name, so removing or reordering names in config.sets
+-- leaves every set with its own actions; a renamed set starts anew and the
+-- old name's actions come back when the name is added again (Sets.Load).
 -- `missing` holds what the active set could not place (e.g. a talent spell
 -- not known right now); it is kept for that set instead of being lost on the next switch.
 
@@ -71,9 +74,18 @@ local pickup = {
 	item = function(entry)
 		C_Item.PickupItem(entry.id)
 	end,
+	-- By name: indices shift when macros are added or removed. Only entries
+	-- saved without a name fall back to the index. A deleted (or renamed)
+	-- macro picks up nothing and is reported as missing.
 	macro = function(entry)
-		local index = entry.name and GetMacroIndexByName(entry.name)
-		PickupMacro((index and index > 0) and index or entry.id)
+		if entry.name and entry.name ~= "" then
+			local index = GetMacroIndexByName(entry.name)
+			if index and index > 0 then
+				PickupMacro(index)
+			end
+		else
+			PickupMacro(entry.id)
+		end
 	end,
 	equipmentset = function(entry)
 		local id = entry.id
@@ -133,18 +145,18 @@ end
 
 -- The active set as it stands now, plus what it could not place and still lacks.
 local function SaveCurrent()
-	local slots = Snapshot()
-	for slot, entry in pairs(state.missing or {}) do
-		if slots[slot] == nil then
-			slots[slot] = entry
-		end
+	if state.current then
+		Sets.Save(state, Snapshot())
 	end
-	state.sets[state.current] = slots
-	state.missing = {}
 end
 
 local function CurrentName()
-	return config.sets[state.current] or "?"
+	return state.current or "?"
+end
+
+-- Position of the active set in config.sets, nil if it is no longer listed.
+local function CurrentIndex()
+	return Sets.IndexOf(config.sets, state.current)
 end
 
 -- A readable name for a stored action, e.g. "Flash Heal" or "Macro: Mount".
@@ -209,6 +221,7 @@ local function UpdateButton()
 	-- One dot per set, the active one in the accent.
 	local palette = style.palette
 	local count = #config.sets
+	local current = CurrentIndex()
 	local dots = button.dots
 	for index = 1, math.max(count, #dots) do
 		local dot = dots[index]
@@ -220,7 +233,7 @@ local function UpdateButton()
 		dot:SetShown(index <= count)
 		dot:ClearAllPoints()
 		dot:SetPoint("TOP", button, "CENTER", (index - (count + 1) / 2) * (DOT_SIZE + DOT_GAP), -4)
-		if index == state.current then
+		if index == current then
 			dot:SetColorTexture(unpack(palette.accent))
 		else
 			dot:SetColorTexture(1, 1, 1, 0.2)
@@ -228,7 +241,7 @@ local function UpdateButton()
 	end
 end
 
-local function SwitchTo(index)
+local function SwitchTo(name)
 	if InCombatLockdown() then
 		ns.Print(
 			T(
@@ -242,17 +255,17 @@ local function SwitchTo(index)
 		ns.Print(T("Put down what is on the cursor first.", "Lege zuerst ab, was am Mauszeiger hängt."))
 		return
 	end
-	if index == state.current then
+	if name == state.current then
 		return
 	end
 
 	SaveCurrent()
 	local previous = state.current
-	state.current = index
-	local wanted = state.sets[index]
+	state.current = name
+	local wanted = state.sets[name]
 	if not wanted then
 		-- A set used for the first time starts as a copy of the bars as they are.
-		state.sets[index] = CopyTable(state.sets[previous])
+		state.sets[name] = CopyTable(previous and state.sets[previous] or Snapshot())
 		ns.Print(
 			T(
 				"Action set %s is new and starts as a copy of your bars; changes to it are kept.",
@@ -268,21 +281,21 @@ end
 
 function ns.NextActionSet()
 	if state and #config.sets > 1 then
-		SwitchTo(Sets.Next(state.current, #config.sets))
+		SwitchTo(config.sets[Sets.Next(CurrentIndex(), #config.sets)])
 	end
 end
 
 local function PreviousActionSet()
 	if state and #config.sets > 1 then
-		SwitchTo(Sets.Previous(state.current, #config.sets))
+		SwitchTo(config.sets[Sets.Previous(CurrentIndex(), #config.sets)])
 	end
 end
 
 local function ShowTooltip(self)
 	GameTooltip:SetOwner(self, "ANCHOR_TOP")
 	GameTooltip:AddLine(T("Action sets", "Aktionsleisten-Sets"))
-	for index, name in ipairs(config.sets) do
-		local color = index == state.current and HIGHLIGHT_FONT_COLOR or GRAY_FONT_COLOR
+	for _, name in ipairs(config.sets) do
+		local color = name == state.current and HIGHLIGHT_FONT_COLOR or GRAY_FONT_COLOR
 		GameTooltip:AddLine(name, color.r, color.g, color.b)
 	end
 	GameTooltip:AddLine(
@@ -329,59 +342,60 @@ end
 
 local function ListSets()
 	for index, name in ipairs(config.sets) do
-		ns.PrintLine(("%s %d  %s"):format(index == state.current and ">" or " ", index, name))
+		ns.PrintLine(("%s %d  %s"):format(name == state.current and ">" or " ", index, name))
 	end
 end
 
 function ns.CreateActionSetSwitcher()
 	StevioUIActionSets = StevioUIActionSets or {}
 	state = StevioUIActionSets
-	state.sets = state.sets or {}
-	state.missing = state.missing or {}
-	if not config.sets[state.current or 0] then
-		-- First use, or the set list got shorter: the bars as they are become the first set.
-		state.current = 1
-		state.missing = {}
+	local lost = Sets.Load(state, config.sets)
+	if lost then
+		ns.Notify(
+			T(
+				"Action set %s is no longer in the list of sets, but your bars still hold it. Switching to another set keeps it saved under this name; add the name to the list again to get it back.",
+				"Aktionsleisten-Set %s steht nicht mehr in der Liste der Sets, deine Leisten enthalten es aber noch. Beim Wechsel zu einem anderen Set bleibt es unter diesem Namen gespeichert; trage den Namen wieder in die Liste ein, um es zurückzubekommen."
+			):format(lost)
+		)
 	end
 
 	button = CreateButton()
 	UpdateButton()
 	ns.RegisterEvent("PLAYER_REGEN_DISABLED", UpdateButton)
 	ns.RegisterEvent("PLAYER_REGEN_ENABLED", UpdateButton)
-
-	ns.RegisterSlashCommand("bars", function(input)
-		if input == "" then
-			ListSets()
-			return
-		end
-		if input == "next" then
-			ns.NextActionSet()
-			return
-		end
-		if input == "missing" then
-			ReportMissing(true)
-			return
-		end
-		if input == "forget" then
-			local count = 0
-			for _ in pairs(state.missing) do
-				count = count + 1
-			end
-			state.missing = {}
-			ns.Print(
-				T(
-					"Removed %d unplaced actions from action set %s.",
-					"%d fehlende Aktionen aus Aktionsleisten-Set %s entfernt."
-				):format(count, CurrentName())
-			)
-			return
-		end
-		local index = Sets.Find(config.sets, input)
-		if index then
-			SwitchTo(index)
-		else
-			ns.Print(T("Unknown action set: ", "Unbekanntes Aktionsleisten-Set: ") .. input)
-			ListSets()
-		end
-	end)
 end
+
+-- Runs only while the module is on, so after CreateActionSetSwitcher.
+ns.RegisterModuleCommand("bars", "actionBars", function(input)
+	local keyword = input:lower()
+	if keyword == "" then
+		ListSets()
+		return
+	end
+	if keyword == "next" then
+		ns.NextActionSet()
+		return
+	end
+	if keyword == "missing" then
+		ReportMissing(true)
+		return
+	end
+	if keyword == "forget" then
+		local count = CountTable(state.missing)
+		state.missing = {}
+		ns.Print(
+			T(
+				"Removed %d unplaced actions from action set %s.",
+				"%d fehlende Aktionen aus Aktionsleisten-Set %s entfernt."
+			):format(count, CurrentName())
+		)
+		return
+	end
+	local index = Sets.Find(config.sets, input)
+	if index then
+		SwitchTo(config.sets[index])
+	else
+		ns.Print(T("Unknown action set: ", "Unbekanntes Aktionsleisten-Set: ") .. input)
+		ListSets()
+	end
+end)
