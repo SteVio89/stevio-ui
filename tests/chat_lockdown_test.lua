@@ -147,10 +147,7 @@ check(inMain.pending == 13 and inMain.source == "Whisper" and not inMain.sourceK
 check(C.LiveLine(13).text == SECRET, "with its hidden text")
 check(C.store:Get("party").unread == 2, "placeholders count as unread")
 check(C.store:Get("whisper:Ann-Other") == nil, "whisper partner unknown during the lockdown")
-check(
-	#previews == 2 and previews[1].key == "main" and previews[1].entry.pending == 11,
-	"placeholders preview from Main"
-)
+check(#previews == 0, "placeholders don't preview")
 
 C.ReadPending()
 check(Messages("party")[1].pending == 11 and rendered == 0, "nothing read while still locked down")
@@ -187,6 +184,7 @@ check(rendered == 1, "nothing left to read")
 -- Readable lines (outside the lockdown) are stored right away.
 Event("CHAT_MSG_PARTY", "hi", "Bob-Realm", 14)
 check(Messages("party")[3].text == "hi", "readable line stored as it comes")
+check(previews[#previews].key == "main" and previews[#previews].entry.text == "hi", "and previews from Main")
 -- A character whisper: no Battle.net account id.
 local function Whisper(text, sender, lineID)
 	C.OnChatMessage("CHAT_MSG_WHISPER", text, sender, "", "", "", "", 0, 0, "", 0, lineID, 0, "")
