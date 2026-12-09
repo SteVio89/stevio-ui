@@ -9,31 +9,18 @@ local Notch = ns.RegisterModule("notch", {})
 -- Nothing is visible until the cursor reaches the notch; then a black island
 -- grows out of it with information that is only needed now and then.
 
-local L = ns.isGerman
-		and {
-			level = "Stufe",
-			rested = "Erholt",
-			gold = "Gold",
-			bags = "Taschen",
-			free = "frei",
-			durability = "Haltbarkeit",
-			time = "Uhrzeit",
-			system = "System",
-			friends = "Freunde",
-			friendsGuild = "Freunde · Gilde",
-		}
-	or {
-		level = "Level",
-		rested = "Rested",
-		gold = "Gold",
-		bags = "Bags",
-		free = "free",
-		durability = "Durability",
-		time = "Time",
-		system = "System",
-		friends = "Friends",
-		friendsGuild = "Friends · Guild",
-	}
+local L = {
+	level = ns.T("Level", "Stufe"),
+	rested = ns.T("Rested", "Erholt"),
+	gold = ns.T("Gold", "Gold"),
+	bags = ns.T("Bags", "Taschen"),
+	free = ns.T("free", "frei"),
+	durability = ns.T("Durability", "Haltbarkeit"),
+	time = ns.T("Time", "Uhrzeit"),
+	system = ns.T("System", "System"),
+	friends = ns.T("Friends", "Freunde"),
+	friendsGuild = ns.T("Friends · Guild", "Freunde · Gilde"),
+}
 
 local CORNER_TEXTURE = "Interface\\AddOns\\stevio-ui\\Media\\Corner"
 
@@ -241,22 +228,18 @@ local function UpdateButtonsSeparator()
 	return Buttons.HasShown()
 end
 
--- Built when the island is created, so saved overrides are applied already.
-local function RowSpecs()
-	local rowSpecs = {
-		{ update = UpdateXP, bar = true, gradient = true },
-		{ update = UpdateRested },
-		{ update = UpdateReputation, bar = true },
-		{ update = UpdateZone },
-		{ update = UpdateSeparator, separator = true, groupStart = true },
-		{ update = UpdateGrid, grid = true, groupStart = true },
-		{ update = UpdateButtonsSeparator, separator = true, groupStart = true },
-	}
-	-- Always there for stevio-ui's own button (players); other addons' buttons
-	-- only join with minimapButtons. Without any buttons the row stays hidden.
-	rowSpecs[#rowSpecs + 1] = { update = UpdateButtons, buttons = true, groupStart = true }
-	return rowSpecs
-end
+-- The island's rows, top to bottom. The buttons row holds stevio-ui's own
+-- buttons and other addons' (with minimapButtons); without any it stays hidden.
+local ROW_SPECS = {
+	{ update = UpdateXP, bar = true, gradient = true },
+	{ update = UpdateRested },
+	{ update = UpdateReputation, bar = true },
+	{ update = UpdateZone },
+	{ update = UpdateSeparator, separator = true, groupStart = true },
+	{ update = UpdateGrid, grid = true, groupStart = true },
+	{ update = UpdateButtonsSeparator, separator = true, groupStart = true },
+	{ update = UpdateButtons, buttons = true, groupStart = true },
+}
 
 local function CreateGridCells(row)
 	row.cells = {}
@@ -436,7 +419,7 @@ local function CreateIsland()
 	strong, normal = ns.Hex(palette.textStrong), ns.Hex(palette.text)
 	muted, faint = ns.Hex(palette.textMuted), ns.Hex(palette.textFaint)
 
-	for _, spec in ipairs(RowSpecs()) do
+	for _, spec in ipairs(ROW_SPECS) do
 		rows[#rows + 1] = CreateRow(spec)
 	end
 
