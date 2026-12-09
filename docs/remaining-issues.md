@@ -95,6 +95,23 @@ input line; our own input is gone.
 - Spells a talent replaces (e.g. a healing spell whose slot shows the upgraded
   version) are placed via the spell they replace instead of being reported as
   missing. Check that such a slot shows and casts the upgraded spell.
+- Sets are stored by name now. On the first login after updating, the saved
+  sets (`StevioUIActionSets`, stored by list position before) keep their
+  actions under the names at those positions, and the button shows the same
+  active set as before.
+- Removing the active set's name from `sets` and reloading prints a chat
+  message; the bars stay as they were, and the next switch leaves the other
+  sets' actions untouched.
+- A macro deleted after a set was saved is listed as missing on the next
+  switch to that set; its slot stays empty instead of getting another macro.
+- `/sui bars Next` (any case) switches; with the action bars off, `/sui bars`
+  says they are turned off.
+
+### Action button tints
+- Pressing an action key shows the flat pushed tint inside the button, also
+  after Edit Mode applied the layout (after login, after switching layouts),
+  not Blizzard's larger frame. The hover and checked (active stance) tints
+  don't overhang the button, also on the stance and pet bars.
 
 ### Minimap shape (#62)
 - The map is square and north up again after a login and after a `/reload`,

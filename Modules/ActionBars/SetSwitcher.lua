@@ -363,40 +363,39 @@ function ns.CreateActionSetSwitcher()
 	UpdateButton()
 	ns.RegisterEvent("PLAYER_REGEN_DISABLED", UpdateButton)
 	ns.RegisterEvent("PLAYER_REGEN_ENABLED", UpdateButton)
-
-	ns.RegisterSlashCommand("bars", function(input)
-		if input == "" then
-			ListSets()
-			return
-		end
-		if input == "next" then
-			ns.NextActionSet()
-			return
-		end
-		if input == "missing" then
-			ReportMissing(true)
-			return
-		end
-		if input == "forget" then
-			local count = 0
-			for _ in pairs(state.missing) do
-				count = count + 1
-			end
-			state.missing = {}
-			ns.Print(
-				T(
-					"Removed %d unplaced actions from action set %s.",
-					"%d fehlende Aktionen aus Aktionsleisten-Set %s entfernt."
-				):format(count, CurrentName())
-			)
-			return
-		end
-		local index = Sets.Find(config.sets, input)
-		if index then
-			SwitchTo(config.sets[index])
-		else
-			ns.Print(T("Unknown action set: ", "Unbekanntes Aktionsleisten-Set: ") .. input)
-			ListSets()
-		end
-	end)
 end
+
+-- Runs only while the module is on, so after CreateActionSetSwitcher.
+ns.RegisterModuleCommand("bars", "actionBars", function(input)
+	local keyword = input:lower()
+	if keyword == "" then
+		ListSets()
+		return
+	end
+	if keyword == "next" then
+		ns.NextActionSet()
+		return
+	end
+	if keyword == "missing" then
+		ReportMissing(true)
+		return
+	end
+	if keyword == "forget" then
+		local count = CountTable(state.missing)
+		state.missing = {}
+		ns.Print(
+			T(
+				"Removed %d unplaced actions from action set %s.",
+				"%d fehlende Aktionen aus Aktionsleisten-Set %s entfernt."
+			):format(count, CurrentName())
+		)
+		return
+	end
+	local index = Sets.Find(config.sets, input)
+	if index then
+		SwitchTo(config.sets[index])
+	else
+		ns.Print(T("Unknown action set: ", "Unbekanntes Aktionsleisten-Set: ") .. input)
+		ListSets()
+	end
+end)

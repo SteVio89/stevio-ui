@@ -120,8 +120,8 @@ local ns = {
 	Print = function(text)
 		printed[#printed + 1] = text
 	end,
-	RegisterSlashCommand = function(name, handler)
-		assert(name == "bars")
+	RegisterModuleCommand = function(name, moduleName, handler)
+		assert(name == "bars" and moduleName == "actionBars")
 		command = handler
 	end,
 }
@@ -172,8 +172,8 @@ print("first use ok")
 slots[1] = Copy(heal)
 slots[3] = { type = "spell", id = 999 }
 slots[26] = Copy(heal)
-command("next")
-check(state.current == "Leveling", "next")
+command("Next")
+check(state.current == "Leveling", "keywords ignore case")
 check(slots[1].id == 133 and slots[3] == nil and slots[2].name == "Mount", "Leveling restored")
 check(slots[25].id == 118 and slots[26].id == 2050, "shared bar left alone")
 check(state.sets.Healing[1].id == 2050 and state.sets.Healing[3].id == 999, "Healing saved on leaving")
@@ -191,7 +191,7 @@ command("leveling")
 check(state.sets.Healing[3].id == 999 and next(state.missing) == nil, "missing saved back into its set")
 command("healing")
 printed = {}
-command("forget")
+command("FORGET")
 check(next(state.missing) == nil and Printed("Removed 1 unplaced"), "forget")
 command("leveling")
 check(state.sets.Healing[3] == nil, "forgotten action is gone")
