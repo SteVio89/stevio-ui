@@ -249,9 +249,6 @@ local function WarnAfterWhisper(event, sender, def, key, opts, now)
 	end
 end
 
--- Message contents may be secret during the chat lockdown: those are stored as
--- a placeholder and read once it ends (C.ReadPending); without a chat line id
--- they only light up the channel as unread.
 -- Whether a guild line comes from Discord: the event's discordInfo (its 18th
 -- argument) names a Discord user, as Blizzard's chat checks.
 function C.IsFromDiscord(discordInfo)
@@ -262,6 +259,9 @@ function C.IsFromDiscord(discordInfo)
 	return not issecretvalue(userID) and userID ~= nil and userID ~= 0
 end
 
+-- Message contents may be secret during the chat lockdown: those are stored as
+-- a placeholder and read once it ends (C.ReadPending); without a chat line id
+-- they only light up the channel as unread.
 function C.OnChatMessage(event, text, sender, ...)
 	-- Like Blizzard's chat: a line whose sender is hidden in the cinematic
 	-- letterbox (16th argument) only shows there, not in the chat.
@@ -381,9 +381,7 @@ function C.SetupLockdown()
 	lockedDown = C.InLockdown()
 	ns.OnRestrictionsChanged(function()
 		NoteLockdown()
-		if #pending > 0 then
-			C.ReadPending()
-		end
+		C.ReadPending()
 	end)
 end
 
