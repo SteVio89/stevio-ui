@@ -317,13 +317,16 @@ until it is needed, and as much as possible can be done from the keyboard.
   positions you set yourself.
 - **Damage meter** – Blizzard's damage and healing meter (`damageMeterEnabled`
   in the profile) on the left below the chat, as wide as the chat
-  (`matchChatWidth`, at most 600) and 210 high, with the loot ticker between
+  (`matchChatWidth`, at most 600; after a change of UI scale or window size
+  once out of combat) and 210 high, with the loot ticker between
   it and the bags; it moves along when the chat gets taller or shorter. Its
   look is set through Blizzard's own Edit Mode settings: thin bars (`style`),
   `barHeight`, `padding`, `textSize` and no background of its own
   (`backgroundAlpha`); the chat's panel (background, border, shadow) sits
-  behind it instead. It hides while the chat is hidden and comes back
-  with it (`hideWithChat`); in Edit Mode it stays shown.
+  behind each of its windows instead (also the extra ones opened from its
+  menu; not while one is minimized). It hides while the chat is hidden and
+  comes back with it (`hideWithChat`; in combat only once the fight is
+  over); in Edit Mode it stays shown.
 
 ## Assumptions
 

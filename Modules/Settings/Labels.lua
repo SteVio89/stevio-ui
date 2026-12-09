@@ -1247,8 +1247,8 @@ local pathLabels = {
 	["damageMeter.hideWithChat"] = {
 		nil,
 		nil,
-		"Hidden while the chat is hidden, shown with it.",
-		"Versteckt, solange der Chat versteckt ist, sichtbar mit ihm.",
+		"Hidden while the chat is hidden, shown with it (in combat once the fight is over).",
+		"Versteckt, solange der Chat versteckt ist, sichtbar mit ihm (im Kampf erst nach dem Kampf).",
 	},
 
 	-- Smaller modules

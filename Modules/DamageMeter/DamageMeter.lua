@@ -73,6 +73,8 @@ local meter
 local chatHidden = false
 local hiddenForChat = false
 local applying = false
+-- A show waiting for the end of combat (see Apply).
+local showPending = false
 
 local function WantsHidden()
 	-- Edit Mode shows the meter to place and set it up, whatever the chat
@@ -86,8 +88,10 @@ end
 -- Back with the chat, the meter shows only where Blizzard's own rules (its
 -- option, its visibility setting, Edit Mode) want it (#169). ShouldBeShown
 -- only reads them; UpdateShownState would also run Blizzard's session timer
--- code from ours.
+-- code from ours. Both are read when this runs, so a call that waited for the
+-- end of combat does what is right by then.
 local function ApplyShown()
+	showPending = false
 	applying = true
 	if hiddenForChat then
 		meter:Hide()
@@ -97,11 +101,14 @@ local function ApplyShown()
 	applying = false
 end
 
--- Blizzard's meter holds no secure frames, so it shows and hides at once,
--- in combat too (#168). Should it ever be protected, Show/Hide waits for the
--- end of combat instead of being blocked.
+-- Blizzard's meter holds no secure frames, so it hides at once, in combat
+-- too (#168). Showing it from our code in combat would run its session
+-- windows' OnShow -> Refresh tainted, which compares secret session values
+-- (duration, names) and fails, so the show waits for the end of combat. A
+-- protected meter waits in both directions.
 local function Apply()
-	if InCombatLockdown() and meter:IsProtected() then
+	if InCombatLockdown() and (meter:IsProtected() or not hiddenForChat) then
+		showPending = not hiddenForChat
 		ns.RunAfterCombat(ApplyShown)
 	else
 		ApplyShown()
@@ -114,7 +121,9 @@ local function Update()
 	end
 	if WantsHidden() then
 		-- Also when already hidden for the chat: Blizzard showed it again.
-		if meter:IsShown() then
+		-- Still hidden with its show waiting for the end of combat: that show
+		-- is called off.
+		if meter:IsShown() or showPending then
 			hiddenForChat = true
 			Apply()
 		end
@@ -127,9 +136,12 @@ end
 -- The chat's panel behind the meter, so the left column reads as one: the
 -- theme's panel color at the open chat's opacity, black border and shadow,
 -- no glass edge (like the chat, #77). Blizzard's own background is off
--- (backgroundAlpha) and its bars stay untouched. A child of the meter, it
--- shows, hides and fades with it and takes its size; on a lower strata it
--- stays below the bars, and it takes no mouse.
+-- (backgroundAlpha) and its bars stay untouched. Each session window (the
+-- primary one Edit Mode places and the secondary ones opened from its menu)
+-- gets one, as Blizzard's background did: on the window's MinimizeContainer,
+-- which holds that background, so it shows, hides and fades with the window,
+-- takes its size and goes away while the window is minimized (only the
+-- header stays). On a lower strata it stays below the bars; it takes no mouse.
 local function CreatePanel(frame)
 	local panel = CreateFrame("Frame", nil, frame)
 	panel:SetAllPoints()
@@ -143,6 +155,16 @@ local function CreatePanel(frame)
 	return panel
 end
 
+-- Blizzard's session windows that have their panel, without writing onto them.
+local panels = setmetatable({}, { __mode = "k" })
+
+local function DecorateWindow(sessionWindow)
+	if panels[sessionWindow] or not sessionWindow.GetMinimizeContainer then
+		return
+	end
+	panels[sessionWindow] = CreatePanel(sessionWindow:GetMinimizeContainer())
+end
+
 -- Blizzard shows the meter on its own (new session, combat, Edit Mode) and
 -- hides it when it is turned off. Shown while the chat is hidden, it hides
 -- again; hidden by Blizzard, it is no longer ours to bring back. Its SetShown
@@ -152,7 +174,17 @@ end
 -- the meter off.
 local function Track(frame)
 	meter = frame
-	CreatePanel(frame)
+	-- The windows there now, and each one Blizzard sets up later.
+	if frame.ForEachSessionWindow then
+		frame:ForEachSessionWindow(DecorateWindow)
+	end
+	if frame.SetupSessionWindow then
+		hooksecurefunc(frame, "SetupSessionWindow", function(_, _, windowData)
+			if windowData and windowData.sessionWindow then
+				DecorateWindow(windowData.sessionWindow)
+			end
+		end)
+	end
 	hooksecurefunc(frame, "Show", function()
 		if not applying then
 			Update()
@@ -173,8 +205,34 @@ local function FindMeter()
 	end
 end
 
+-- The chat's width is a share of the screen, which a change of UI scale or
+-- window size changes at once (Chat.lua); the meter's width follows, as far
+-- as Edit Mode lets it: the layout is written again after combat. A width
+-- that stays the same step writes nothing.
+local appliedWidth
+
+local function ApplySettings()
+	local settings = Settings()
+	appliedWidth = settings[Enum.EditModeDamageMeterSetting.FrameWidth]
+	ns.SetEditModeSystem(Enum.EditModeSystem.DamageMeter, nil, Position(), settings)
+end
+
+local function OnScreenChanged()
+	-- A frame later, once UIParent and the chat have their new size.
+	C_Timer.After(0, function()
+		if Step(Width(), LIMITS.width) ~= appliedWidth then
+			ApplySettings()
+			ns.UpdateEditModeLayout()
+		end
+	end)
+end
+
 function DamageMeter:OnEnable()
-	ns.SetEditModeSystem(Enum.EditModeSystem.DamageMeter, nil, Position(), Settings())
+	ApplySettings()
+	if config.matchChatWidth and ns.config.chat.enabled then
+		ns.RegisterEvent("UI_SCALE_CHANGED", OnScreenChanged)
+		ns.RegisterEvent("DISPLAY_SIZE_CHANGED", OnScreenChanged)
+	end
 
 	ns.OnChatVisibility(function(hidden)
 		chatHidden = hidden

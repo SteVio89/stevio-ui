@@ -29,10 +29,38 @@ _G.EventUtil = {
 -- SetShown calls Show or Hide (SetShownOverride), and UpdateShownState shows
 -- it where its own rules want it: Edit Mode, else `wanted` (its option and
 -- visibility setting). Not protected, like the real one, unless asked.
+-- Its session windows (the primary one, secondary ones set up later) each
+-- hold a MinimizeContainer with Blizzard's background. Showing the meter runs
+-- their OnShow -> Refresh, which compares secret session values: from our
+-- (tainted) code in combat that is an error (`onShowErrors` counts them).
+local function SessionWindow()
+	local container = {}
+	return {
+		GetMinimizeContainer = function()
+			return container
+		end,
+	}
+end
+
 local function Frame(protected)
-	local frame = { shown = true, wanted = true, editing = false }
+	local frame = { shown = true, wanted = true, editing = false, onShowErrors = 0 }
+	frame.windowDataList = { { sessionWindow = SessionWindow() } }
 	function frame:Show()
+		if not self.shown and InCombatLockdown() then
+			self.onShowErrors = self.onShowErrors + 1
+		end
 		self.shown = true
+	end
+	function frame:ForEachSessionWindow(func)
+		for _, windowData in pairs(self.windowDataList) do
+			if windowData.sessionWindow then
+				func(windowData.sessionWindow)
+			end
+		end
+	end
+	function frame:SetupSessionWindow(index, windowData)
+		windowData.sessionWindow = windowData.sessionWindow or SessionWindow()
+		self.windowDataList[index] = windowData
 	end
 	function frame:Hide()
 		self.shown = false
@@ -104,11 +132,13 @@ end
 
 -- A fresh session: the module enabled, the chat announcing its visibility.
 -- `options` change the damage meter config.
--- `chatOptions` the chat config.
-local function Session(meter, options, chatOptions)
+-- `chatOptions` the chat config, `extra` adds to ns. Returns the chat's
+-- visibility setter, the first Edit Mode wish and the session's state (its
+-- chat config, its latest wish).
+local function Session(meter, options, chatOptions, extra)
 	_G.DamageMeter = meter
 	local module, listener
-	local placed = {}
+	local state = {}
 	local config = {
 		hideWithChat = true,
 		matchChatWidth = false,
@@ -153,18 +183,25 @@ local function Session(meter, options, chatOptions)
 			return (value - minimum) / step
 		end,
 		SetEditModeSystem = function(system, index, layout, settings)
-			placed = { system = system, index = index, layout = layout, settings = settings }
+			state.placed = { system = system, index = index, layout = layout, settings = settings }
+			state.first = state.first or state.placed
 		end,
 		OnChatVisibility = function(fn)
 			listener = fn
 		end,
 		RunAfterCombat = combat.RunAfterCombat,
+		RegisterEvent = function() end,
+		UpdateEditModeLayout = function() end,
 	}
+	for key, value in pairs(extra or {}) do
+		ns[key] = value
+	end
+	state.chat = chat
 	loadAddonFile("Modules/DamageMeter/DamageMeter.lua", ns)
 	module:OnEnable()
 	return function(hidden)
 		listener(hidden)
-	end, placed
+	end, state.first, state
 end
 
 -- Hides and shows with the chat.
@@ -204,7 +241,8 @@ SetChatHidden = Session(meter, { hideWithChat = false })
 SetChatHidden(true)
 check(meter.shown, "hideWithChat off keeps the meter")
 
--- In combat the meter (not protected) hides and shows at once (#168).
+-- In combat the meter (not protected) hides at once (#168), but shows only
+-- after the fight: its OnShow would compare secret values from our code.
 meter = Frame()
 SetChatHidden = Session(meter)
 SetChatHidden(false)
@@ -214,8 +252,32 @@ check(not meter.shown and #combat.queue == 0, "meter hides at once in combat")
 meter:UpdateShownState()
 check(not meter.shown, "Blizzard's show on entering combat is undone at once")
 SetChatHidden(false)
-check(meter.shown and #combat.queue == 0, "meter shows at once in combat")
+check(not meter.shown and #combat.queue == 1, "meter waits in combat to show with the chat")
+check(meter.onShowErrors == 1, "only Blizzard's own show ran in combat")
 combat.End()
+check(meter.shown and meter.onShowErrors == 1, "and shows after combat")
+
+-- The chat hidden again before combat ends: the waiting show does nothing.
+meter = Frame()
+SetChatHidden = Session(meter)
+SetChatHidden(true)
+combat.active = true
+SetChatHidden(false)
+SetChatHidden(true)
+combat.End()
+check(not meter.shown, "chat hidden again: the meter stays hidden after combat")
+SetChatHidden(false)
+check(meter.shown, "and comes back with the chat")
+
+-- Blizzard no longer wanting the meter when combat ends: it stays hidden.
+meter = Frame()
+SetChatHidden = Session(meter)
+SetChatHidden(true)
+combat.active = true
+SetChatHidden(false)
+meter.wanted = false
+combat.End()
+check(not meter.shown, "meter Blizzard no longer wants stays hidden after combat")
 
 -- Back with the chat, it follows Blizzard's rules, not just the chat (#169):
 -- "in combat" visibility and the chat shown again after the fight.
@@ -280,17 +342,64 @@ check(placed.layout.y == -384 - 152 and placed.layout.x == 12, "a taller chat mo
 _, placed = Session(Frame(), nil, { height = 200 })
 check(placed.layout.y == -284, "a shorter chat moves it up")
 
--- The chat's panel sits behind the meter: its child (shown, hidden and faded
--- with it), its size, below its bars, no mouse, no glass edge.
+-- The chat's panel sits behind each session window: on its MinimizeContainer
+-- (shown, hidden, faded and minimized with it), its size, below its bars, no
+-- mouse, no glass edge.
 created = {}
 meter = Frame()
 Session(meter)
 local panel = created[1]
-check(#created == 1 and panel.parent == meter and panel.allPoints == meter, "panel on the meter")
+local primary = meter.windowDataList[1].sessionWindow:GetMinimizeContainer()
+check(#created == 1 and panel.parent == primary and panel.allPoints == primary, "panel on the primary window")
 check(panel.strata == "LOW" and panel.mouse == false, "panel below the bars, click-through")
 local color = panel.panelOptions.color
 check(color[1] == 0.1 and color[3] == 0.3 and color[4] == 0.45, "the theme's panel color at the chat's opacity")
 check(panel.panelOptions.edge == false, "no glass edge, like the chat")
+-- A secondary window gets its own, once, also when set up again.
+local windowData = {}
+meter:SetupSessionWindow(2, windowData)
+check(#created == 2 and created[2].parent == windowData.sessionWindow:GetMinimizeContainer(), "panel on a new window")
+meter:SetupSessionWindow(2, windowData)
+check(#created == 2, "one panel per window")
+
+-- The width follows the chat when the UI scale or window size changes: the
+-- wish is sent again a frame later and the layout written after combat.
+local handlers, timers, updates = {}, {}, 0
+_G.C_Timer = {
+	After = function(_, fn)
+		timers[#timers + 1] = fn
+	end,
+}
+local function RunTimers()
+	local pending = timers
+	timers = {}
+	for _, fn in ipairs(pending) do
+		fn()
+	end
+end
+local screenNs = {
+	RegisterEvent = function(event, fn)
+		handlers[event] = fn
+	end,
+	UpdateEditModeLayout = function()
+		updates = updates + 1
+	end,
+}
+local _, _, state = Session(Frame(), { matchChatWidth = true }, nil, screenNs)
+check(handlers.UI_SCALE_CHANGED and handlers.DISPLAY_SIZE_CHANGED, "listens for screen changes")
+state.chat.width = 450
+handlers.UI_SCALE_CHANGED()
+check(updates == 0 and state.placed.settings[3] == 370, "waits a frame for the new size")
+RunTimers()
+check(state.placed.settings[3] == 250 and updates == 1, "the new chat width written")
+handlers.DISPLAY_SIZE_CHANGED()
+RunTimers()
+check(updates == 1, "an unchanged width writes nothing")
+handlers = {}
+Session(Frame(), { matchChatWidth = false }, nil, screenNs)
+check(not handlers.UI_SCALE_CHANGED, "a fixed width ignores screen changes")
+Session(Frame(), { matchChatWidth = true }, { enabled = false }, screenNs)
+check(not handlers.UI_SCALE_CHANGED, "so does one without the chat module")
 
 -- Blizzard's meter addon loading after ours.
 meterLoaded = false
