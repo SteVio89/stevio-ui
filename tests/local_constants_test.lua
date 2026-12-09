@@ -5,20 +5,11 @@
 -- it pass since reading unknown (game API) globals is allowed. Every global a
 -- file reads must not be a name some addon file only declares as a local
 -- constant, unless the game itself has a global of that name (`GAME_GLOBALS`).
-local check = dofile("tests/helpers.lua")
+local check, _, fake = dofile("tests/helpers.lua")
+local Lines = fake.Lines
 
 -- Names stevio-ui declares as local constants that are also game globals.
 local GAME_GLOBALS = {}
-
-local function Lines(command)
-	local list = {}
-	local pipe = io.popen(command)
-	for line in pipe:lines() do
-		list[#list + 1] = line
-	end
-	pipe:close()
-	return list
-end
 
 local luac = Lines("command -v luac5.1 || command -v luac")[1]
 check(luac, "luac is installed")

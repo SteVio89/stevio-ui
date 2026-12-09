@@ -1,5 +1,5 @@
 -- Run with: lua tests/settings_help_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local ns = {}
 function ns.T(english, german)
@@ -10,20 +10,15 @@ local Help = ns.SettingsHelp
 
 -- Every command registered in the code is explained, and nothing else.
 local registered = {}
-local pipe = io.popen("git ls-files '*.lua'")
-for path in pipe:lines() do
+for _, path in ipairs(fake.Lines("git ls-files '*.lua'")) do
 	if not path:match("^tests/") then
-		local file = assert(io.open(path))
-		local text = file:read("*a")
-		file:close()
-		for name in text:gmatch('Register%a*Command%(%s*"([^"]*)"') do
+		for name in fake.Read(path):gmatch('Register%a*Command%(%s*"([^"]*)"') do
 			if name ~= "" then
 				registered[name] = path
 			end
 		end
 	end
 end
-pipe:close()
 local described = {}
 for _, command in ipairs(Help.COMMANDS) do
 	check(registered[command[1]], "described command is not registered: " .. command[1])

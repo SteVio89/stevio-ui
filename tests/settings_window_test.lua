@@ -4,7 +4,7 @@
 -- through the rows, so typos and calls on nil show up outside the game.
 -- Looks and behaviour are checked in game.
 local registered = {}
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local now = 1700000000
 
@@ -305,11 +305,9 @@ loadAddonFile("Core/Config.lua", ns)
 loadAddonFile("Core/Theme.lua", ns)
 loadAddonFile("Core/Layout.lua", ns)
 loadAddonFile("Core/Util.lua", ns)
-local files = io.popen("ls Modules/*/Config.lua")
-for path in files:lines() do
+for _, path in ipairs(fake.Lines("ls Modules/*/Config.lua")) do
 	loadAddonFile(path, ns)
 end
-files:close()
 loadAddonFile("Core/Kit.lua", ns)
 for _, file in ipairs({
 	"Config",
