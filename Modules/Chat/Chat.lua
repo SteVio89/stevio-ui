@@ -280,7 +280,9 @@ end
 function Chat:OnEnable()
 	StevioUIChatHistory = StevioUIChatHistory or {}
 	C.store = ns.ChatHistory.New(StevioUIChatHistory, config.historyLimit, config.main.enabled)
-	-- Say and Yell before they became Nearby (#50).
+	-- One-time clean-ups of older saved history, run on every enable: they find
+	-- nothing once done and are cheap, so they stay for characters not logged
+	-- in since. Say and Yell before they became Nearby (#50).
 	C.store:MergeInto({ "say", "yell" }, "nearby", { kind = "nearby", chatType = "SAY" })
 	-- Battle.net account ids from an earlier session may belong to someone else
 	-- now; channels without a BattleTag can't look theirs up again, so they lose it.
