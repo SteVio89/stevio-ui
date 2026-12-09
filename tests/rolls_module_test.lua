@@ -97,7 +97,12 @@ ns.RollHistory = {
 	end,
 }
 loadAddonFile("Modules/Rolls/Rolls.lua", ns)
+-- A /reload in combat enables the module after combat, when Blizzard's
+-- frames are already open: they are closed right away.
+blizzardShown = true
 module:OnEnable()
+check(blizzardClosed == 1 and not blizzardShown, "frames opened before the hook closed on enable")
+blizzardClosed = 0
 local Saved = function()
 	return StevioUIRollHistory.records
 end

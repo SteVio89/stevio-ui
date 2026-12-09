@@ -220,6 +220,10 @@ local function SuppressBlizzard()
 		GameEvent.UnregisterInternalEvent("START_LOOT_ROLL")
 		hooksecurefunc("GroupLootContainer_RefreshRolls", CloseBlizzardRolls)
 		ns.RegisterEvent("PLAYER_REGEN_ENABLED", OnCombatEnd)
+		-- Frames Blizzard's PLAYER_ENTERING_WORLD refresh opened before the
+		-- hook existed: a /reload in combat enables the module only after
+		-- combat.
+		CloseBlizzardRolls()
 	end
 end
 
