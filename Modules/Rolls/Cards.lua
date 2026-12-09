@@ -522,6 +522,28 @@ function Cards.UpdateDrop(dropKey, summary)
 	Cards.Layout()
 end
 
+-- Item links from the bags, one per item, in bag order: the items of the
+-- previews (/sui rolls, /sui roll).
+function Cards.BagItems()
+	local links, seen = {}, {}
+	for bag = 0, NUM_BAG_SLOTS do
+		for slot = 1, C_Container.GetContainerNumSlots(bag) do
+			local info = C_Container.GetContainerItemInfo(bag, slot)
+			if info and info.hyperlink and not seen[info.itemID] then
+				seen[info.itemID] = true
+				links[#links + 1] = info.hyperlink
+			end
+		end
+	end
+	return links
+end
+
+-- The parts of a made-up card that show the item `link`.
+function Cards.ItemCard(link)
+	local name, _, quality, _, _, _, _, _, _, icon = C_Item.GetItemInfo(link)
+	return { link = link, name = name or link, quality = quality, icon = icon, preview = true }
+end
+
 -- A card that doesn't come from the game (made up by /sui roll); with
 -- `preview` set its buttons don't really roll.
 function Cards.Add(card)
@@ -533,8 +555,7 @@ end
 -- Two made-up cards (one open, one won by "Bob") to check the look.
 function Cards.Preview(link)
 	local now = GetTime()
-	local name, _, quality, _, _, _, _, _, _, icon = C_Item.GetItemInfo(link)
-	local base = { link = link, name = name or link, quality = quality, icon = icon, preview = true }
+	local base = Cards.ItemCard(link)
 	local open = setmetatable({
 		rollID = -1,
 		canNeed = false,
