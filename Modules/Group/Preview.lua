@@ -73,9 +73,9 @@ end
 -- Dispellable debuffs first (as many as the live cell's group takes), then
 -- the others, together at most config.debuffsMax.
 local function ShowDebuffs(cell, dispellable, other)
-	local dispellableMax = math.min(ns.GROUP_CELL_LAYOUT.dispellableMax, config.debuffsMax)
+	local dispellableMax, otherMax = ns.GetGroupDebuffSplit()
 	dispellable = math.min(dispellable, dispellableMax)
-	other = math.min(other, config.debuffsMax - dispellableMax)
+	other = math.min(other, otherMax)
 	for i, icon in ipairs(cell.debuffIcons) do
 		if i <= dispellable then
 			ShowIcon(icon, DISPELLABLE_ICON, config.dispelColor)

@@ -36,6 +36,16 @@ function ns.GetGroupCellOffset(mode, groupIndex, slot, cellWidth, cellHeight)
 	return (groupIndex - 1) * stepX, (UNITS_PER_GROUP - slot) * stepY
 end
 
+-- Of config.debuffsMax, the dispellable debuffs get at most this many.
+local DISPELLABLE_MAX = 2
+
+-- How many dispellable and how many other debuffs a cell shows: together at
+-- most config.debuffsMax. Shared by the cells and the preview.
+function ns.GetGroupDebuffSplit()
+	local dispellable = math.min(DISPELLABLE_MAX, config.debuffsMax)
+	return dispellable, config.debuffsMax - dispellable
+end
+
 -- The highest raid group among `subgroups` (group numbers by raid index,
 -- possibly with holes for missing roster entries), at least 1.
 function ns.HighestGroup(subgroups)

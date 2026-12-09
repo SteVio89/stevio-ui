@@ -23,8 +23,6 @@ local CELL_LAYOUT = {
 	debuffY = -16,
 	ownX = 4,
 	ownY = -31,
-	-- Of config.debuffsMax, the dispellable group gets at most this many.
-	dispellableMax = 2,
 }
 ns.GROUP_CELL_LAYOUT = CELL_LAYOUT
 
@@ -122,10 +120,6 @@ local function UpdatePower(cell)
 	ns.UpdatePowerBar(cell.power, cell.unit)
 end
 
-local function UpdatePowerColor(cell)
-	ns.SetPowerBarColor(cell.power, cell.unit)
-end
-
 local function UpdatePowerType(cell)
 	ns.UpdatePowerType(cell.power, cell.unit)
 end
@@ -188,8 +182,7 @@ local function UpdateAll(cell)
 	end
 	UpdateName(cell)
 	UpdateHealth(cell)
-	UpdatePower(cell)
-	UpdatePowerColor(cell)
+	UpdatePowerType(cell)
 	UpdateRange(cell)
 	UpdateTarget(cell)
 	UpdateThreat(cell)
@@ -463,7 +456,7 @@ local function CreateAuraGroups(cell)
 	-- Two containers, as each takes one filter: the other debuffs continue left
 	-- of the dispellable ones (a container sizes itself to its icons), so
 	-- together they never exceed config.debuffsMax.
-	local dispellableMax = math.min(CELL_LAYOUT.dispellableMax, config.debuffsMax)
+	local dispellableMax, otherMax = ns.GetGroupDebuffSplit()
 	local dispellable = AddAuraGroup(cell, {
 		key = "dispellable",
 		filter = config.dispellableFilter,
@@ -485,7 +478,7 @@ local function CreateAuraGroups(cell)
 		x = dispellable and -ICON_SPACING or CELL_LAYOUT.debuffX,
 		y = dispellable and 0 or CELL_LAYOUT.debuffY,
 		growth = Flow.Left,
-		max = config.debuffsMax - dispellableMax,
+		max = otherMax,
 		size = config.iconSize,
 	})
 	AddAuraGroup(cell, {

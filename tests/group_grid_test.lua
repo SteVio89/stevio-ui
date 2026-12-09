@@ -64,4 +64,19 @@ do
 	ns.config.group.spacing = SPACING
 	check(ns.layout.targetAuras.x == 4, "the layout itself unchanged")
 end
+-- Debuffs: up to two dispellable ones, the rest of debuffsMax for the others.
+local function Split(max)
+	ns.config.group.debuffsMax = max
+	return ns.GetGroupDebuffSplit()
+end
+local dispellable, other = Split(3)
+check(dispellable == 2 and other == 1, "default split")
+dispellable, other = Split(1)
+check(dispellable == 1 and other == 0, "one debuff is a dispellable one")
+dispellable, other = Split(0)
+check(dispellable == 0 and other == 0, "no debuffs")
+dispellable, other = Split(6)
+check(dispellable == 2 and other == 4, "more debuffs go to the others")
+ns.config.group.debuffsMax = 3
+
 print("group grid tests passed")
