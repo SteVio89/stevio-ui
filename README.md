@@ -160,7 +160,8 @@ until it is needed, and as much as possible can be done from the keyboard.
   and community channels, NPC, Loot & Progress and System only count as unread
   unless their lines show in Main. Hidden by default, toggled by key or by the badge at the left
   screen edge, whose three segments light up on new whispers, group (party,
-  raid, instance) or guild messages. A new message doesn't pop up the hidden
+  raid, instance) or guild messages; hovering it lists the unread lines by
+  kind of channel. A new message doesn't pop up the hidden
   chat: it shows for a few seconds as a line of text where the chat sits,
   without a background (up to three, the newest at the bottom; a long message
   wraps, and older ones drop out once they no longer fit where the chat sits;

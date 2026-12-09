@@ -411,4 +411,29 @@ do
 end
 print("heading views ok")
 
+-- The badge's tooltip: unread lines by kind of channel (#96).
+do
+	local function Channel(kind, key, unread)
+		return { kind = kind, key = key, unread = unread }
+	end
+	local list = C.UnreadByKind({
+		Channel("main", "main", 9),
+		Channel("guild", "guild", 2),
+		Channel("whisper", "whisper:Bob", 1),
+		Channel("whisper", "whisper:Al", 0),
+		Channel("whisper", "whisper:Cy", 3),
+		Channel("public", "c1", 4),
+		Channel("other", "c2", 1),
+		Channel("system", "system", 0),
+	})
+	local lines = {}
+	for _, item in ipairs(list) do
+		lines[#lines + 1] = item.label .. "=" .. item.count
+	end
+	check(table.concat(lines, " ") == "Guild=2 Whispers=4 Channels=5", "unread by kind: " .. table.concat(lines, " "))
+	check(list[2].channel.key == "whisper:Bob", "colored like its first unread channel")
+	check(#C.UnreadByKind({ Channel("guild", "guild", 0) }) == 0, "nothing unread")
+end
+print("badge tooltip ok")
+
 print("chat shared tests passed")

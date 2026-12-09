@@ -307,6 +307,43 @@ function C.PreviewOverflow(heights, available)
 	return 0
 end
 
+-- What the badge's tooltip lists (#96): the unread lines of `channels` (in
+-- sidebar order) by channel kind, { kind, label, count, channel } in that
+-- order, `channel` the first of its kind with unread lines (for its color).
+-- Main is left out (its lines are counted in their channels), and chat
+-- channels count together, as under the sidebar's headings.
+local KIND_LABELS = {
+	group = { "Group", "Gruppe" },
+	guild = { "Guild", "Gilde" },
+	community = { "Communities", "Communities" },
+	whisper = { "Whispers", "Flüstern" },
+	nearby = { "Nearby", "In der Nähe" },
+	public = { "Channels", "Kanäle" },
+	npc = { "NPC", "NPC" },
+	progress = { "Loot & Progress", "Beute & Fortschritt" },
+	system = { "System", "System" },
+	notices = { "Notices", "Meldungen" },
+}
+
+function C.UnreadByKind(channels)
+	local list, byKind = {}, {}
+	for _, channel in ipairs(channels) do
+		local kind = channel.kind == "other" and "public" or channel.kind
+		local count = not C.IsMain(channel.key) and channel.unread or 0
+		if count > 0 then
+			local item = byKind[kind]
+			if not item then
+				local names = KIND_LABELS[kind]
+				item = { kind = kind, label = names and ns.T(names[1], names[2]) or kind, count = 0, channel = channel }
+				byKind[kind] = item
+				list[#list + 1] = item
+			end
+			item.count = item.count + count
+		end
+	end
+	return list
+end
+
 -- The sidebar's sections ----------------------------------------------------
 
 -- Chat channels (grouped by name) and the read-only log channels each come
