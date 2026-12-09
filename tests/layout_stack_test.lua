@@ -166,6 +166,27 @@ do
 	print("bar sizes ok")
 end
 
+-- The target's buffs stay one debuff row above the own debuffs.
+do
+	local function NoGrid(n)
+		n.GetGroupHalfWidth = function()
+			return 0
+		end
+	end
+	local ns = Load(function(n)
+		NoGrid(n)
+		loadAddonFile("Modules/Units/Config.lua", n)
+		n.config.units.targetAuras.size = 24
+	end)
+	check(ns.LayoutPosition("targetBuffs").y == ns.layout.targetAuras.y + 26, "buffs above bigger debuffs")
+	ns = Load(function(n)
+		NoGrid(n)
+		n.layout.targetAuras.y = 200
+	end)
+	check(ns.LayoutPosition("targetBuffs").y == 220, "buffs above moved debuffs")
+	print("target auras ok")
+end
+
 -- Saved positions win; what hangs below them follows them.
 do
 	local ns = Load(function(n)

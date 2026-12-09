@@ -263,8 +263,11 @@ local derive = {
 	targetAuras = function(bars)
 		return { y = bars.top + 20 }
 	end,
-	targetBuffs = function(bars)
-		return { y = bars.top + 40 }
+	-- One row of the target's own debuffs (config.units.targetAuras) above them.
+	targetBuffs = function()
+		local units = ns.config and ns.config.units
+		local debuffs = units and units.targetAuras or { size = 18, spacing = 2 }
+		return { y = Resolve("targetAuras").y + debuffs.size + debuffs.spacing }
 	end,
 	focus = function(bars)
 		return { y = bars.top + 36 }
