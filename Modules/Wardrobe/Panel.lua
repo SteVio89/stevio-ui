@@ -36,10 +36,6 @@ end
 
 -- Name popups --------------------------------------------------------------------
 
-local function EditBoxOf(popup)
-	return popup.GetEditBox and popup:GetEditBox() or popup.editBox
-end
-
 StaticPopupDialogs.STEVIOUI_WARDROBE_NAME = {
 	text = "%s",
 	button1 = OKAY,
@@ -50,21 +46,19 @@ StaticPopupDialogs.STEVIOUI_WARDROBE_NAME = {
 	whileDead = true,
 	hideOnEscape = true,
 	OnShow = function(self, data)
-		local edit = EditBoxOf(self)
+		local edit = self:GetEditBox()
 		edit:SetText(data.text or "")
 		edit:HighlightText()
 		edit:SetFocus()
 	end,
 	OnAccept = function(self, data)
-		data.callback(EditBoxOf(self):GetText())
+		data.callback(self:GetEditBox():GetText())
 	end,
 	EditBoxOnEnterPressed = function(self, data)
 		data.callback(self:GetText())
 		self:GetParent():Hide()
 	end,
-	EditBoxOnEscapePressed = function(self)
-		self:GetParent():Hide()
-	end,
+	EditBoxOnEscapePressed = StaticPopup_StandardEditBoxOnEscapePressed,
 }
 
 StaticPopupDialogs.STEVIOUI_WARDROBE_DELETE = {
@@ -312,6 +306,10 @@ local function CreateTab()
 	tab.dot:SetPoint("RIGHT", tab.text, "LEFT", -3, 0)
 	tab:SetHighlightTexture(style.texture)
 	tab:GetHighlightTexture():SetVertexColor(1, 1, 1, 0.08)
+	tab:SetScript("OnClick", function(self)
+		store:Show(self.index)
+		Changed()
+	end)
 	tab:SetScript("OnReceiveDrag", function(self)
 		if self.index then
 			store:Show(self.index)
@@ -336,10 +334,6 @@ local function LayoutTabs(width)
 		tab.fill:SetColorTexture(unpack(selected and palette.pill or { 0, 0, 0, 0 }))
 		tab.dot:SetColorTexture(unpack(palette.accent))
 		tab.dot:SetShown(Plan.IsWorn(set.items, Items.Where))
-		tab:SetScript("OnClick", function()
-			store:Show(index)
-			Changed()
-		end)
 		tab:SetWidth(math.ceil(tab.text:GetStringWidth()) + 20)
 		list[#list + 1] = tab
 	end
