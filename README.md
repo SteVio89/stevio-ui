@@ -125,8 +125,8 @@ until it is needed, and as much as possible can be done from the keyboard.
   - "NPC" collects NPC and boss speech, "Loot & Progress" loot (also other
     players'), money, currencies, XP, honor, reputation, skill-ups,
     achievements and level-ups, and "System" everything else Blizzard's chat
-    shows (players coming online or going offline, AFK replies, channel
-    notices, ...) together with addon output: `/sui` replies open that
+    shows (players coming online or going offline, Battle.net friends named
+    by their BattleTag, AFK replies, channel notices, ...) together with addon output: `/sui` replies open that
     channel, other addons' output only counts as unread. "Notices" keeps
     what other players craft nearby out of System: it never counts as unread
     or opens the chat. These four are read-only and coloured like Blizzard's chat.
