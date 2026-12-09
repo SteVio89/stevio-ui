@@ -393,8 +393,17 @@ do
 	check(#system == count and C.store:Get("system").unread > 0, "a secret line only counts as unread")
 
 	-- print() writes through the window: taken there, not again by the print hook.
+	-- Blizzard's print handler joins the arguments; a secret one makes the line secret.
 	local function Print(...)
-		frame:AddMessage(table.concat({ ... }, " "))
+		local parts = { ... }
+		for i, part in ipairs(parts) do
+			if part == SECRET then
+				parts = SECRET
+				break
+			end
+			parts[i] = tostring(part)
+		end
+		frame:AddMessage(parts == SECRET and SECRET or table.concat(parts, " "))
 		C.OnPrint(...)
 	end
 	count = #system
@@ -406,6 +415,11 @@ do
 	Print("/sui answer")
 	ns.printing = false
 	check(system[#system].text == "/sui answer" and #system == count + 3, "our own print")
+	local unread = C.store:Get("system").unread
+	C.OnPrint("x", SECRET)
+	check(#system == count + 3 and C.store:Get("system").unread == unread + 1, "a secret print only counts as unread")
+	Print(SECRET)
+	check(C.store:Get("system").unread == unread + 2, "a secret print taken in the window counts once")
 
 	-- A line failing to be taken doesn't loop through an error printed to chat.
 	local receiveLine = C.ReceiveLine
