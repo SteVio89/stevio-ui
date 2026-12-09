@@ -1,7 +1,6 @@
 -- Run with: lua tests/news_feed_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/LootTicker/Feed.lua")
-loadAddonFile("Modules/News/Feed.lua", ns)
+local ns = loadAddonFile("Modules/News/Feed.lua")
 local Feed = ns.NewsFeed
 
 -- Items run out after their time, but only while the band is visible.
@@ -26,12 +25,19 @@ check(Feed.Scroll(290, 0.5, 40, 300) == 10, "runs around")
 check(Feed.Scroll(10, 1, 40, 0) == 50, "no text yet")
 print("scroll ok")
 
--- The sold message, from the client's format string.
-local pattern = ns.LootFeed.PatternFromFormat("A buyer has been found for your auction of %s.")
-check(Feed.Match("A buyer has been found for your auction of Linen Cloth.", pattern) == "Linen Cloth", "sold")
-check(Feed.Match("Your auction of Linen Cloth has expired.", pattern) == nil, "other message")
-check(Feed.Match("anything", nil) == nil, "client without the string")
-check(Feed.Match(nil, pattern) == nil, "no text")
+-- The sold item from an auction house notice (#110).
+local SOLD, EXPIRED = 4, 5
+local function notSecret()
+	return false
+end
+check(Feed.SoldItem(SOLD, "Linen Cloth", SOLD, notSecret) == "Linen Cloth", "sold")
+check(Feed.SoldItem(EXPIRED, "Linen Cloth", SOLD, notSecret) == nil, "other notice")
+check(Feed.SoldItem(SOLD, nil, SOLD, notSecret) == nil, "no item")
+check(Feed.SoldItem(SOLD, "", SOLD, notSecret) == nil, "empty item")
+check(Feed.SoldItem(SOLD, "Linen Cloth", nil, notSecret) == nil, "client without the enum")
+check(Feed.SoldItem(SOLD, "Linen Cloth", SOLD, function(v)
+	return v == "Linen Cloth"
+end) == nil, "secret item")
 print("match ok")
 
 print("news feed tests passed")
