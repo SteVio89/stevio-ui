@@ -328,7 +328,17 @@ function C.RefreshInput()
 	local active = C.state.typing and ACTIVE_CHAT_EDIT_BOX
 	input.hint:SetText(C.InputHint(C.Selected(), C.InLockdown()))
 	input.hint:SetShown(not active)
-	local info = active and ChatTypeInfo[active:GetChatType() or ""]
+	local info
+	if active then
+		local chatType = active:GetChatType()
+		-- A chat channel in its own color, like Blizzard's box header and the
+		-- sidebar row: Blizzard sets the box's channel target to its number.
+		local number = chatType == "CHANNEL" and active:GetChannelTarget()
+		info = number and ChatTypeInfo["CHANNEL" .. number]
+		if not (info and info.r) then
+			info = ChatTypeInfo[chatType or ""]
+		end
+	end
 	if info and info.r then
 		input.border:SetColor(info.r, info.g, info.b)
 	else
