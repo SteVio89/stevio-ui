@@ -222,6 +222,7 @@ local labels = {
 	height = { "Height", "Höhe" },
 	hiddenColor = { "Colour when hidden", "Farbe versteckt" },
 	hideDelay = { "Hide delay (s)", "Ausblendverzögerung (s)" },
+	hideWithChat = { "Hide with the chat", "Mit dem Chat verstecken" },
 	highlightAlpha = { "Hover opacity", "Hover-Deckkraft" },
 	history = { "History window", "Verlaufsfenster" },
 	historyLimit = {
@@ -1216,6 +1217,12 @@ local pathLabels = {
 
 	["damageMeter.width"] = { nil, nil, "Width of the meter.", "Breite der Anzeige." },
 	["damageMeter.height"] = { nil, nil, "Height of the meter.", "Höhe der Anzeige." },
+	["damageMeter.hideWithChat"] = {
+		nil,
+		nil,
+		"Hidden while the chat is hidden, shown with it.",
+		"Versteckt, solange der Chat versteckt ist, sichtbar mit ihm.",
+	},
 
 	-- Smaller modules
 	["questRewards.coinSize"] = {
