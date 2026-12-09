@@ -162,6 +162,22 @@ do
 	line, r, g, b = C.FormatEntry({ kind = "system" }, { time = 5, text = "Old." }, color)
 	check(line == grey .. "t5|r Old." and r == 1 and g == 1 and b == 1, "old system lines count as SYSTEM")
 
+	-- In the log's view (#78) finished lines link their channel too.
+	local log = { kind = "group", key = "group:log" }
+	line, r = C.FormatEntry(log, {
+		time = 5,
+		text = "Loot.",
+		colorType = "LOOT",
+		source = "Loot",
+		sourceKey = "progress",
+		sourceType = "LOOT",
+	}, color)
+	check(line == grey .. "t5|r [|Haddon:stevioui:channel:progress|hLoot|h] Loot." and r == 1, "log tag: " .. line)
+	local _, sr = C.FormatEntry(log, { time = 5, text = "Old.", source = "System", sourceType = "SYSTEM" }, function()
+		return 0.5, 0.5, 0.5
+	end)
+	check(sr == 0.5, "old system lines keep their color in the log")
+
 	line = C.FormatEntry(party, { time = 5, sender = "Bob", text = "waves.", emote = true }, color)
 	check(line == grey .. "t5|r |cff0000ffBob waves.|r", "emote: " .. line)
 	line = C.FormatEntry(party, { time = 5, text = "Bob dances.", emote = true }, color)

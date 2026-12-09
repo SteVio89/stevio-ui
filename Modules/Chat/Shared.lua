@@ -109,13 +109,17 @@ end
 -- lines (`tint`) in the yell color.
 -- Returns the line and its base color: finished lines without a sender (loot,
 -- NPC, system, ...) take their kind's chat color, like in Blizzard's chat;
--- System lines stored before they carried a kind count as SYSTEM.
+-- System lines stored before they carried a kind count as SYSTEM, also in a
+-- heading's view.
 -- `color(chatType)` gives a chat type's color (C.TypeColor).
 function C.FormatEntry(channel, entry, color)
 	local stamp = C.GREY .. (entry.time and C.Time(entry.time) or "--:--") .. "|r"
-	local colorType = entry.colorType or (channel.kind == "system" and not entry.sender and "SYSTEM")
+	local system = channel.kind == "system" or entry.sourceType == "SYSTEM"
+	local colorType = entry.colorType or (system and not entry.sender and "SYSTEM")
 	if colorType then
-		return History.Line(entry, stamp), color(colorType)
+		-- In a heading's view (the log) the tag opens its channel, as below.
+		local source = entry.source and entry.sourceKey and History.ChannelLink(entry.sourceKey, entry.source)
+		return History.Line(entry, stamp, source), color(colorType)
 	end
 	local source = entry.source and (C.ColorCode(color(entry.sourceType or channel.chatType)) .. entry.source .. "|r")
 	if source and entry.sourceKey then
