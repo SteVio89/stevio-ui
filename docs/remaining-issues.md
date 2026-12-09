@@ -487,3 +487,8 @@ Written without a client to test in; everything below needs a check.
 - Group finder on a German client: tick an activity group in the activity
   dropdown; the list shows groups of every language without pressing the
   search button, and no "blocked action" message appears.
+- Mailbox: hovering the gold line shows a hint; clicking it takes the gold
+  out of every letter (also those with items, which stay), skips cash on
+  delivery letters, and stops by itself. The line counts down and
+  disappears. Closing the mailbox mid-run stops it. Turning inbox pages
+  updates the line.

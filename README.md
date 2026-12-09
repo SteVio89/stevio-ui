@@ -223,7 +223,10 @@ until it is needed, and as much as possible can be done from the keyboard.
   them without waiting for a real one.
 - **Mailbox** – a line at the top of the inbox with the gold in all letters
   together ("Gold in 3 letters: 12g 50s"); with more letters than the client
-  loads at once (50), it says the sum covers only those.
+  loads at once (50), it says the sum covers only those. Clicking the line
+  takes only the gold out of the letters, one after the other like
+  Blizzard's "Open All"; items stay, cash on delivery and GM letters are
+  skipped.
 - **Quest rewards** – on the turn-in page with at least two item choices,
   a gold coin marks the one with the highest vendor value (sell price × count).
 - **Fast loot** – with auto loot on (inverted while the auto loot key is held,
