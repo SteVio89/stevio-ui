@@ -37,7 +37,7 @@ local function CreateBadge()
 end
 
 function Tracker:OnEnable()
-	ns.SetEditModeSystem(Enum.EditModeSystem.ObjectiveTracker, nil, ns.layout.tracker, {
+	ns.SetEditModeSystem(Enum.EditModeSystem.ObjectiveTracker, nil, ns.LayoutPosition("tracker"), {
 		[Enum.EditModeObjectiveTrackerSetting.Height] = ns.EditModeStep(config.height, 400, 10),
 	})
 

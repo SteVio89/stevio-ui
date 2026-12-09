@@ -276,7 +276,13 @@ until it is needed, and as much as possible can be done from the keyboard.
   tooltip warns, and deleting one warns in the chat (`warnings`); the game
   doesn't let addons block those. Every tooltip names the item's sets. A key
   puts on the next set; sets are stored per character.
-- **Auras** – Blizzard's own, compacted to two rows of buffs and two rows of debuffs in the top right corner, with the objective tracker below them.
+- **Auras** – Blizzard's own, compacted to two rows of buffs and two rows of
+  debuffs in the top right corner, both ending at the same right edge, with
+  the two right edge bars and the objective tracker below them. Blizzard's
+  external defensives (when its option is on) go right below the debuffs.
+  Changing the aura or action bar icon sizes in the settings moves what
+  depends on them (debuffs, bars, tracker, unit frames, group grid), except
+  positions you set yourself.
 - **Damage meter** – Blizzard's damage and healing meter (`damageMeterEnabled`
   in the profile), 390×210 on the left below the chat, with the loot ticker
   between it and the bags. It hides while the chat is hidden and comes back

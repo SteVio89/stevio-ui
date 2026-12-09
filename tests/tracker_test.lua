@@ -38,6 +38,9 @@ local ns = {
 		style = { badge = { shownColor = { 1, 1, 1, 1 }, hiddenColor = { 0, 0, 0, 1 } } },
 	},
 	layout = { tracker = {}, trackerBadge = {} },
+	LayoutPosition = function()
+		return {}
+	end,
 	RegisterModule = function(_, table)
 		module = table
 		return table

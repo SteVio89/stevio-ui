@@ -187,7 +187,12 @@ local function PlaceBars()
 		if Setting.HideBarScrolling then
 			barSettings[Setting.HideBarScrolling] = 1
 		end
-		ns.SetEditModeSystem(Enum.EditModeSystem.ActionBar, bar.systemIndex, bar.layout, barSettings)
+		ns.SetEditModeSystem(
+			Enum.EditModeSystem.ActionBar,
+			bar.systemIndex,
+			ns.ActionBarPosition(bar.layout),
+			barSettings
+		)
 	end
 
 	ns.SetEditModeSystem(

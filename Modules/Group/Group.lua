@@ -22,7 +22,7 @@ end
 function ns.CreateGroupContainer(baseWidth, cellHeight)
 	local container = CreateFrame("Frame", nil, UIParent)
 	container:SetSize(ns.GetGroupGridWidth(baseWidth), cellHeight)
-	ns.SetPoint(container, ns.layout.group)
+	ns.SetPoint(container, ns.LayoutPosition("group"))
 	return container
 end
 
