@@ -278,9 +278,13 @@ until it is needed, and as much as possible can be done from the keyboard.
   puts on the next set; sets are stored per character.
 - **Auras** – Blizzard's own, compacted to two rows of buffs and two rows of debuffs in the top right corner, with the objective tracker below them.
 - **Damage meter** – Blizzard's damage and healing meter (`damageMeterEnabled`
-  in the profile), 390×210 on the left below the chat, with the loot ticker
-  between it and the bags. It hides while the chat is hidden and comes back
-  with it (`hideWithChat`).
+  in the profile) on the left below the chat, as wide as the chat
+  (`matchChatWidth`, at most 600) and 210 high, with the loot ticker between
+  it and the bags; it moves along when the chat gets taller or shorter. Its
+  look is set through Blizzard's own Edit Mode settings: thin bars (`style`),
+  `barHeight`, `padding`, `textSize` and no background of its own
+  (`backgroundAlpha`). It hides while the chat is hidden and comes back
+  with it (`hideWithChat`); in Edit Mode it stays shown.
 
 ## Assumptions
 

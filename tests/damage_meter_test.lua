@@ -90,7 +90,16 @@ local function Frame(protected)
 end
 
 _G.Enum = {
-	EditModeDamageMeterSetting = { FrameWidth = 3, FrameHeight = 4 },
+	EditModeDamageMeterSetting = {
+		Style = 1,
+		FrameWidth = 3,
+		FrameHeight = 4,
+		Padding = 5,
+		BarHeight = 10,
+		TextSize = 11,
+		BackgroundTransparency = 12,
+	},
+	DamageMeterStyle = { Default = 0, Thin = 1, Bordered = 2, FullBackground = 3 },
 	EditModeSystem = { DamageMeter = 23 },
 }
 
@@ -101,16 +110,31 @@ local function Session(meter, options, chatOptions)
 	_G.DamageMeter = meter
 	local module, listener
 	local placed = {}
-	local config = { width = 390, height = 210, hideWithChat = true }
+	local config = {
+		hideWithChat = true,
+		matchChatWidth = false,
+		width = 390,
+		height = 210,
+		style = "Thin",
+		barHeight = 20,
+		padding = 3,
+		textSize = 90,
+		backgroundAlpha = 0,
+	}
 	for key, value in pairs(options or {}) do
 		config[key] = value
 	end
-	local chat = { enabled = true, height = 300, alertGap = 4, alertHeight = 63 }
+	local chat = { enabled = true, width = 570, height = 300, alertGap = 4, alertHeight = 63 }
 	for key, value in pairs(chatOptions or {}) do
 		chat[key] = value
 	end
 	local ns = {
 		config = { damageMeter = config, chat = chat },
+		ChatInternal = {
+			ChatWidth = function()
+				return chat.width
+			end,
+		},
 		layout = {
 			damageMeter = { point = "TOPLEFT", x = 12, y = -384 },
 			chat = { point = "TOPLEFT", x = 12, y = -10 },
@@ -229,6 +253,26 @@ check(meter.shown, "and back with the chat")
 local _, placed = Session(Frame(), { width = 900, height = 210 })
 check(placed.system == 23 and placed.layout.y == -384, "the meter's system and position")
 check(placed.settings[3] == 400 and placed.settings[4] == 90, "width and height as steps above the minimum")
+
+-- Blizzard's own settings, as Edit Mode stores them (steps above the minimum).
+_, placed =
+	Session(Frame(), { style = "Bordered", barHeight = 18, padding = 4, textSize = 120, backgroundAlpha = 0.35 })
+local settings = placed.settings
+check(settings[1] == 2, "style")
+check(settings[10] == 3 and settings[5] == 2, "bar height and padding")
+check(settings[11] == 7, "text size in steps of 10 above 50%")
+check(settings[12] == 35, "background opacity in percent")
+_, placed = Session(Frame(), { style = "FullBackground", textSize = 300, barHeight = 5 })
+check(placed.settings[1] == 1, "a style Edit Mode no longer offers falls back to thin")
+check(placed.settings[11] == 10 and placed.settings[10] == 0, "values clamped to Blizzard's limits")
+
+-- The width follows the chat's, within Blizzard's limits.
+_, placed = Session(Frame(), { matchChatWidth = true })
+check(placed.settings[3] == 370, "as wide as the chat")
+_, placed = Session(Frame(), { matchChatWidth = true }, { width = 800 })
+check(placed.settings[3] == 400, "at most 600")
+_, placed = Session(Frame(), { matchChatWidth = true }, { enabled = false })
+check(placed.settings[3] == 190, "own width without the chat module")
 
 -- The position follows the chat's height and its toasts (#171).
 _, placed = Session(Frame(), nil, { height = 450, alertGap = 6 })
