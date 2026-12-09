@@ -98,7 +98,7 @@ function W.List(parent, rowHeight, onClick)
 	scroll:SetScript("OnSizeChanged", function(_, width)
 		content:SetWidth(width)
 	end)
-	list.rows, list.items = {}, {}
+	list.items = {}
 
 	local function CreateRow(index)
 		local row = CreateFrame("Button", nil, content)
@@ -126,12 +126,12 @@ function W.List(parent, rowHeight, onClick)
 		end)
 		return row
 	end
+	list.rows = ns.Kit.Pool(CreateRow)
 
 	function list:SetItems(items, render, selected)
 		self.items = items
 		for index, item in ipairs(items) do
-			local row = self.rows[index] or CreateRow(index)
-			self.rows[index] = row
+			local row = self.rows:Get(index)
 			row.item = item
 			row.icon:Hide()
 			row.left:ClearAllPoints()
@@ -142,11 +142,8 @@ function W.List(parent, rowHeight, onClick)
 				row.left:SetPoint("LEFT", row.icon, "RIGHT", 4, 0)
 			end
 			row.highlight:SetShown(item == selected)
-			row:Show()
 		end
-		for index = #items + 1, #self.rows do
-			self.rows[index]:Hide()
-		end
+		self.rows:HideFrom(#items + 1)
 		content:SetHeight(math.max(#items * rowHeight, 1))
 	end
 

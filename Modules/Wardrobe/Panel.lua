@@ -24,7 +24,6 @@ local TAB_HEIGHT = 20
 local store, slots
 local frame
 local slotButtons = {}
-local tabs = {}
 local addTab
 -- Runs after a change to the sets (the module refreshes everything).
 Panel.onChange = nil
@@ -322,13 +321,14 @@ local function CreateTab()
 	return tab
 end
 
+local tabs = ns.Kit.Pool(CreateTab)
+
 -- Lays the tabs out in rows; returns the height they take.
 local function LayoutTabs(width)
 	local palette = style.palette
 	local list = {}
 	for index, set in ipairs(store:Sets()) do
-		local tab = tabs[index] or CreateTab()
-		tabs[index] = tab
+		local tab = tabs:Get(index)
 		tab.index = index
 		tab.text:SetText(set.name)
 		local selected = index == store:Shown()
@@ -341,12 +341,9 @@ local function LayoutTabs(width)
 			Changed()
 		end)
 		tab:SetWidth(math.ceil(tab.text:GetStringWidth()) + 20)
-		tab:Show()
 		list[#list + 1] = tab
 	end
-	for index = #store:Sets() + 1, #tabs do
-		tabs[index]:Hide()
-	end
+	tabs:HideFrom(#store:Sets() + 1)
 	list[#list + 1] = addTab
 
 	local x, y = PAD, PAD
