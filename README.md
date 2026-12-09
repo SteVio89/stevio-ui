@@ -15,7 +15,8 @@ until it is needed, and as much as possible can be done from the keyboard.
 > **This is an all-or-nothing UI.** On first load it asks for permission to
 > overwrite your **keybindings, graphics/interface settings (CVars), action bars
 > and Edit Mode layout** account-wide. Your previous settings are backed up first;
-> `/sui restore` brings them back and disables the addon. Declining disables the
+> `/sui restore` brings them back, deletes the `stevio-ui` Edit Mode layout and
+> disables the addon. Declining disables the
 > addon right away.
 
 ## Features
@@ -338,7 +339,7 @@ first login.
 | `/sui reset` | Reset all options to the defaults in code |
 | `/sui export` | Export your current bindings and settings as a profile (also saved to `StevioUIExport` in the WTF folder) |
 | `/sui apply` | Re-apply the profile |
-| `/sui restore` | Restore the settings from before stevio-ui and disable it |
+| `/sui restore` | Restore the settings from before stevio-ui, delete its Edit Mode layout and disable it |
 
 `/sui` alone opens the settings window, whose start page lists all commands;
 an unknown command lists them in the chat. `config`, `reset`, `export`,

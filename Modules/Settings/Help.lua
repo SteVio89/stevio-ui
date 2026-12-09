@@ -69,8 +69,8 @@ Help.COMMANDS = {
 	{
 		"restore",
 		"",
-		"Brings back your settings from before stevio-ui and disables it.",
-		"Stellt deine Einstellungen von vor stevio-ui wieder her und deaktiviert es.",
+		"Brings back your settings from before stevio-ui, deletes its Edit Mode layout and disables it.",
+		"Stellt deine Einstellungen von vor stevio-ui wieder her, löscht sein Bearbeitungsmodus-Layout und deaktiviert es.",
 	},
 	{
 		"reset",

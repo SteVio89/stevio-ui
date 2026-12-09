@@ -26,8 +26,8 @@ local RESTORE_DIALOG = "STEVIOUI_RESTORE_BACKUP"
 
 StaticPopupDialogs[RESTORE_DIALOG] = {
 	text = T(
-		"Restore the backup? Keybindings, game settings, action bars and the Edit Mode layout go back to how they were before stevio-ui, and stevio-ui is disabled.",
-		"Sicherung wiederherstellen? Tastenbelegung, Spieleinstellungen, Aktionsleisten und das Bearbeitungsmodus-Layout gehen auf den Stand vor stevio-ui zurück, und stevio-ui wird deaktiviert."
+		"Restore the backup? Keybindings, game settings, action bars and the Edit Mode layout go back to how they were before stevio-ui, the stevio-ui Edit Mode layout is deleted, and stevio-ui is disabled.",
+		"Sicherung wiederherstellen? Tastenbelegung, Spieleinstellungen, Aktionsleisten und das Bearbeitungsmodus-Layout gehen auf den Stand vor stevio-ui zurück, das stevio-ui-Layout wird gelöscht, und stevio-ui wird deaktiviert."
 	),
 	button1 = YES,
 	button2 = NO,
