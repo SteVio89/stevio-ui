@@ -1,5 +1,5 @@
 -- Run with: lua tests/unit_level_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local modules = {}
 local ns = loadAddonFile("Modules/Units/Units.lua", {
@@ -31,7 +31,7 @@ check(text == "??" and r == 1, "level 0")
 text, r = LevelDisplay(nil, false, difficultyColor)
 check(text == "??" and r == 1, "no level")
 
-local secret = {}
+local secret = fake.Secret(42)
 asked = nil
 text, r, g, b = LevelDisplay(secret, true, difficultyColor)
 check(text == secret and r == 1 and g == 1 and b == 1, "secret level unchanged and white")

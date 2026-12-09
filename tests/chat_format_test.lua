@@ -1,17 +1,15 @@
 -- Run with: lua tests/chat_format_test.lua  (from the repo root)
 -- Finished lines worded like Blizzard's chat (Modules/Chat/Format.lua).
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 -- The game's globals the formatters read.
-local SECRET = {}
+local SECRET = fake.Secret("Lou")
 local globals = {
 	format = string.format,
 	Ambiguate = function(name, context)
 		return name:gsub("%-.*$", "") .. "<" .. context .. ">"
 	end,
-	issecretvalue = function(value)
-		return value == SECRET
-	end,
+	issecretvalue = fake.IsSecret,
 	CHAT_SAY_GET = "%s says: ",
 	CHAT_MONSTER_EMOTE_GET = "",
 	CHAT_IGNORED = "%s is ignoring you.",

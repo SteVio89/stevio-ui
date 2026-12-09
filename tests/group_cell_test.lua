@@ -1,16 +1,10 @@
 -- Run with: lua tests/group_cell_test.lua  (from the repo root)
 -- The group cell's secret-aware decisions and its unit glue (attribute
 -- changes, show, roster catch-up), with faked frames and unit API.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
-local SECRET = setmetatable({}, {
-	__tostring = function()
-		return "secret"
-	end,
-})
-_G.issecretvalue = function(value)
-	return value == SECRET
-end
+local SECRET = fake.Secret(true)
+_G.issecretvalue = fake.IsSecret
 
 -- Unit state by token; a missing field reads as the default below.
 local units = {}

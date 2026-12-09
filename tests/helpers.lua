@@ -118,4 +118,59 @@ function fake.Combat()
 	return combat
 end
 
+-- Secret values (combat, encounters): code may hold them and pass them on,
+-- and issecretvalue() tells them apart, but comparing them, calculating,
+-- indexing, taking the length or calling one raises an error in the client,
+-- so code that does so without asking issecretvalue() fails the test too.
+-- Joining one into a string gives a secret string, and type() tells the
+-- type of the hidden value. Plain Lua can't refuse a secret compared with
+-- a value of another type (`secret == "x"` is just false) or used as a table
+-- key; the client refuses those as well.
+local secrets = setmetatable({}, { __mode = "k" })
+local secretPrototype = newproxy(true)
+local secretMeta = getmetatable(secretPrototype)
+local function Refuse()
+	error("attempt to use a secret value", 2)
+end
+for _, event in ipairs({ "eq", "lt", "le", "add", "sub", "mul", "div", "mod", "pow", "unm", "len" }) do
+	secretMeta["__" .. event] = Refuse
+end
+secretMeta.__index = Refuse
+secretMeta.__newindex = Refuse
+secretMeta.__call = Refuse
+local function Unwrap(value)
+	if value ~= nil and secrets[value] then
+		return secrets[value].value
+	end
+	return value
+end
+secretMeta.__concat = function(left, right)
+	return fake.Secret(Unwrap(left) .. Unwrap(right))
+end
+secretMeta.__tostring = function()
+	return "<secret>"
+end
+
+function fake.Secret(value)
+	local secret = newproxy(secretPrototype)
+	secrets[secret] = { value = value }
+	return secret
+end
+
+-- issecretvalue
+function fake.IsSecret(value)
+	return value ~= nil and secrets[value] ~= nil
+end
+
+-- What a secret stands for, for the test's own checks.
+function fake.Reveal(secret)
+	assert(fake.IsSecret(secret), "not a secret")
+	return secrets[secret].value
+end
+
+local rawType = type
+_G.type = function(value)
+	return rawType(Unwrap(value))
+end
+
 return check, loadAddonFile, fake

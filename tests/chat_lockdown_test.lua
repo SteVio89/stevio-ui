@@ -3,18 +3,11 @@
 -- are kept as placeholders and read once it is over (#38).
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
--- The client: secret values are tables marked as such; chat lines are read
--- back by line id once the lockdown is over.
-local SECRET = setmetatable({}, {
-	__tostring = function()
-		return "secret"
-	end,
-})
+-- The client: chat lines are read back by line id once the lockdown is over.
+local SECRET = fake.Secret("hidden")
 local lockdown = true
 local lines = {}
-_G.issecretvalue = function(value)
-	return value == SECRET
-end
+_G.issecretvalue = fake.IsSecret
 _G.Ambiguate = function(name)
 	return (name:gsub("%-.*", ""))
 end

@@ -1,14 +1,12 @@
 -- Run with: lua tests/util_colors_test.lua  (from the repo root)
 -- Core/Util.lua's ns.ItemColor and ns.ClassColored.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 function _G.CreateFrame()
 	return { Hide = function() end }
 end
-local secret = {}
-function _G.issecretvalue(value)
-	return value == secret
-end
+local secret = fake.Secret("MAGE")
+_G.issecretvalue = fake.IsSecret
 _G.C_Item = {
 	GetItemQualityColor = function(quality)
 		if quality == 3 then

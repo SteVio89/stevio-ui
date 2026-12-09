@@ -1,5 +1,5 @@
 -- Run with: lua tests/cast_bar_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 local ns = loadAddonFile("Modules/Units/CastBar.lua", { config = { units = { castBar = {} } } })
 local CastAction = ns.CastBar.CastAction
 
@@ -25,10 +25,8 @@ check(is("UNIT_SPELLCAST_INTERRUPTIBLE", "refresh"), "interruptible again")
 check(is("UNIT_SPELLCAST_NOT_INTERRUPTIBLE", "refresh"), "no longer interruptible")
 
 -- EndsShownCast: a cast ends only with its own castID.
-local SECRET = {}
-function _G.issecretvalue(value)
-	return value == SECRET
-end
+local SECRET = fake.Secret("cast-1")
+_G.issecretvalue = fake.IsSecret
 local Ends = ns.CastBar.EndsShownCast
 check(Ends("UNIT_SPELLCAST_STOP", "cast-1", "cast-1"), "own cast stops")
 check(not Ends("UNIT_SPELLCAST_FAILED", "cast-2", "cast-1"), "another spell pressed during the cast")

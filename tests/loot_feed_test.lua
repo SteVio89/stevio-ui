@@ -1,5 +1,5 @@
 -- Run with: lua tests/loot_feed_test.lua  (from the repo root)
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 local ns = loadAddonFile("Modules/LootTicker/Feed.lua")
 local Feed = ns.LootFeed
 
@@ -112,7 +112,7 @@ check(not Feed.Passes(5, true, { showCurrency = false, minQuality = 0 }), "curre
 -- Messages kept during the chat lockdown are read once it is over; the ones
 -- still unreadable are dropped.
 do
-	local secret = {}
+	local secret = fake.Secret("You receive loot: " .. link .. ".")
 	local texts = { [11] = "You receive loot: " .. link .. ".", [12] = secret }
 	local read = {}
 	Feed.ReadPending({
@@ -123,9 +123,7 @@ do
 		return texts[lineID]
 	end, function(event, text)
 		read[#read + 1] = event .. ":" .. text
-	end, function(value)
-		return value == secret
-	end)
+	end, fake.IsSecret)
 	check(#read == 1 and read[1] == "CHAT_MSG_LOOT:" .. texts[11], "readable line handled, others dropped")
 end
 

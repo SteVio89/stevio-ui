@@ -143,9 +143,7 @@ _G.time = function(day)
 	return now
 end
 _G.date = os.date
-_G.issecretvalue = function()
-	return false
-end
+_G.issecretvalue = fake.IsSecret
 _G.InCombatLockdown = function()
 	return false
 end

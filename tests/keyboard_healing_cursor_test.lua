@@ -67,12 +67,10 @@ end
 
 local cursor
 local secret = false
-_G.issecretvalue = function(value)
-	return value == "secret"
-end
+_G.issecretvalue = fake.IsSecret
 _G.UnitIsUnit = function(unit, other)
 	if secret then
-		return "secret"
+		return fake.Secret(true)
 	end
 	local function Who(token)
 		return units[token] or token

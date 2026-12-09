@@ -10,9 +10,7 @@ local zone = "Westfall"
 _G.time = function()
 	return now
 end
-_G.issecretvalue = function()
-	return false
-end
+_G.issecretvalue = fake.IsSecret
 _G.Ambiguate = function(name)
 	return name
 end

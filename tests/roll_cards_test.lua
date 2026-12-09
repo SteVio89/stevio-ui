@@ -2,11 +2,9 @@
 -- The choice a roll card shows (Modules/Rolls/Cards.lua), without frames:
 -- what the player clicked, what the game asked to confirm and what the loot
 -- history says (#112, #114).
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
-_G.issecretvalue = function()
-	return false
-end
+_G.issecretvalue = fake.IsSecret
 local bindOnPickUp = {}
 _G.GetLootRollItemInfo = function(rollID)
 	-- texture, name, count, quality, bindOnPickUp, canNeed, canGreed, ...

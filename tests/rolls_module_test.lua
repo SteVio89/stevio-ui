@@ -4,16 +4,8 @@
 -- saved and passed to the player database, with the game faked.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
--- Secret values are stood in for by tables marked here.
-local secrets = {}
-local function secret(value)
-	local s = { value = value }
-	secrets[s] = true
-	return s
-end
-_G.issecretvalue = function(value)
-	return secrets[value] == true
-end
+local secret = fake.Secret
+_G.issecretvalue = fake.IsSecret
 
 -- The game.
 local now, historyTime, inCombat = 100000, 500, false
