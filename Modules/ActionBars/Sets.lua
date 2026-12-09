@@ -9,8 +9,10 @@ local _, ns = ...
 local Sets = {}
 ns.ActionSets = Sets
 
--- 15 bars of 12 slots in Blizzard's numbering (1-120 the main pages, side
--- bars and bonus bars, 121-180 MultiBar5-7).
+-- 15 pages of 12 slots in Blizzard's numbering: 1-120 are pages 1-10 (the
+-- main bar's pages, the side and bottom bars, the stance and form pages
+-- 7-10), 121-144 pages 11-12 (bonus and override pages the client fills
+-- itself) and 145-180 MultiBar5-7 (MULTIBAR_5/6/7_ACTIONBAR_PAGE 13-15).
 Sets.MAX_SLOT = 180
 
 -- An entry is { type = "spell" | "item" | "macro" | ..., id = number|string, name = string? }.
