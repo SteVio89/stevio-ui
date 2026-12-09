@@ -268,16 +268,18 @@ function Units:OnEnable()
 
 	-- Any of these may have been removed from the list in the options panel;
 	-- a cast bar then sits below the unit's own frame instead.
+	-- Without the pet frame the player's cast bar goes below the combo points,
+	-- which hang below the player frame (hidden for other classes, still the anchor).
 	local frames = self.frames
 	if frames.player then
-		ns.CreateClassPower(frames.player)
-		ns.CreateCastBar("player", frames.player, frames.pet or frames.player, "RIGHT")
+		local classPower = ns.CreateClassPower(frames.player)
+		ns.CreateCastBar("player", frames.player, frames.pet or classPower, "RIGHT")
 	end
 	if frames.target then
 		ns.CreateCastBar("target", frames.target, frames.targettarget or frames.target, "LEFT")
 	end
-	if self.frames.focus then
-		ns.CreateCastBar("focus", self.frames.focus, self.frames.focus, "RIGHT", {
+	if frames.focus then
+		ns.CreateCastBar("focus", frames.focus, frames.focus, "RIGHT", {
 			height = config.castBar.focusHeight,
 			fontSize = config.castBar.focusFontSize,
 		})

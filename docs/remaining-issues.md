@@ -74,7 +74,8 @@ input line; our own input is gone.
 - Target auras and the focus frame sit where they did at the default spacing,
   and move with the grid when `group.spacing` changes.
 - Removing player, target, pet or targettarget in the options panel loads
-  without errors. The cast bars then sit under the unit's own frame, and the
+  without errors. The cast bars then sit under the unit's own frame (the
+  player's below the combo point row, also for classes without one), and the
   minimap uses the default target width.
 - Group cells refresh once per roster change on the next frame instead of
   per cell; check a 40-player raid while people join and leave.
