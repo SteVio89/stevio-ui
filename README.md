@@ -253,7 +253,8 @@ until it is needed, and as much as possible can be done from the keyboard.
 - **Notes** – a window (`/sui notes`) with two
   tabs. *Items*: free text per item type, shown in its tooltip; Alt+right-click an
   item in your bags or bank (or drop it on the list) to write or remove it.
-  *Notes*: plain notes. All notes are account-wide.
+  *Notes*: plain notes. All notes are account-wide. The window opens where
+  it was dragged to.
 - **Wardrobe** – gear sets (e.g. "Heal" and "Tank" for a dual-spec paladin)
   as a mannequin beside the bags, or beside the bank while it is open: one
   tab per set, the slots like on the character sheet (without shirt and
