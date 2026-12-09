@@ -45,6 +45,10 @@ local function UpdateHeader(rated)
 	end
 end
 
+local function RoleText(role)
+	return role and PW.RoleName(role) or T("Role?", "Rolle?")
+end
+
 local function OnRated()
 	UpdateHeader(true)
 	ns.PlayersWindow.Refresh()
@@ -68,7 +72,7 @@ local function CreateRow(index)
 	row.role.tooltip = T("Click to change the role", "Klicken wechselt die Rolle")
 	row.role:SetScript("OnClick", function(self)
 		row.session.role = Store.NextRole(row.session.role)
-		self:SetChip(PW.RoleName(row.session.role))
+		self:SetChip(RoleText(row.session.role))
 		OnRated()
 	end)
 
@@ -108,7 +112,7 @@ local function CreateRow(index)
 		end
 		self.name, self.session = entry.name, entry.session
 		self.label:SetText(K.ColoredName(entry.name, entry.class))
-		self.role:SetChip(entry.session.role and PW.RoleName(entry.session.role) or T("Role?", "Rolle?"))
+		self.role:SetChip(RoleText(entry.session.role))
 		self.stars:SetValue(entry.session.stars)
 		self.comment:SetText(entry.session.comment)
 		local player = Players():Player(entry.name)
