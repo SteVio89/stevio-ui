@@ -9,47 +9,44 @@ local MIN_WIDTH, MIN_HEIGHT = 200, 120
 -- The meter sits below the chat and hides with it (#111): with the chat away
 -- the left side of the screen is free. It comes back with the chat only if it
 -- was hidden for the chat; one Blizzard hid itself (meter turned off in its
--- options) stays hidden.
+-- options, its visibility setting) stays hidden.
 local meter
 local chatHidden = false
 local hiddenForChat = false
 local applying = false
--- The meter's alpha before it was faded out for a hide that has to wait for
--- the end of combat.
-local fadedFrom
 
 local function WantsHidden()
+	-- Edit Mode shows the meter to place and set it up, whatever the chat
+	-- does (#170); leaving it shows the meter again, which hides it anew.
+	if meter.IsEditing and meter:IsEditing() then
+		return false
+	end
 	return config.hideWithChat and chatHidden
 end
 
+-- Back with the chat, the meter shows only where Blizzard's own rules (its
+-- option, its visibility setting, Edit Mode) want it (#169). ShouldBeShown
+-- only reads them; UpdateShownState would also run Blizzard's session timer
+-- code from ours.
 local function ApplyShown()
-	if not meter then
-		return
-	end
 	applying = true
-	meter:SetShown(not hiddenForChat)
-	if fadedFrom then
-		meter:SetAlpha(fadedFrom)
-		fadedFrom = nil
+	if hiddenForChat then
+		meter:Hide()
+	elseif not meter.ShouldBeShown or meter:ShouldBeShown() then
+		meter:Show()
 	end
 	applying = false
 end
 
--- Should the meter be protected (it may hold secure frames), Show/Hide waits
--- for the end of combat; it fades out at once instead, like the corner does.
+-- Blizzard's meter holds no secure frames, so it shows and hides at once,
+-- in combat too (#168). Should it ever be protected, Show/Hide waits for the
+-- end of combat instead of being blocked.
 local function Apply()
 	if InCombatLockdown() and meter:IsProtected() then
-		applying = true
-		if hiddenForChat then
-			fadedFrom = fadedFrom or meter:GetAlpha()
-			meter:SetAlpha(0)
-		elseif fadedFrom then
-			meter:SetAlpha(fadedFrom)
-			fadedFrom = nil
-		end
-		applying = false
+		ns.RunAfterCombat(ApplyShown)
+	else
+		ApplyShown()
 	end
-	ns.RunAfterCombat(ApplyShown)
 end
 
 local function Update()
@@ -68,25 +65,24 @@ local function Update()
 	end
 end
 
--- Blizzard shows the meter on its own (new session, loading screens) and
+-- Blizzard shows the meter on its own (new session, combat, Edit Mode) and
 -- hides it when it is turned off. Shown while the chat is hidden, it hides
--- again; hidden by Blizzard, it is no longer ours to bring back.
+-- again; hidden by Blizzard, it is no longer ours to bring back. Its SetShown
+-- goes through Show and Hide (EditModeSystemMixin:SetShownOverride), so
+-- those two hooks see every change. Methods, not OnShow/OnHide scripts:
+-- OnHide also runs when Alt-Z hides UIParent, which isn't Blizzard turning
+-- the meter off.
 local function Track(frame)
 	meter = frame
-	local function OnShown(_, shown)
-		if applying then
-			return
+	hooksecurefunc(frame, "Show", function()
+		if not applying then
+			Update()
 		end
-		if shown == false then
+	end)
+	hooksecurefunc(frame, "Hide", function()
+		if not applying then
 			hiddenForChat = false
-			return
 		end
-		Update()
-	end
-	hooksecurefunc(frame, "Show", OnShown)
-	hooksecurefunc(frame, "SetShown", OnShown)
-	hooksecurefunc(frame, "Hide", function(self)
-		OnShown(self, false)
 	end)
 	Update()
 end
@@ -96,31 +92,18 @@ local function FindMeter()
 	if not meter and _G.DamageMeter then
 		Track(_G.DamageMeter)
 	end
-	return meter
 end
 
 function DamageMeter:OnEnable()
 	local Setting = Enum.EditModeDamageMeterSetting
 	ns.SetEditModeSystem(Enum.EditModeSystem.DamageMeter, nil, ns.layout.damageMeter, {
-		[Setting.FrameWidth] = config.width - MIN_WIDTH,
-		[Setting.FrameHeight] = config.height - MIN_HEIGHT,
+		[Setting.FrameWidth] = ns.EditModeStep(Clamp(config.width, MIN_WIDTH, 600), MIN_WIDTH, 1),
+		[Setting.FrameHeight] = ns.EditModeStep(Clamp(config.height, MIN_HEIGHT, 400), MIN_HEIGHT, 1),
 	})
 
-	if not ns.OnChatVisibility then
-		return
-	end
 	ns.OnChatVisibility(function(hidden)
 		chatHidden = hidden
-		if FindMeter() then
-			Update()
-		end
+		Update()
 	end)
-	if not FindMeter() then
-		local function OnAddonLoaded()
-			if FindMeter() then
-				ns.UnregisterEvent("ADDON_LOADED", OnAddonLoaded)
-			end
-		end
-		ns.RegisterEvent("ADDON_LOADED", OnAddonLoaded)
-	end
+	EventUtil.ContinueOnAddOnLoaded("Blizzard_DamageMeter", FindMeter)
 end
