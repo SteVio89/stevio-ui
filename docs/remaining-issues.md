@@ -482,3 +482,8 @@ Written without a client to test in; everything below needs a check.
   red edge and "Missing" in the tooltip.
 - Using a potion from the bags during combat still works (the covers must
   not taint the bag buttons).
+
+### Review fixes (#112)
+- Group finder on a German client: tick an activity group in the activity
+  dropdown; the list shows groups of every language without pressing the
+  search button, and no "blocked action" message appears.

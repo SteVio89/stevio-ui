@@ -52,7 +52,8 @@ until it is needed, and as much as possible can be done from the keyboard.
   next to the map, sorted by name with their cost (none for free flights);
   click one to fly there. A list taller than the map scrolls.
 - **Group finder** – searching by hand in Blizzard's group browser (search
-  button, category, activity reset) finds groups of all languages, not only
+  button, category, activity reset, an activity group in the activity
+  dropdown) finds groups of all languages, not only
   your client's, so every group listed for the same dungeon shows up. Searches
   the browser starts on its own stay Blizzard's. The list stays Blizzard's; it
   cannot tell which language a group speaks.
