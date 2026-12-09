@@ -459,8 +459,14 @@ local function Render(page, filter, width)
 	for index = cards + 1, #page.cards.frames do
 		page.cards.frames[index]:Hide()
 	end
-	page.more:SetShown(drawn >= MAX_ROWS)
-	if drawn >= MAX_ROWS then
+	-- Only when rows were really left out, not when exactly MAX_ROWS match.
+	local total = 0
+	for _, group in ipairs(groups) do
+		total = total + #group.rows
+	end
+	local truncated = total > drawn
+	page.more:SetShown(truncated)
+	if truncated then
 		page.more:ClearAllPoints()
 		page.more:SetPoint("TOPLEFT", 0, -y)
 		page.more:SetText(
