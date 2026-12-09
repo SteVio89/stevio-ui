@@ -133,9 +133,20 @@ local function Frames()
 	return frames
 end
 
+-- The item buttons a frame shows. Blizzard's two enumerators differ: the
+-- bags yield (index, button), the bank's pool yields (button, true).
+function Bags.ItemButtons(frame)
+	local buttons = {}
+	for key, value in frame:EnumerateValidItems() do
+		buttons[#buttons + 1] = type(key) == "table" and key or value
+	end
+	return buttons
+end
+
+-- IsVisible, not IsShown: the bank panel stays "shown" inside the closed bank.
 local function DecorateFrame(frame, mode)
-	if frame and frame:IsShown() and frame.EnumerateValidItems then
-		for _, button in frame:EnumerateValidItems() do
+	if frame and frame:IsVisible() and frame.EnumerateValidItems then
+		for _, button in ipairs(Bags.ItemButtons(frame)) do
 			Decorate(button, mode)
 		end
 	end
