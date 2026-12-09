@@ -1,7 +1,7 @@
 local addonName, ns = ...
 
--- A window showing text to select and copy: the profile export, the error log
--- and debug dumps.
+-- A window showing text to select and copy: the profile export and the error
+-- log.
 
 local window
 
@@ -50,10 +50,4 @@ function ns.ShowTextWindow(text)
 	window:Show()
 	window.editBox:SetFocus()
 	window.editBox:HighlightText()
-end
-
--- Debug output also goes to a saved variable, to read it from the WTF folder.
-function ns.ShowDebugDump(text)
-	StevioUIDebug = text
-	ns.ShowTextWindow(text)
 end

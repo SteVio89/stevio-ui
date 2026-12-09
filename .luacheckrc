@@ -13,7 +13,6 @@ globals = {
 	"StevioUIState",
 	"StevioUIConfig",
 	"StevioUIExport",
-	"StevioUIDebug",
 	"StevioUIErrors",
 	"StevioUIChatHistory",
 	"StevioUIActionSets",

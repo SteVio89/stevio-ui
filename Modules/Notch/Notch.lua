@@ -492,37 +492,6 @@ local function CreateIsland()
 	end)
 end
 
--- Dumps the notch geometry for checking the placement outside the game.
-local function DumpGeometry()
-	local physicalWidth, physicalHeight = GetPhysicalScreenSize()
-	local left, right, height, topOffset, real = GetNotchRect()
-	local lines = {
-		("physical: %d x %d"):format(physicalWidth, physicalHeight),
-		"left ear: " .. strjoin(", ", tostringall(C_UI.GetTopLeftNotchSafeRegion())),
-		"right ear: " .. strjoin(", ", tostringall(C_UI.GetTopRightNotchSafeRegion())),
-		("avoid notch: %s, NotchedDisplayMode: %s"):format(
-			tostring(C_UI.ShouldUIParentAvoidNotch()),
-			tostring(C_CVar.GetCVar("NotchedDisplayMode"))
-		),
-		("UIParent: %.1f x %.1f, top %.1f, effective scale %.3f"):format(
-			UIParent:GetWidth(),
-			UIParent:GetHeight(),
-			UIParent:GetTop(),
-			UIParent:GetEffectiveScale()
-		),
-		("notch: left %.1f, right %.1f, height %.1f, top offset %.1f, real %s"):format(
-			left,
-			right,
-			height,
-			topOffset,
-			tostring(real)
-		),
-		("trigger: left %.1f, right %.1f, bottom %.1f"):format(notchRect.left, notchRect.right, notchRect.bottom),
-		("cursor: %.1f, %.1f"):format(GetCursorPosition()),
-	}
-	ns.ShowDebugDump(table.concat(lines, "\n"))
-end
-
 -- ns.NotchBlocked, set by another module (the roll cards), returns true while
 -- the island must not come up: it would push that module's frames down
 -- under the cursor that is reaching for them.
@@ -568,5 +537,3 @@ function Notch:OnEnable()
 		Buttons.Scan(config.buttonSize)
 	end
 end
-
-ns.RegisterModuleCommand("notch", "notch", DumpGeometry)

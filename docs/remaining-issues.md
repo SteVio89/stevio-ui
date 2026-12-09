@@ -86,7 +86,7 @@ input line; our own input is gone.
 ### Other
 - The action bars are styled and placed from `ns.layout.actionBars` alone.
 - A channel's cast bar stays visible when it turns interruptible or not.
-- `/sui loot`, `/sui notch` and `/sui test` say the module is off while it is.
+- `/sui loot` and `/sui test` say the module is off while it is.
 
 ### Action sets (#33)
 - Switching to a set that can't place everything lists each missing action with
@@ -121,11 +121,6 @@ input line; our own input is gone.
   so pins of other addons can't cover them. Check: mail arrives while the
   corner is hidden, then show it; hide the corner during the icon's
   animation. Unverified which of these was the actual cause.
-- If the icon is still missing while mail waits, run `/sui mail` right then
-  and report its lines: they tell whether `HasNewMail()` is false
-  (Blizzard's rule), the frame or icon is hidden, an animation is stuck
-  playing, or the frame is shown but covered (level, strata, alpha).
-
 ### Target buffs (#96)
 - Target another player (and an NPC): all of their buffs show right of the
   group grid, above the row of your own debuffs, in rows of eight growing

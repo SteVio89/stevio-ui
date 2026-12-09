@@ -332,8 +332,6 @@ first login.
 | `/sui notes [item link]` | Toggle the notes window, or edit the note of that item |
 | `/sui wardrobe [set]` | List the wardrobe's sets, or put that set on |
 | `/sui chat` | List the chat channels with message and unread counts |
-| `/sui notch` | Show the notch geometry (for checking the island's placement) |
-| `/sui mail` | Show the state of the minimap mail icon (for reporting it missing) |
 | `/sui errors` | Show stevio-ui's logged Lua errors, kept across sessions (`/sui errors clear` empties the log) |
 | `/sui config` | Open the settings window (so does `/sui` alone) |
 | `/sui reset` | Reset all options to the defaults in code |
@@ -344,7 +342,7 @@ first login.
 `/sui` alone opens the settings window, whose start page lists all commands;
 an unknown command lists them in the chat. `config`, `reset`, `export`,
 `apply` and `restore` only exist once you have accepted the first-login dialog. `test`,
-`loot`, `news`, `rolls`, `roll`, `qj` and `notch` say so when their module is turned off.
+`loot`, `news`, `rolls`, `roll` and `qj` say so when their module is turned off.
 
 ## Configuration
 

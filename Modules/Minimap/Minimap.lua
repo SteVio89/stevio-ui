@@ -188,10 +188,3 @@ function MinimapModule:OnEnable()
 		end
 	end)
 end
-
--- What the mail icon is doing, to report when it's missing while mail waits.
-ns.RegisterModuleCommand("mail", "minimap", function()
-	for _, line in ipairs(ns.MinimapMail.Describe(MinimapCluster.IndicatorFrame.MailFrame)) do
-		ns.Print(line)
-	end
-end)
