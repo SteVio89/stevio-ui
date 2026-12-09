@@ -23,6 +23,18 @@ local deadButtonParts = {
 -- Kept outside the buttons so nothing is written onto Blizzard's secure frames.
 local styled = setmetatable({}, { __mode = "k" })
 
+local function FillButton(texture)
+	texture:ClearAllPoints()
+	texture:SetAllPoints()
+end
+
+local function StylePushed(button)
+	button:SetPushedTexture(style.texture)
+	local pushed = button:GetPushedTexture()
+	pushed:SetVertexColor(1, 1, 1, config.pushedAlpha)
+	FillButton(pushed)
+end
+
 local function StyleButton(button)
 	if styled[button] then
 		return
@@ -52,10 +64,18 @@ local function StyleButton(button)
 		icon:SetTexCoord(config.iconCrop, 1 - config.iconCrop, config.iconCrop, 1 - config.iconCrop)
 	end
 
+	-- Blizzard anchors these TOPLEFT with a fixed size a little larger than
+	-- the button; filling the button keeps the flat tints inside it.
 	button:SetHighlightTexture(style.texture)
-	button:GetHighlightTexture():SetVertexColor(1, 1, 1, config.highlightAlpha)
-	button:SetPushedTexture(style.texture)
-	button:GetPushedTexture():SetVertexColor(1, 1, 1, config.pushedAlpha)
+	local highlight = button:GetHighlightTexture()
+	highlight:SetVertexColor(1, 1, 1, config.highlightAlpha)
+	FillButton(highlight)
+	StylePushed(button)
+	-- Blizzard's UpdateButtonArt (run when Edit Mode applies HideBarArt, i.e.
+	-- after login) swaps the pushed texture for its frame atlas and resizes it.
+	if button.UpdateButtonArt then
+		hooksecurefunc(button, "UpdateButtonArt", StylePushed)
+	end
 
 	if button.cooldown then
 		button.cooldown:ClearAllPoints()
@@ -90,7 +110,9 @@ local function StyleButton(button)
 	if button.SetCheckedTexture then
 		local accent = style.palette.accent
 		button:SetCheckedTexture(style.texture)
-		button:GetCheckedTexture():SetVertexColor(accent[1], accent[2], accent[3], 0.25)
+		local checkedTexture = button:GetCheckedTexture()
+		checkedTexture:SetVertexColor(accent[1], accent[2], accent[3], 0.25)
+		FillButton(checkedTexture)
 		local checked = ns.CreateInsetBorder(button, 4, 2)
 		checked:SetColor(unpack(accent))
 		checked:SetShownFromBoolean(button:GetChecked())
