@@ -50,17 +50,10 @@ end
 
 -- Blizzard's equipment manager ------------------------------------------------------
 
-local function HasManager()
-	return C_EquipmentSet and C_EquipmentSet.SaveEquipmentSet and C_EquipmentSet.GetEquipmentSetID
-end
-
 -- Saves what is worn in the set's slots as the Blizzard set of the same
 -- name (created when missing); every other slot is ignored, so Blizzard's
 -- set leaves it alone too. Its tooltip line and protection then match ours.
 local function SaveBlizzardCopy(set)
-	if not HasManager() then
-		return
-	end
 	local used = {}
 	for name in pairs(set.items) do
 		local slot = Equip.slots.byName[name]
@@ -86,15 +79,15 @@ local function SaveBlizzardCopy(set)
 end
 
 function Equip.RenameBlizzardCopy(oldName, newName)
-	local id = HasManager() and C_EquipmentSet.GetEquipmentSetID(oldName)
-	if id and C_EquipmentSet.ModifyEquipmentSet then
+	local id = C_EquipmentSet.GetEquipmentSetID(oldName)
+	if id then
 		ns.SafeCall(C_EquipmentSet.ModifyEquipmentSet, id, newName)
 	end
 end
 
 function Equip.DeleteBlizzardCopy(name)
-	local id = HasManager() and C_EquipmentSet.GetEquipmentSetID(name)
-	if id and C_EquipmentSet.DeleteEquipmentSet then
+	local id = C_EquipmentSet.GetEquipmentSetID(name)
+	if id then
 		ns.SafeCall(C_EquipmentSet.DeleteEquipmentSet, id)
 	end
 end
@@ -320,7 +313,7 @@ function Equip.StoreOthers(index)
 		return
 	end
 	Items.Scan()
-	local bankType = Enum.BankType and Enum.BankType.Character
+	local bankType = Enum.BankType.Character
 	for _, guid in ipairs(Plan.StoreOthers(Equip.store, index, Items.Where)) do
 		local entry = Items.Location(guid)
 		if entry and entry.place == "bags" and not Items.IsLocked(entry) then
