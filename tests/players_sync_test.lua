@@ -121,6 +121,7 @@ local ns = {
 		end,
 	},
 	NotesWidgets = {
+		NOTE_COLOR = "|cffd9d999",
 		ClassColored = function(name)
 			return name
 		end,

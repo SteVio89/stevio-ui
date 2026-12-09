@@ -12,6 +12,9 @@ local colors = config.colors
 
 W.ClassColored = ns.ClassColored
 
+-- Note lines in tooltips and chat: item notes and player notes alike.
+W.NOTE_COLOR = "|cffd9d999"
+
 function W.Date(time)
 	return time and ns.FormatDate(time, true) or ""
 end

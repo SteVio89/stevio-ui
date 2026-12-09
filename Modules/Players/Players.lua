@@ -15,7 +15,7 @@ local PW = ns.PlayerWidgets
 local config = ns.config.players
 local T = ns.T
 
-local NOTE_COLOR = "|cffd9d999"
+local NOTE_COLOR = W.NOTE_COLOR
 local WARN_COLOR = "|cffff5050"
 
 -- Sessions that ended while in the current group, for the popup on leaving it.
