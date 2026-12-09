@@ -156,13 +156,7 @@ end
 _G.InCombatLockdown = function()
 	return false
 end
-_G.hooksecurefunc = function(object, name, hook)
-	local original = object[name]
-	object[name] = function(...)
-		original(...)
-		hook(...)
-	end
-end
+_G.hooksecurefunc = fake.HookSecureFunc
 _G.CreateColor = function(r, g, b, a)
 	return { r = r, g = g, b = b, a = a }
 end

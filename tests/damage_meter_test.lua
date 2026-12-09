@@ -1,16 +1,9 @@
 -- Run with: lua tests/damage_meter_test.lua  (from the repo root)
 -- The damage meter hides while the chat is hidden and comes back with it, but
 -- only if it was hidden for the chat (#111).
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
--- Hooks run after the hooked method, like the client's.
-_G.hooksecurefunc = function(frame, method, hook)
-	local original = frame[method]
-	frame[method] = function(...)
-		original(...)
-		hook(...)
-	end
-end
+_G.hooksecurefunc = fake.HookSecureFunc
 
 _G.Clamp = function(value, min, max)
 	return math.max(min, math.min(max, value))

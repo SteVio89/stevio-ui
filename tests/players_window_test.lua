@@ -3,7 +3,7 @@
 -- window, its list, the overview, a player's page and the rating popup are
 -- built and rendered once with an empty and a filled database, so typos and
 -- calls on nil show up outside the game. Looks are checked in game.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local now = 100 * 86400 + 15 * 3600
 
@@ -149,13 +149,7 @@ end
 _G.InCombatLockdown = function()
 	return false
 end
-_G.hooksecurefunc = function(object, name, hook)
-	local original = object[name]
-	object[name] = function(...)
-		original(...)
-		hook(...)
-	end
-end
+_G.hooksecurefunc = fake.HookSecureFunc
 _G.CreateColor = function(r, g, b, a)
 	return { r = r, g = g, b = b, a = a }
 end

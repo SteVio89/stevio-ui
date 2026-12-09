@@ -1,7 +1,7 @@
 -- Run with: lua tests/chat_lockdown_test.lua  (from the repo root)
 -- Chat lines that arrive secret during the chat lockdown (encounters, ...)
 -- are kept as placeholders and read once it is over (#38).
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 -- The client: secret values are tables marked as such; chat lines are read
 -- back by line id once the lockdown is over.
@@ -356,13 +356,7 @@ do
 			scripts[script] = hook
 		end,
 	}
-	_G.hooksecurefunc = function(target, name, hook)
-		local original = target[name]
-		target[name] = function(...)
-			original(...)
-			hook(...)
-		end
-	end
+	_G.hooksecurefunc = fake.HookSecureFunc
 	_G.DEFAULT_CHAT_FRAME = frame
 	C.SetupChatFrameCapture()
 	local function OnEvent(event, line)

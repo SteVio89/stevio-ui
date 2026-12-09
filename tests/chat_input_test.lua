@@ -2,7 +2,7 @@
 -- Typing goes into Blizzard's input box (#94): when typing starts it is set
 -- to write to the open channel, unless Blizzard's own code picked the target
 -- (R, /w from a menu, a pre-filled line) or the chat lockdown is on.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local function Stub() end
 
@@ -26,13 +26,7 @@ _G.C_ChatInfo = {
 		return lockdown
 	end,
 }
-_G.hooksecurefunc = function(target, name, hook)
-	local original = target[name]
-	target[name] = function(...)
-		original(...)
-		hook(...)
-	end
-end
+_G.hooksecurefunc = fake.HookSecureFunc
 
 -- Blizzard's input box: what it was set to.
 local function EditBox()

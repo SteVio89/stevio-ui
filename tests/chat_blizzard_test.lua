@@ -2,21 +2,11 @@
 -- Blizzard's input box on the channel view's input line shows only while it
 -- is typed into, not whenever the chat is open (#88); starting and ending to
 -- type are noted for setting where it writes (#94).
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local function Stub() end
 
--- hooksecurefunc on a widget method or a table function: the hook runs after it.
-_G.hooksecurefunc = function(target, name, hook)
-	if type(target) == "string" then
-		return
-	end
-	local original = target[name]
-	target[name] = function(...)
-		original(...)
-		hook(...)
-	end
-end
+_G.hooksecurefunc = fake.HookSecureFunc
 
 local function Widget()
 	local widget = { alpha = 1, mouse = true, wheel = true }
@@ -68,6 +58,8 @@ _G.ChatFrameUtil = {
 		box:SetAlpha(0.35)
 	end,
 }
+-- Opens a whisper in its own window.
+_G.FCF_OpenTemporaryWindow = Stub
 _G.Enum = {
 	EditModeSystem = { ChatFrame = 1 },
 	EditModeChatFrameSetting = { WidthHundreds = 1, WidthTensAndOnes = 2, HeightHundreds = 3, HeightTensAndOnes = 4 },

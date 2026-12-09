@@ -2,16 +2,9 @@
 -- Core/Visibility.lua: ns.ManageShown hides frames by alpha at once and by
 -- Show/Hide once combat (and an optional wait) allows it, and undoes
 -- Blizzard showing them again.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
--- Hooks run after the hooked method, like the client's.
-_G.hooksecurefunc = function(frame, method, hook)
-	local original = frame[method]
-	frame[method] = function(...)
-		original(...)
-		hook(...)
-	end
-end
+_G.hooksecurefunc = fake.HookSecureFunc
 
 local function Frame(protected)
 	local frame = { shown = true, alpha = 1, setShownCalls = 0 }

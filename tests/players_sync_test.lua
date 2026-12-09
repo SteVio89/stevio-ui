@@ -2,7 +2,7 @@
 -- Modules/Players/Players.lua against a fake group: sessions open and close
 -- with the roster, the popup after leaving, sessions left open at logout,
 -- bosses, the roll history's loot and players moved over from the notes.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 local now = 1000
 local party, inGroup = {}, false
@@ -66,7 +66,7 @@ end
 _G.GetRealZoneText = function()
 	return zone
 end
-_G.hooksecurefunc = function() end
+_G.hooksecurefunc = fake.HookSecureFunc
 _G.UnitIsUnit = function(a, b)
 	return a == b
 end

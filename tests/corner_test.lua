@@ -2,16 +2,9 @@
 -- The lower right corner hides and shows as one by key, is remembered across
 -- sessions, stays hidden when Blizzard re-shows the map, and waits for the
 -- end of combat only with the protected mark toolbar (#66).
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
--- Hooks run after the hooked method, like the client's.
-_G.hooksecurefunc = function(frame, method, hook)
-	local original = frame[method]
-	frame[method] = function(...)
-		original(...)
-		hook(...)
-	end
-end
+_G.hooksecurefunc = fake.HookSecureFunc
 
 local function Frame(protected)
 	local frame = { shown = true, alpha = 1 }

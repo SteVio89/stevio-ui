@@ -2,7 +2,7 @@
 -- The roll module's glue (Modules/Rolls/Rolls.lua, #213): what is read from
 -- the loot history, what waits for the chat lockdown to end and what is
 -- saved and passed to the player database, with the game faked.
-local check, loadAddonFile = dofile("tests/helpers.lua")
+local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 -- Secret values are stood in for by tables marked here.
 local secrets = {}
@@ -17,7 +17,7 @@ end
 
 -- The game.
 local now, historyTime, inCombat = 100000, 500, false
-local drops, encounters, hooks, events = {}, {}, {}, {}
+local drops, encounters, events = {}, {}, {}
 local reads = 0
 _G.time = function()
 	return now
@@ -38,9 +38,14 @@ _G.GetInstanceInfo = function()
 	return "Molten Core"
 end
 _G.GameEvent = { UnregisterInternalEvent = function() end }
-_G.hooksecurefunc = function(name, fn)
-	hooks[name] = fn
+_G.hooksecurefunc = fake.HookSecureFunc
+-- Blizzard's functions the module hooks: what reached them.
+local blizzardRolls = {}
+_G.RollOnLoot = function(rollID, rollType)
+	blizzardRolls[#blizzardRolls + 1] = { rollID, rollType }
 end
+_G.ConfirmLootRoll = function() end
+_G.GroupLootContainer_RefreshRolls = function() end
 _G.GetActiveLootRollIDs = function()
 	return {}
 end
@@ -203,24 +208,25 @@ print("drops ok")
 -- combat only.
 blizzardShown = true
 inCombat = true
-hooks.GroupLootContainer_RefreshRolls()
+GroupLootContainer_RefreshRolls()
 check(blizzardClosed == 0, "left open in combat")
 inCombat = false
 events.PLAYER_REGEN_ENABLED()
 check(blizzardClosed == 1, "closed once combat is over")
 events.PLAYER_REGEN_ENABLED()
 check(blizzardClosed == 1, "only once")
-hooks.GroupLootContainer_RefreshRolls()
+GroupLootContainer_RefreshRolls()
 check(blizzardClosed == 1, "nothing opened, nothing to close")
 blizzardShown = true
-hooks.GroupLootContainer_RefreshRolls()
+GroupLootContainer_RefreshRolls()
 check(blizzardClosed == 2, "closed right away out of combat")
 print("blizzard frames ok")
 
 -- Rolls made anywhere reach the cards (#112).
-hooks.RollOnLoot(7, 1)
-hooks.RollOnLoot(secret(8), 2)
+RollOnLoot(7, 1)
+RollOnLoot(secret(8), 2)
 check(#clicked == 1 and clicked[1] == "7=1", "roll passed on, secret ones not")
+check(#blizzardRolls == 2 and blizzardRolls[1][1] == 7, "Blizzard's RollOnLoot still runs")
 print("rolls ok")
 
 print("rolls module tests passed")
