@@ -100,8 +100,9 @@ input line; our own input is gone.
 - The map is square and north up again after a login and after a `/reload`,
   even though the strip experiment (#60) left the saved `rotateMinimap` CVar
   on. Turning "Rotate Minimap" on in Edit Mode is undone and the map stays
-  square. Unverified: the exact name `CVAR_UPDATE` passes for the CVar, and
-  whether 0.2 s after the change is late enough for the mask.
+  square. Unverified: the exact name `CVAR_UPDATE` passes for the CVar. The
+  square mask follows every call of Blizzard's `UpdateMinimapConfig` (hooked)
+  instead of a 0.2 s timer.
 
 ### Minimap mail icon (#95)
 - With unread mail, the mail icon stays at the map's lower right after
@@ -136,8 +137,9 @@ input line; our own input is gone.
 ### Mark toolbar (#52)
 - The toolbar sits on top of the minimap, right aligned (#56); on narrow
   screens, where the map is less wide than the toolbar, it reaches past the
-  map's left edge. Check it doesn't touch the right edge bars or the target
-  auras. Tooltips, including the toolbar's own, open above it.
+  map's left edge. Where it would cover the target's auras (e.g. 1920x1080
+  at UI scale 1.0) it sits above them instead (`Geometry.Corner`). Tooltips,
+  including the toolbar's own, open above it.
 - The chat is back at the top edge. A chat position saved in the options
   panel keeps its old y (30 units lower); reset it there.
 - Left click on a symbol marks the target, again takes the mark off; it also
@@ -479,3 +481,37 @@ Written without a client to test in; everything below needs a check.
   red edge and "Missing" in the tooltip.
 - Using a potion from the bags during combat still works (the covers must
   not taint the bag buttons).
+
+### Layout follows the sizes (#1, #30, #61, #179, #180, #184, review 112)
+- At the shipped sizes the bottom cluster is where it was. The top right
+  changed on purpose: the buff icons end at the same right edge as the debuff
+  icons (12 units further right), the debuffs start 6 units lower (below the
+  second buff row's timers) and the right edge bars and the tracker 20 units
+  lower (below the second debuff row). With 9+ debuffs the second row no
+  longer touches the bars' top buttons.
+- Change `auras.buffs.iconsPerRow` to 8, `reload`: the debuffs, bars and
+  tracker move below four buff rows. Change `actionBars.iconSize` to 100 %:
+  the three bar rows don't overlap, the unit frames, set button and group
+  grid sit beside and above the wider block. A position moved in the
+  settings window stays where it was put.
+- The aura frames' Edit Mode padding is written as 5. Check Edit Mode shows
+  it so.
+- `/console externalDefensivesEnabled 1`, `/reload`: Blizzard's external
+  defensives frame (`/dump ExternalDefensivesFrame`) sits right below the
+  debuffs, filling from the right, and the bars and tracker below it.
+  Unverified whether this client loads and shows it at all.
+
+### Target auras and the minimap corner (review 112)
+- Hover a target buff and an own debuff on the target, also in combat:
+  Blizzard's aura tooltip shows.
+- Change the UI scale (or resize the window) without `/reload`: the map,
+  the mark toolbar, the default tooltip position and the vehicle leave
+  button follow after a moment (after combat if in combat; the Edit Mode
+  layout is saved again, so the UI re-lays itself out once).
+- In combat, press the corner key: the mark toolbar disappears for real (a
+  click where it was does not mark the target), and comes back with the key.
+  Rebind the corner key in the keybindings: the new key works.
+- `/dump QueueStatusButton:GetScale()` after login and after changing the
+  Group Finder size in Edit Mode: 0.8.
+- The clock on the map and in the notch follows Blizzard's clock options
+  (12/24 hours, local/server time) and changes with the minute.

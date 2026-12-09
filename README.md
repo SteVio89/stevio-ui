@@ -98,8 +98,9 @@ until it is needed, and as much as possible can be done from the keyboard.
   unit's tooltip there (`unitFrames` in the tooltip options).
 - **Objective tracker** – hidden at login (`shownOnLogin`), toggled with `-`
   or the badge at the right screen edge, placed below the auras.
-- **Mark toolbar** – shown on top of the minimap, right aligned,
-  with the default tooltip position above it: the eight raid symbols (skull
+- **Mark toolbar** – shown on top of the minimap, right aligned (or higher,
+  above the target's auras, where it would cover them on narrow screens or
+  at a high UI scale), with the default tooltip position above it: the eight raid symbols (skull
   first) and a clear button. Left click puts the symbol on the target or
   takes it off again (the target's symbol has an accent edge, the others are
   muted until hovered and dimmed while there is nothing to mark), left click
