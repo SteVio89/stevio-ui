@@ -64,8 +64,8 @@ input line; our own input is gone.
 - During the lockdown, party/raid/guild lines show with time, name and text in
   the open chat (and in Main), not as "… (readable after the fight)". Switch
   channels and back: they still show; emotes read "Bob waves" in the emote
-  colour, yells in the yell colour. The hidden chat shows no preview line for
-  them, only the badge lights up. If a line shows only its text without
+  colour, yells in the yell colour. The preview lines (chat hidden) still
+  say "… (readable after the fight)". If a line shows only its text without
   time and name, the client refused to join hidden text with ours; tell me.
 - A whisper during the lockdown shows in Main tagged "Whisper"; after the
   fight it moves into the whisper channel (and to the end of Main).

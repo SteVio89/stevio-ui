@@ -84,9 +84,8 @@ function C.Receive(def, key, opts, entry)
 			C.AppendEntry(shownChannel, copy)
 		end
 	end
-	-- Lines whose contents are secret (chat lockdown) only light the badge:
-	-- their placeholder ("… readable after the fight") says nothing.
-	if action == "preview" and shownEntry and not shownEntry.pending and config.preview.enabled then
+	-- Lines whose contents are secret (chat lockdown) only light the badge.
+	if action == "preview" and shownEntry and config.preview.enabled then
 		C.ShowPreview(shownChannel, shownEntry)
 	elseif action == "open" then
 		if show ~= viewed then
