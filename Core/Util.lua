@@ -285,6 +285,26 @@ function ns.PanelColor()
 	return { panel[1], panel[2], panel[3], 0.9 }
 end
 
+-- A dialog window on UIParent named `name`: above other UI, raised on
+-- click, kept on screen, the common panel, and closed by Escape like any
+-- Blizzard panel. `opts.movable` lets it be dragged anywhere on it.
+function ns.CreateWindow(name, opts)
+	local frame = CreateFrame("Frame", name, UIParent)
+	frame:SetFrameStrata("DIALOG")
+	frame:SetToplevel(true)
+	frame:EnableMouse(true)
+	frame:SetClampedToScreen(true)
+	if opts and opts.movable then
+		frame:SetMovable(true)
+		frame:RegisterForDrag("LeftButton")
+		frame:SetScript("OnDragStart", frame.StartMoving)
+		frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+	end
+	ns.CreatePanel(frame, { color = ns.PanelColor() })
+	tinsert(UISpecialFrames, name)
+	return frame
+end
+
 -- `color` defaults to the style's background colour.
 function ns.CreateBackground(frame, color, sublevel)
 	local bg = frame:CreateTexture(nil, "BACKGROUND", nil, sublevel)

@@ -228,20 +228,9 @@ local function DropItem()
 end
 
 local function CreateWindow()
-	frame = CreateFrame("Frame", "StevioUI_Notes", UIParent)
+	frame = ns.CreateWindow("StevioUI_Notes", { movable = true })
 	frame:SetSize(config.window.width, config.window.height)
 	frame:SetPoint("CENTER")
-	frame:SetFrameStrata("DIALOG")
-	frame:SetToplevel(true)
-	frame:EnableMouse(true)
-	frame:SetMovable(true)
-	frame:SetClampedToScreen(true)
-	frame:RegisterForDrag("LeftButton")
-	frame:SetScript("OnDragStart", frame.StartMoving)
-	frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-	ns.CreatePanel(frame, { color = ns.PanelColor() })
-	-- Lets Escape close the window like any Blizzard panel.
-	tinsert(UISpecialFrames, frame:GetName())
 	frame:SetScript("OnShow", Window.Refresh)
 
 	local title = ns.CreateFontString(frame, 14)
