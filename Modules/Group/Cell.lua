@@ -207,6 +207,8 @@ local unitEvents = {
 	end,
 	UNIT_HEAL_PREDICTION = UpdatePrediction,
 	UNIT_ABSORB_AMOUNT_CHANGED = UpdatePrediction,
+	-- Heal absorbs aren't drawn, but the calculator's incoming heals already
+	-- have them taken off, so a change still redraws those.
 	UNIT_HEAL_ABSORB_AMOUNT_CHANGED = UpdatePrediction,
 }
 
