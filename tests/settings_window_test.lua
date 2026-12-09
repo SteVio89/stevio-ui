@@ -391,6 +391,44 @@ check(StevioUIConfig.values["config/group/nameFontSize"] == nil, "override remov
 check(UI.PendingChanges() == 0, "back at the start value")
 print("rows ok")
 
+-- #147: live settings never go on the reload bar, also not through a module
+-- reset, a deviation's reset or an import.
+local function Item(module, metaKey)
+	for _, item in ipairs(UI.Items(Pages.Module(module))) do
+		if item.metaKey == metaKey then
+			return item
+		end
+	end
+end
+local width = Item("news", "news.width")
+check(width and width.meta.live, "news width is live")
+UI.Set(width, width.meta.max)
+check(UI.PendingChanges() == 0 and StevioUIConfig.values["config/news/width"], "live, saved")
+UI.ResetModule(Pages.Module("news"))
+check(StevioUIConfig.values["config/news/width"] == nil, "module reset")
+check(UI.PendingChanges() == 0, "module reset of a live setting: no reload")
+UI.Set(width, width.meta.max)
+UI.ResetPath("config/news/width", width.label)
+check(StevioUIConfig.values["config/news/width"] == nil and UI.PendingChanges() == 0, "path reset: no reload")
+UI.WriteMany({ { path = width.path, value = width.meta.max, label = width.label } })
+check(StevioUIConfig.values["config/news/width"] and UI.PendingChanges() == 0, "import: no reload")
+UI.ResetPath("config/news/width", width.label)
+-- Not live: a module reset of a changed setting waits for a reload.
+local size = Item("group", "group.nameFontSize")
+UI.WriteMany({ { path = size.path, value = 13, label = size.label } })
+check(UI.PendingChanges() == 1, "import of a normal setting waits")
+UI.ResetModule(Pages.Module("group"))
+check(UI.PendingChanges() == 0 and StevioUIConfig.values["config/group/nameFontSize"] == nil, "and back")
+print("live ok")
+
+-- The reload bar's names, cut without breaking a character.
+check(UI.ShortList({ "A", "B" }, 90) == "A · B", "short enough")
+check(UI.ShortList({ "abcdef" }, 4) == "abcd …", "cut")
+check(UI.ShortList({ "abcä" }, 4) == "abc …", "inside ä: dropped whole")
+check(UI.ShortList({ "abäc" }, 4) == "abä …", "after ä: kept")
+check(UI.ShortList({ "a€" }, 3) == "a …", "inside a three-byte character")
+print("short list ok")
+
 -- Positions, switches, lists and colors.
 row = RowOf("layout.group")
 row.control.onChange({ y = 200 })
