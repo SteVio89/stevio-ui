@@ -69,9 +69,10 @@ check(#feed.entries == 3, "capped")
 check(feed.entries[1].link == "item4" and feed.entries[3].link == "item2", "oldest dropped")
 
 -- Merging moves the line to the bottom with the summed count.
-feed:Add({ link = "item2", key = "item2", count = 4 }, 5, true)
+feed:Add({ link = "item2", key = "item2", count = 4 }, 5, true, options.fadeInTime)
 check(#feed.entries == 3 and feed.entries[1].link == "item2", "merged entry is newest")
 check(feed.entries[1].count == 5, "counts add up")
+check(Feed.EntryAlpha(feed.entries[1], 5, options) == 1, "merged line stays fully visible")
 feed:Add({ link = "item2", key = "item2", count = 1 }, 6, false)
 check(feed.entries[1].count == 1 and feed.entries[2].link == "item2", "no merge when disabled")
 
@@ -86,6 +87,12 @@ check(Feed.QualityFromColor("ff0070dd", qualityHex) == 3, "quality from link col
 check(Feed.QualityFromColor("FFA335EE", qualityHex) == 4, "case-insensitive")
 check(Feed.QualityFromColor("ff123456", qualityHex) == nil, "unknown color")
 check(Feed.QualityFromColor(nil, qualityHex) == nil, "no color")
+
+-- A merge while the old line still fades in goes on fading.
+local fading = Feed.New(3)
+fading:Add({ key = "a", count = 1 }, 10)
+fading:Add({ key = "a", count = 1 }, 10.1, true, options.fadeInTime)
+check(fading.entries[1].time == 10, "fade-in goes on")
 
 -- Fading of a whole entry.
 check(Feed.EntryAlpha({ time = 0 }, 8, options) == 1, "line held")

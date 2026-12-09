@@ -104,7 +104,7 @@ local function OnUpdate(_, elapsed)
 end
 
 local function AddEntry(entry)
-	feed:Add(entry, GetTime(), config.mergeRepeats)
+	feed:Add(entry, GetTime(), config.mergeRepeats, config.fadeInTime)
 	-- A merged entry keeps its table but changes its count.
 	for _, row in ipairs(rows) do
 		row.entry = nil
