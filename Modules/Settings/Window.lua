@@ -203,11 +203,8 @@ local function CreateReloadBar()
 	bar.names:SetPoint("LEFT", bar.title, "RIGHT", 12, 0)
 	local now = ns.SettingsControls.Button(bar, T("Reload now", "Jetzt neu laden"), ReloadUI, 26)
 	now:SetPoint("RIGHT", -PAD + 8, 0)
+	-- Stays active after hovering: the kit's button keeps its state.
 	now:SetActive(true)
-	now:SetScript("OnLeave", function(self)
-		self:SetActive(true)
-		GameTooltip_Hide()
-	end)
 	local later = ns.SettingsControls.Button(bar, T("Later", "Später"), function()
 		UI.reloadDismissed = true
 		UpdateReloadBar()
