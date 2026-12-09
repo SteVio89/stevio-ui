@@ -84,12 +84,6 @@ Help.COMMANDS = {
 		"Shows stevio-ui's errors, also those of earlier sessions.",
 		"Zeigt die Fehler von stevio-ui, auch aus früheren Sitzungen.",
 	},
-	{
-		"chat",
-		"",
-		"Lists the chat channels and how many lines they hold.",
-		"Listet die Chatkanäle und wie viele Zeilen sie haben.",
-	},
 }
 
 -- "/sui test 5|10|25|40" and the explanation in the client's language.
