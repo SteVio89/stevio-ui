@@ -250,4 +250,5 @@ function ActionBars:OnEnable()
 
 	ns.CreateMenubar(config)
 	ns.CreateActionSetSwitcher()
+	ns.KeepPushedSpellsOffBars()
 end

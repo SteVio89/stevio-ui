@@ -69,6 +69,9 @@ until it is needed, and as much as possible can be done from the keyboard.
   placed via a dedicated Edit Mode layout named `stevio-ui`.
   Two columns of 12 buttons on the right screen edge (bars 4 and 5, no
   keybindings) hold emotes, consumables and the like.
+  Learning a spell or switching spec no longer drops spells into free slots
+  (the profile sets `AutoPushSpellToActionBar` to 0, "Add new spells to bars"
+  on the game page; a spell the client still pushes is taken off again).
 - **Action sets** – switchable sets of actions for the same bars, e.g.
   "Leveling" and "Healing" (`sets` in the action bar options). The button left
   of the bars (left click: next set, right click: previous set; or
