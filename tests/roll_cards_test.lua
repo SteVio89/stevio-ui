@@ -73,6 +73,47 @@ check(card.choice == RollType.Greed, "no choice there leaves it")
 Cards.UpdateDrop("9:1", { link = card.link, pending = false })
 check(card.choice == RollType.Greed and card.fadeAt == 115, "decided: fades later")
 
+-- The game ends every roll on a loading screen and offers the open ones
+-- again afterwards: an unanswered card opens again with the time left (#115).
+card = Cards.Open(6, 60)
+Cards.Ended(6)
+check(card.choice == RollType.Pass, "ended on the loading screen")
+check(Cards.Open(6, 60, 40) == card, "the same card")
+check(card.choice == nil and card.started == 80 and card.duration == 60, "open again with the time left")
+Cards.Ended(6)
+card.fadeAt = 200
+card.dropKey = "9:6"
+Cards.UpdateDrop("9:6", { link = card.link, pending = true, mine = { state = State.Pass } })
+Cards.Open(6, 60, 30)
+check(card.choice == nil and card.fadeAt == nil, "a pass in the loot history may be the game's")
+-- A choice the player made stays.
+Cards.Clicked(6, RollType.Greed)
+Cards.Ended(6)
+Cards.Open(6, 60, 20)
+check(card.choice == RollType.Greed, "rolled: stays answered")
+bindOnPickUp[7] = true
+card = Cards.Open(7, 60)
+Cards.Clicked(7, RollType.Need)
+Cards.Asked(7)
+Cards.Ended(7)
+Cards.Open(7, 60, 30)
+check(card.choice == nil and card.asked == nil, "asked but never confirmed: open again")
+Cards.Clicked(7, RollType.Need)
+Cards.Asked(7)
+Cards.Confirmed(7, RollType.Need)
+Cards.Open(7, 60, 20)
+check(card.choice == RollType.Need, "confirmed: stays answered")
+card = Cards.Open(8, 60)
+card.dropKey = "9:8"
+Cards.Ended(8)
+Cards.UpdateDrop("9:8", { link = card.link, pending = true, mine = { state = State.Greed } })
+Cards.Open(8, 60, 30)
+check(card.choice == RollType.Greed, "chosen in the loot history: stays answered")
+-- Still open: left as it is.
+card = Cards.Open(9, 60)
+Cards.Open(9, 60, 10)
+check(card.choice == nil and card.started == 100, "an open card keeps its timer")
+
 -- Unknown rolls are ignored.
 Cards.Clicked(99, RollType.Need)
 Cards.Confirmed(99, RollType.Need)
