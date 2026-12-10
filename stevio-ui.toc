@@ -37,6 +37,7 @@ Modules\ActionBars\ActionBars.lua
 Modules\ActionBars\Menubar.lua
 Modules\ActionBars\Sets.lua
 Modules\ActionBars\SetSwitcher.lua
+Modules\ActionBars\AutoPush.lua
 
 Modules\Group\Config.lua
 Modules\Group\Grid.lua

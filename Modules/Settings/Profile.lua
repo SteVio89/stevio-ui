@@ -161,6 +161,10 @@ ns.config.settings.profile = {
 	},
 
 	cvars = {
+		-- Learning a spell or switching spec doesn't put spells into free action
+		-- slots, which filled the bars with copies of spells already on them
+		-- (Modules/ActionBars/AutoPush.lua undoes any push the client still makes).
+		AutoPushSpellToActionBar = "0",
 		OutlineEngineMode = "1",
 		RAIDOutlineEngineMode = "1",
 		RAIDSSAO = "2",

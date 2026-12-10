@@ -389,6 +389,13 @@ Info.CVARS = {
 		"Health bars above enemies.",
 		"Lebensbalken über Gegnern."
 	),
+	AutoPushSpellToActionBar = Switch(
+		"game",
+		"Add new spells to bars",
+		"Neue Zauber auf Leisten legen",
+		"Puts newly learned spells, and those of a spec you switch to, into free action slots, even when they are already on a bar.",
+		"Legt neu erlernte Zauber und die einer gewechselten Spezialisierung in freie Aktionsplätze, auch wenn sie schon auf einer Leiste liegen."
+	),
 	lockActionBars = Switch(
 		"game",
 		"Lock action bars",
