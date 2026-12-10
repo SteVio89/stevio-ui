@@ -138,6 +138,41 @@ function Items.PickUp(entry)
 	end
 end
 
+-- Whether the set item takes both hands in the main hand (#113).
+function Items.TwoHanded(item)
+	local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(item.link)
+	return ns.WardrobeSlots.TwoHanded(equipLoc, classID, subclassID)
+end
+
+-- A carried bag (the backpack or an equipped bag, not the reagent bag) with
+-- a free slot that takes any item, or nil when they are full.
+function Items.FreeBag()
+	for bag = 0, NUM_BAG_SLOTS or 4 do
+		local free, family = C_Container.GetContainerNumFreeSlots(bag)
+		if free and free > 0 and family == 0 then
+			return bag
+		end
+	end
+	return nil
+end
+
+-- Moves what is worn in the slot (`id`) into the bag from Items.FreeBag.
+function Items.Unequip(id, bag)
+	ClearCursor()
+	PickupInventoryItem(id)
+	if not CursorHasItem() then
+		return
+	end
+	if bag == 0 then
+		PutItemInBackpack()
+	else
+		PutItemInBag(C_Container.ContainerIDToInventoryID(bag))
+	end
+	if CursorHasItem() then
+		ClearCursor()
+	end
+end
+
 -- What is worn in the set slots now, as set items (slot name -> { guid, link }).
 function Items.Worn()
 	local items = {}

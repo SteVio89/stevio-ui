@@ -84,6 +84,26 @@ check(
 )
 print("pass ok")
 
+-- A two-hander empties the off hand first (#113), unless the set holds an
+-- off hand of its own (Titan's Grip) or the main hand is already worn.
+local twoHanders = { greatsword = true }
+local function TwoHanded(item)
+	return twoHanders[item.guid] == true
+end
+places.greatsword = { "bags" }
+places.dagger = { "worn", "MAINHANDSLOT" }
+local twoHand = { MAINHANDSLOT = I("greatsword") }
+check(Plan.ClearsOffHand(twoHand, Plan.Moves(twoHand, Where), TwoHanded), "two-hander clears the off hand")
+local grip = { MAINHANDSLOT = I("greatsword"), SECONDARYHANDSLOT = I("shield") }
+check(not Plan.ClearsOffHand(grip, Plan.Moves(grip, Where), TwoHanded), "set with its own off hand")
+local oneHand = { MAINHANDSLOT = I("staff") }
+check(not Plan.ClearsOffHand(oneHand, Plan.Moves(oneHand, Where), TwoHanded), "one-hander keeps the off hand")
+local wornMain = { MAINHANDSLOT = I("dagger") }
+twoHanders.dagger = true
+check(not Plan.ClearsOffHand(wornMain, Plan.Moves(wornMain, Where), TwoHanded), "main hand already worn")
+check(not Plan.ClearsOffHand({ HEADSLOT = I("helm") }, {}, TwoHanded), "no main hand")
+print("off hand ok")
+
 -- IsWorn.
 check(Plan.IsWorn({ HEADSLOT = I("helm"), FINGER1SLOT = I("ringA") }, Where), "worn set")
 check(not Plan.IsWorn(heal, Where), "not worn")

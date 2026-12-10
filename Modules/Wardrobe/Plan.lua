@@ -43,6 +43,22 @@ function Plan.Moves(items, where)
 	return moves, unreachable
 end
 
+-- Whether the off hand must be emptied before `moves` are made (#113): the
+-- set puts a two-handed item (`twoHanded(item)`) into the main hand and
+-- holds nothing for the off hand, so an off hand worn from the last set has
+-- to go too, not stay on or keep the game from taking the two-hander.
+function Plan.ClearsOffHand(items, moves, twoHanded)
+	if items.SECONDARYHANDSLOT or not items.MAINHANDSLOT then
+		return false
+	end
+	for _, move in ipairs(moves) do
+		if move.slot == "MAINHANDSLOT" then
+			return twoHanded(items.MAINHANDSLOT) == true
+		end
+	end
+	return false
+end
+
 -- The `moves` to make in one pass (#104). An item that binds when put on
 -- (`binds(guid)`) makes the game ask first, and taking the next item onto
 -- the cursor would drop that question: so every other move comes first and

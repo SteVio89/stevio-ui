@@ -61,4 +61,14 @@ check(Slots.Pick("INVTYPE_TRINKET", nil, opts, IsFree) == "TRINKET0SLOT", "first
 check(Slots.Pick("INVTYPE_BAG", "HEADSLOT", opts, IsFree) == nil, "fits nowhere")
 print("pick ok")
 
+-- Two-handed in the main hand (#113): two-handers, bows, guns and
+-- crossbows, but no wands or one-handers.
+check(Slots.TwoHanded("INVTYPE_2HWEAPON", 2, 1), "two-hander")
+check(Slots.TwoHanded("INVTYPE_RANGED", 2, 2), "bow")
+check(Slots.TwoHanded("INVTYPE_RANGEDRIGHT", 2, 3), "gun")
+check(not Slots.TwoHanded("INVTYPE_RANGEDRIGHT", 2, 19), "wand")
+check(not Slots.TwoHanded("INVTYPE_WEAPON", 2, 7), "one-hander")
+check(not Slots.TwoHanded(nil), "unknown item")
+print("two-handed ok")
+
 print("wardrobe slots tests passed")

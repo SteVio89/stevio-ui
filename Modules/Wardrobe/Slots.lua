@@ -66,6 +66,23 @@ local TARGETS = {
 	INVTYPE_RELIC = { RANGED },
 }
 
+-- Item class and subclass of wands (Enum.ItemClass.Weapon,
+-- Enum.ItemWeaponSubclass.Wand): the one ranged weapon held in one hand.
+local WEAPON, WAND = 2, 19
+
+-- Whether an item (C_Item.GetItemInfoInstant's equip location, class and
+-- subclass) takes both hands when worn in the main hand: two-handers, bows,
+-- guns and crossbows, but not wands (#113).
+function Slots.TwoHanded(equipLoc, classID, subclassID)
+	if equipLoc == "INVTYPE_2HWEAPON" or equipLoc == "INVTYPE_RANGED" then
+		return true
+	end
+	if equipLoc == "INVTYPE_RANGEDRIGHT" then
+		return not (classID == WEAPON and subclassID == WAND)
+	end
+	return false
+end
+
 -- The slots of `columns` the client knows, as { name, id, texture } lists
 -- per column plus a by-name lookup. `probe(name)` returns the slot's id
 -- and empty-slot texture, or nil for a slot the client doesn't have.
