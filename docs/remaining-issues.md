@@ -276,7 +276,9 @@ input line; our own input is gone.
   dialog); the card stays open until you click Okay there and shrinks then;
   after Cancel it stays open and you can choose again (#112). With a roll
   open, `/reload` or zone (loading screen): only our card shows, not
-  Blizzard's popup next to it (#111).
+  Blizzard's popup next to it (#111). A roll you haven't answered yet can
+  still be rolled on after the `/reload` or loading screen: its card is open
+  with the time left, not a dimmed "passed" card or no card at all (#115).
 - Need/Greed/Transmog/Pass on the card really roll; greyed-out buttons show
   the reason on hover. Transmog replaces Greed for items that allow it.
 - The answered card fills in the rolls and winner; it matches the right

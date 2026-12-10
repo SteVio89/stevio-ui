@@ -469,8 +469,10 @@ end
 -- reload): `duration` and `timeLeft` in seconds. With `answerElsewhere` the
 -- card waits hidden until the player answered in Blizzard's popup.
 function Cards.Open(rollID, duration, timeLeft, answerElsewhere)
-	if Cards.Find(rollID) then
-		return
+	local old = Cards.Find(rollID)
+	if old then
+		Cards.Reopen(old, duration, timeLeft)
+		return old
 	end
 	local texture, name, count, quality, bindOnPickUp, canNeed, canGreed, _, reasonNeed, reasonGreed, _, _, canTransmog =
 		GetLootRollItemInfo(rollID)
@@ -501,6 +503,29 @@ function Cards.Open(rollID, duration, timeLeft, answerElsewhere)
 	return card
 end
 
+-- Whether the player made a choice on the card's roll: rolled (and, where
+-- the game asked, confirmed it) or answered in the loot history. A choice
+-- the game made (CANCEL_LOOT_ROLL or CANCEL_ALL_LOOT_ROLLS without a roll)
+-- doesn't count.
+function Cards.Rolled(card)
+	return card.confirmed or (card.clicked ~= nil and not card.asked) or card.answered or false
+end
+
+-- A roll the game still offers (after a /reload or a loading screen) whose
+-- card was already ended as passed without the player choosing: the game
+-- ends every roll on the loading screen (CANCEL_ALL_LOOT_ROLLS) and offers
+-- the open ones again afterwards (#115). The card opens again with the time
+-- that is left.
+function Cards.Reopen(card, duration, timeLeft)
+	if card.preview or not card.choice or Cards.Rolled(card) then
+		return
+	end
+	card.choice, card.fadeAt, card.clicked, card.asked = nil, nil, nil, nil
+	card.duration = duration
+	card.started = GetTime() - (duration - (timeLeft or duration))
+	Cards.Layout()
+end
+
 -- A roll was made on `rollID` (RollOnLoot from our card or Blizzard's
 -- popup): the choice shown once the roll ends, while the loot history
 -- hasn't told yet.
@@ -522,6 +547,9 @@ end
 -- A roll was confirmed in Blizzard's dialog (ConfirmLootRoll).
 function Cards.Confirmed(rollID, rollType)
 	local card = Cards.Find(rollID)
+	if card then
+		card.confirmed = true
+	end
 	if card and not card.choice then
 		card.choice = rollType
 		Cards.Layout()
@@ -561,6 +589,8 @@ function Cards.UpdateDrop(dropKey, summary)
 	local mine = summary.mine and Logic.RollTypeOfState(summary.mine.state)
 	if mine then
 		card.choice = mine
+		-- A pass there may be the game's, when the roll ended unanswered.
+		card.answered = card.answered or mine ~= RollType.Pass
 	end
 	if not summary.pending and not card.fadeAt then
 		card.fadeAt = GetTime() + config.holdAfterWinner
