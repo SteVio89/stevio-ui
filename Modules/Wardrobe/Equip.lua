@@ -135,17 +135,43 @@ function Equip.Install()
 	end
 end
 
+-- Empties the off hand for a two-hander (#113); returns whether the main
+-- hand has to wait for the next pass (the off hand is still worn or locked).
+-- No room in the bags is remembered in `run` for Finish.
+local function ClearOffHand(run)
+	local off = Equip.slots.byName.SECONDARYHANDSLOT
+	if not off or not GetInventoryItemID("player", off.id) then
+		return false
+	end
+	if IsInventoryItemLocked(off.id) then
+		return true
+	end
+	local bag = Items.FreeBag()
+	if not bag then
+		run.noRoom = true
+		return true
+	end
+	run.noRoom = nil
+	Items.Unequip(off.id, bag)
+	return true
+end
+
 -- One round of swaps; returns how many were still needed, what can't be
 -- reached, and the move the game asks about before binding its item (the
 -- pass stops there: putting another item on the cursor would drop the
 -- question).
-local function Pass(set, declined)
+local function Pass(set, run)
 	Items.Scan()
 	local moves, unreachable = Plan.Moves(set.items, Items.Where)
-	moves = Plan.Pass(moves, Items.Binds, declined)
+	moves = Plan.Pass(moves, Items.Binds, run.declined)
+	local waitMain = Plan.ClearsOffHand(set.items, moves, Items.TwoHanded) and ClearOffHand(run)
 	for _, move in ipairs(moves) do
 		local entry = Items.Location(move.guid)
 		local target = Equip.slots.byName[move.slot]
+		if waitMain and move.slot == "MAINHANDSLOT" then
+			-- The off hand goes first; the two-hander follows next pass.
+			entry = nil
+		end
 		if entry and target and not Items.IsLocked(entry) and not IsInventoryItemLocked(target.id) then
 			Items.PickUp(entry)
 			if CursorHasItem() then
@@ -154,8 +180,7 @@ local function Pass(set, declined)
 			if move.binds or BindDialogShown() then
 				return #moves, unreachable, move
 			end
-			-- Refused (e.g. a two-hander with the off hand's item unable to
-			-- go into full bags): put it back.
+			-- Refused (e.g. too low a level): put it back.
 			if CursorHasItem() then
 				ClearCursor()
 			end
@@ -164,7 +189,8 @@ local function Pass(set, declined)
 	return #moves, unreachable, nil
 end
 
-local function Finish(set, pending, unreachable, refused)
+local function Finish(set, pending, unreachable, run)
+	local refused = run.refused
 	Items.Scan()
 	local notes = {}
 	if #unreachable.bank > 0 then
@@ -182,6 +208,11 @@ local function Finish(set, pending, unreachable, refused)
 	if #left > 0 then
 		notes[#notes + 1] =
 			T("not bound, so not put on: %s", "nicht gebunden, daher nicht angelegt: %s"):format(SlotNames(left))
+	end
+	if run.noRoom then
+		notes[#notes + 1] = T("no room in the bags for: %s", "kein Platz in den Taschen für: %s"):format(
+			SlotNames({ "SECONDARYHANDSLOT" })
+		)
 	end
 	if pending > 0 then
 		notes[#notes + 1] = T("not everything could be put on", "nicht alles ließ sich anlegen")
@@ -243,11 +274,11 @@ function Equip.PutOn(index)
 				running = nil
 				Items.Scan()
 				local moves, unreachable = Plan.Moves(set.items, Items.Where)
-				Finish(set, #Plan.Pass(moves, Items.Binds, run.declined), unreachable, run.refused)
+				Finish(set, #Plan.Pass(moves, Items.Binds, run.declined), unreachable, run)
 				return
 			end
 		end
-		local pending, unreachable, asking = Pass(set, run.declined)
+		local pending, unreachable, asking = Pass(set, run)
 		local action = Plan.AfterPass(run, pending, asking, MAX_PASSES)
 		if action == "ask" then
 			-- One question per pass, however many unbound items the set has.
@@ -255,7 +286,7 @@ function Equip.PutOn(index)
 			C_Timer.After(PASS_DELAY, Step)
 		elseif action == "finish" then
 			running = nil
-			Finish(set, pending, unreachable, run.refused)
+			Finish(set, pending, unreachable, run)
 		else
 			C_Timer.After(PASS_DELAY, Step)
 		end

@@ -559,10 +559,16 @@ Written without a client to test in; everything below needs a check.
   client.
 - The keybinding "Wardrobe: put on next set" switches between two sets, also
   when one of them has an item in the bank or missing (#125).
-- An item the game refuses without a dialog (e.g. a two-hander while main
-  and off hand are worn and the bags are full): "Put on" gives up after a
-  few tries and says "not everything could be put on", instead of trying
-  every 0.3 s (#124).
+- An item the game refuses without a dialog (e.g. too low a level): "Put
+  on" gives up after a few tries and says "not everything could be put on",
+  instead of trying every 0.3 s (#124).
+- From a set with one-hander and off hand to a set with a two-hander (or a
+  bow or gun) and no off hand (#113): the off hand goes into the bags first,
+  then the two-hander replaces the one-hander, so both slots of the old set
+  end up empty of its items. A wand keeps the off hand. With the bags full,
+  the chat adds "no room in the bags for: Off Hand" and nothing in the hands
+  changes. A set holding a two-hander and an off hand (Titan's Grip) keeps
+  the off hand.
 - In the bags, set items show a dim cover with the initials ("HT" for an item
   in Heal and Tank); hovering shows the item and its tooltip line
   "Wardrobe: Heal, Tank". Also in the bank tabs and the warband bank.
