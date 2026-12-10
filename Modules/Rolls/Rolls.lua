@@ -175,12 +175,18 @@ local function OnCancelAll()
 	end
 end
 
--- Rolls still open after a /reload get their card again.
+-- Rolls still open after a /reload or a loading screen get their card
+-- again, also one the game ended on the loading screen (#115). Checked when
+-- the module is enabled and after every loading screen (and the one of a
+-- /reload): only then does the game list the open rolls again, when
+-- Blizzard opens its own frames for them too.
 local function OpenActiveRolls()
 	for _, rollID in ipairs(GetActiveLootRollIDs()) do
 		local duration = C_Loot.GetLootRollDuration(rollID)
 		local timeLeft = GetLootRollTimeLeft(rollID)
-		if not issecretvalue(duration) and not issecretvalue(timeLeft) and duration and timeLeft then
+		if not issecretvalue(duration) and not issecretvalue(timeLeft) and timeLeft and timeLeft > 0 then
+			-- Without a duration the timer counts down from what is left.
+			duration = math.max(duration or 0, timeLeft)
 			Cards.Open(rollID, duration / 1000, timeLeft / 1000, not config.replaceBlizzardRolls)
 		end
 	end
@@ -289,6 +295,7 @@ function Rolls:OnEnable()
 	ns.RegisterEvent("CANCEL_ALL_LOOT_ROLLS", OnCancelAll)
 	ns.RegisterEvent("LOOT_HISTORY_UPDATE_DROP", OnDrop)
 	ns.OnRestrictionsChanged(ReadPending)
+	ns.RegisterEvent("PLAYER_ENTERING_WORLD", OpenActiveRolls)
 	OpenActiveRolls()
 end
 

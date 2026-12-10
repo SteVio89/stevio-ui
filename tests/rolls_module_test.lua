@@ -38,9 +38,22 @@ _G.RollOnLoot = function(rollID, rollType)
 end
 _G.ConfirmLootRoll = function() end
 _G.GroupLootContainer_RefreshRolls = function() end
+local activeRolls = {}
 _G.GetActiveLootRollIDs = function()
-	return {}
+	local ids = {}
+	for rollID in pairs(activeRolls) do
+		ids[#ids + 1] = rollID
+	end
+	return ids
 end
+_G.GetLootRollTimeLeft = function(rollID)
+	return activeRolls[rollID]
+end
+_G.C_Loot = {
+	GetLootRollDuration = function()
+		return 60000
+	end,
+}
 _G.InCombatLockdown = function()
 	return inCombat
 end
@@ -78,8 +91,11 @@ end
 ns.PlayersRecordLoot = function(record)
 	recorded[#recorded + 1] = record
 end
-local clicked = {}
+local clicked, opened = {}, {}
 ns.RollCards = {
+	Open = function(rollID, duration, timeLeft)
+		opened[#opened + 1] = ("%d:%d:%d"):format(rollID, duration, timeLeft)
+	end,
 	Setup = function() end,
 	Shown = function() end,
 	UpdateDrop = function(dropKey, summary)
@@ -225,5 +241,11 @@ RollOnLoot(secret(8), 2)
 check(#clicked == 1 and clicked[1] == "7=1", "roll passed on, secret ones not")
 check(#blizzardRolls == 2 and blizzardRolls[1][1] == 7, "Blizzard's RollOnLoot still runs")
 print("rolls ok")
+
+-- Rolls the game still offers after a loading screen get their card (#115).
+activeRolls = { [9] = 30000, [10] = 0 }
+events.PLAYER_ENTERING_WORLD()
+check(#opened == 1 and opened[1] == "9:60:30", "open roll offered again: " .. table.concat(opened, ","))
+print("active rolls ok")
 
 print("rolls module tests passed")
