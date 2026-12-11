@@ -14,8 +14,11 @@ way.
 
 > **stevio-ui never changes your game settings.** It writes no CVars, no saved
 > keybindings and no Edit Mode layout: what you set up with Blizzard's tools
-> stays as it is. The one exception is `AutoPushSpellToActionBar` (see No
-> auto-push), which the game offers no option for. Its own keys (`,` `.` `-` and the arrow keys) are override
+> stays as it is. The exceptions are `AutoPushSpellToActionBar` (see No
+> auto-push), which the game offers no option for, and the part
+> `stevio-ui-layout` (see Layout), which writes its own Edit Mode layout and
+> switches Cooldown Manager profiles: turn that part off and your layouts are
+> as you left them. Its own keys (`,` `.` `-` and the arrow keys) are override
 > bindings that last only while the addon runs, and Blizzard's frames stay
 > where Edit Mode puts them. `tests/no_settings_writes_test.lua` fails if code
 > that writes any of these comes back.
@@ -36,6 +39,7 @@ game's AddOns list.
 | `stevio-ui-wardrobe` | Wardrobe |
 | `stevio-ui-healing` | Keyboard healing |
 | `stevio-ui-tweaks` | Mailbox, quest rewards, group finder, no auto-push |
+| `stevio-ui-layout` | Edit Mode layout from code, Cooldown Manager profile per talent group |
 
 ## Features
 
@@ -218,6 +222,20 @@ game's AddOns list.
   sold auctions (`auctionSold`); a sold auction stays 60 seconds
   (`auctionSoldDuration`). While the notch island is open or roll cards show
   it hides, and that time doesn't count. `/sui news` shows two sample items.
+- **Layout** (`stevio-ui-layout`) – Edit Mode has no grow direction: a frame
+  grows from wherever Edit Mode happened to anchor it. So this part writes a
+  character layout "stevio-ui" from the code config (`layout.systems`) at
+  every login and after a talent-group switch, and makes it the active
+  layout; the code always wins, changes made to it in Edit Mode are
+  overwritten. Your own layouts are never changed, and a backup of them is
+  saved first (`StevioUILayoutBackup`). While `layout.systems` is empty
+  nothing is written: `/sui layout dump` saves your current layout for the
+  import (docs/layout-design.md).
+- **Cooldown Manager profile per talent group** (`stevio-ui-layout`) – Forever
+  has one specialization per class, so Blizzard never switches the Cooldown
+  Manager profile between the two talent groups. Under Blizzard's Cooldown
+  Manager window you pick a profile for each group; switching groups (out of
+  combat) switches to it.
 - **Mailbox** – a line at the top of the inbox with the gold in all letters
   together ("Gold in 3 letters: 12g 50s"); with more letters than the client
   loads at once (50), it says the sum covers only those. Clicking the line
@@ -305,6 +323,7 @@ in Blizzard's keybinding menu under AddOns, in a section per part, for other key
 | `/sui wardrobe [set]` | List the wardrobe's sets, or put that set on |
 | `/sui errors` | Show stevio-ui's logged Lua errors, kept across sessions (`/sui errors clear` empties the log) |
 | `/sui diag` | Read-only snapshot of the action bars, the frames they hang off and their Edit Mode state, taken now, when Edit Mode next opens and at the next login, written to the SavedVariables after `/reload` (do it twice to include the login snapshots) (`/sui diag clear` removes it) |
+| `/sui layout` | Whether the stevio-ui Edit Mode layout is active (`/sui layout dump` saves the active layout, where every Edit Mode element is, and the Cooldown Manager profiles to the SavedVariables after `/reload`, one snapshot per class and talent group) |
 | `/sui loot` | Preview the loot ticker with a few items from your bags |
 | `/sui news` | Show two sample items in the news band |
 | `/sui rolls` | Preview two roll cards (with an item from your bags) |
