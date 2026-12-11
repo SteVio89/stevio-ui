@@ -1,5 +1,15 @@
 local _, ns = ...
 
+-- The addon's keys, bound for the session only (Core/Keys.lua); "" for none.
+ns.config.keys = {
+	-- Shows and hides the chat, and the damage meter with it.
+	chat = ",",
+	-- Switches between the minimap, the zone map and neither.
+	map = ".",
+	-- Shows and hides the objective tracker.
+	tracker = "-",
+}
+
 ns.config.style = {
 	texture = "Interface\\Buttons\\WHITE8X8",
 	font = STANDARD_TEXT_FONT,

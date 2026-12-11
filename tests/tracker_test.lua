@@ -32,9 +32,12 @@ end
 
 local combat = fake.Combat()
 _G.InCombatLockdown = combat.InCombatLockdown
-local module
+local module, boundKey
 local ns = {
-	config = { tracker = { shownOnLogin = false } },
+	config = { tracker = { shownOnLogin = false }, keys = { tracker = "-" } },
+	BindSessionKey = function(key, command)
+		boundKey = key .. "=" .. command
+	end,
 	RegisterModule = function(_, table)
 		module = table
 		return table
@@ -51,6 +54,7 @@ check(tracker.shown and tracker.alpha == 1, "toggle before enabling does nothing
 -- Enabled hidden: invisible at once; in Blizzard's default position only that.
 module:OnEnable()
 check(tracker.alpha == 0 and tracker.shown, "in the default position only invisible")
+check(boundKey == "-=STEVIOUI_TOGGLE_TRACKER", "its key bound for the session")
 ns.ToggleTracker()
 check(tracker.alpha == 1 and tracker.shown, "toggled on")
 ns.ToggleTracker()

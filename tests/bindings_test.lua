@@ -26,7 +26,7 @@ for attributes, body in xml:gmatch("<Binding ([^>]*)>(.-)</Binding>") do
 		headers = headers + 1
 	end
 	check(attributes:find('category="ADDONS"', 1, true), name .. " is listed under AddOns")
-	check(names:find("BINDING_NAME_" .. name .. " = ", 1, true), name .. " is named in Core/Bindings.lua")
+	check(names:find("BINDING_NAME_" .. name .. "%s*="), name .. " is named in Core/Bindings.lua")
 	check(luacheckrc:find('"BINDING_NAME_' .. name .. '"', 1, true), name .. " is allowed in .luacheckrc")
 	local fn = body:match("StevioUI%.([%w_]+)%(%)")
 	check(fn, name .. " calls a StevioUI function")
@@ -37,7 +37,7 @@ check(headers == 1, "only the first binding opens the header")
 check(names:find("BINDING_HEADER_STEVIOUI = ", 1, true), "header named")
 
 -- Names in Core/Bindings.lua without a binding would show up empty.
-for name in names:gmatch("BINDING_NAME_([%w_]+) = ") do
+for name in names:gmatch("BINDING_NAME_([%w_]+)%s*=") do
 	check(bindings[name], "BINDING_NAME_" .. name .. " has a binding in Bindings.xml")
 end
 

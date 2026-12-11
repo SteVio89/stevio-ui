@@ -1,0 +1,161 @@
+local _, ns = ...
+
+local Maps = ns.RegisterModule("maps", {})
+
+-- The map key switches between three states, kept across sessions:
+-- "minimap" (Blizzard's minimap cluster where Edit Mode puts it), "zone"
+-- (Blizzard's zone map, ZoneMap.lua) and "none". The mark toolbar sits on
+-- the shown map and hides with "none". Shift-M (Blizzard's zone map key)
+-- switches to the zone map and back to the minimap.
+local STATES = { "minimap", "zone", "none" }
+
+-- The state after `state` (skipping the zone map when there is none).
+function Maps.Next(state, hasZone)
+	local nextState = state == "minimap" and "zone" or state == "zone" and "none" or "minimap"
+	if nextState == "zone" and not hasZone then
+		return "none"
+	end
+	return nextState
+end
+
+local BUTTON_NAME = "StevioUI_MapToggle"
+
+-- The mark toolbar holds secure buttons, so addon code can't hide it in
+-- combat, and at alpha 0 its buttons would still take clicks. The map key
+-- therefore clicks a secure button whose snippet moves to the next state and
+-- hides or shows the toolbar, in combat too; the rest follows in its OnClick.
+local SNIPPET = [=[
+	local state = self:GetAttribute("mapState")
+	local hasZone = self:GetAttribute("hasZone")
+	local nextState = "minimap"
+	if state == "minimap" then
+		nextState = hasZone and "zone" or "none"
+	elseif state == "zone" then
+		nextState = "none"
+	end
+	self:SetAttribute("mapState", nextState)
+	local bar = self:GetFrameRef("markBar")
+	if bar then
+		if nextState == "none" then
+			bar:Hide()
+		else
+			bar:Show()
+		end
+	end
+]=]
+
+local state = "minimap"
+local minimap, marks, zoneMap, markBar, button
+local applying = false
+
+-- The mark toolbar on the top edge of the shown map. It holds secure
+-- buttons, so it moves out of combat.
+local function PlaceMarks()
+	if not markBar then
+		return
+	end
+	local anchor = state == "zone" and zoneMap or MinimapCluster
+	ns.SetPoint(markBar, ns.layout.marks, anchor)
+end
+
+local function SyncButton()
+	if button then
+		button:SetAttribute("mapState", state)
+	end
+end
+
+local function Apply(newState)
+	state = newState
+	StevioUIState.mapState = state ~= "minimap" and state or nil
+	minimap:SetHidden(state ~= "minimap")
+	if zoneMap then
+		applying = true
+		zoneMap:SetShown(state == "zone")
+		applying = false
+	end
+	if marks then
+		marks:SetHidden(state == "none")
+	end
+	ns.RunAfterCombat(PlaceMarks)
+	ns.RunAfterCombat(SyncButton)
+end
+
+-- Bound to a key even before the module is enabled; then there is nothing to
+-- switch. With the module the map key normally clicks the secure button
+-- instead; this path remains for a key bound in Blizzard's menu.
+function ns.ToggleMap()
+	if not minimap then
+		return
+	end
+	Apply(Maps.Next(state, zoneMap ~= nil))
+end
+
+local function CreateButton()
+	button = CreateFrame("Button", BUTTON_NAME, UIParent, "SecureHandlerClickTemplate")
+	if markBar then
+		button:SetFrameRef("markBar", markBar)
+	end
+	button:SetAttribute("hasZone", zoneMap ~= nil)
+	button:SetAttribute("_onclick", SNIPPET)
+	button:SetAttribute("mapState", state)
+	-- After the snippet: the frames that may change in combat, and the saved state.
+	button:HookScript("OnClick", function(self)
+		Apply(self:GetAttribute("mapState"))
+	end)
+	ns.BindSessionKeyClick(ns.config.keys.map, BUTTON_NAME)
+end
+
+-- Blizzard shows its zone map on its own after a loading screen when Shift-M
+-- left it open (a CVar of Blizzard's): hidden again unless it is the shown
+-- map. A frame later, so Shift-M itself (hooked below) has switched first.
+local function OnZoneMapShown()
+	if applying then
+		return
+	end
+	C_Timer.After(0, function()
+		if state ~= "zone" and zoneMap:IsShown() then
+			applying = true
+			zoneMap:Hide()
+			applying = false
+		end
+	end)
+end
+
+local function IsState(value)
+	for _, known in ipairs(STATES) do
+		if value == known then
+			return true
+		end
+	end
+	return false
+end
+
+function Maps:OnEnable()
+	-- The minimap's cluster isn't protected; the toolbar's secure buttons are.
+	minimap = ns.ManageShown({ MinimapCluster }, { immediate = true })
+	markBar = _G.StevioUI_MarkBar
+	if markBar then
+		marks = ns.ManageShown({ markBar })
+	end
+	zoneMap = ns.ZoneMap.Load()
+	if zoneMap then
+		zoneMap:HookScript("OnShow", OnZoneMapShown)
+		if ToggleBattlefieldMap then
+			hooksecurefunc("ToggleBattlefieldMap", function()
+				Apply(zoneMap:IsShown() and "zone" or "minimap")
+			end)
+		end
+	end
+
+	-- Saved before #117 as the corner's hidden state.
+	if StevioUIState.cornerHidden then
+		StevioUIState.mapState = "none"
+	end
+	StevioUIState.cornerHidden = nil
+	local saved = StevioUIState.mapState
+	if not IsState(saved) or (saved == "zone" and not zoneMap) then
+		saved = "minimap"
+	end
+	Apply(saved)
+	ns.RunAfterCombat(CreateButton)
+end

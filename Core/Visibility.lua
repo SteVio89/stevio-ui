@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Hiding Blizzard frames on demand (the corner, the objective tracker) while
+-- Hiding Blizzard frames on demand (the maps, the objective tracker) while
 -- Blizzard keeps showing them on its own. Kept free of frame creation, so
 -- the modules' tests can load it; tests/visibility_test.lua checks it.
 

@@ -53,4 +53,5 @@ function Tracker:OnEnable()
 	})
 	shown = config.shownOnLogin
 	tracker:SetHidden(not shown)
+	ns.BindSessionKey(ns.config.keys.tracker, "STEVIOUI_TOGGLE_TRACKER")
 end
