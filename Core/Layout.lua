@@ -9,8 +9,8 @@ ns.layout = {
 	chat = { point = "TOPLEFT", x = 12, y = -10 },
 	chatBadge = { point = "LEFT", x = 0, y = 0 },
 
-	-- Above the bags, growing upwards.
-	lootTicker = { point = "BOTTOMLEFT", x = 12, y = 52 },
+	-- On top of Blizzard's bags bar (where Edit Mode puts it), growing upwards.
+	lootTicker = { point = "BOTTOMLEFT", relativePoint = "TOPLEFT", x = 0, y = 6 },
 
 	-- Relative to the minimap's cluster (where Edit Mode puts it): the mark
 	-- toolbar sits on its top edge, right aligned.
