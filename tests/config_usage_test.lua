@@ -1,7 +1,6 @@
 -- Run with: lua tests/config_usage_test.lua  (from the repo root)
 -- Guards against config that outlived its code: every key of the Config.lua
--- and Layout.lua tables is read somewhere, and the CVars modules set
--- themselves stay out of the profile (or it fights them on every login).
+-- and Layout.lua tables is read somewhere.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 local Lines, Read = fake.Lines, fake.Read
 
@@ -26,14 +25,12 @@ loadAddonFile("Core/Layout.lua", ns)
 for _, path in ipairs(Lines("git ls-files 'Modules/*/Config.lua'")) do
 	LoadConfig(path)
 end
-loadAddonFile("Modules/Settings/Profile.lua", ns)
 
--- The code that reads the config: everything but the config itself, the
--- options panel's labels and the tests.
+-- The code that reads the config: everything but the config itself and the tests.
 local code = {}
 for _, path in ipairs(Lines("git ls-files '*.lua'")) do
-	local isConfig = path:match("Config%.lua$") or path == "Core/Layout.lua" or path:match("Profile%.lua$")
-	if not isConfig and not path:match("Labels%.lua$") and not path:match("^tests/") then
+	local isConfig = path:match("Config%.lua$") or path == "Core/Layout.lua"
+	if not isConfig and not path:match("^tests/") then
 		code[path] = Read(path)
 	end
 end
@@ -44,7 +41,8 @@ local DATA = {
 	["config/chat/events"] = true,
 	["config/chat/kindOrder"] = true,
 	["config/chat/main/channels"] = true,
-	["config/settings/profile"] = true,
+	-- Direction -> key; the directions reach the snippets as mouse buttons.
+	["config/keyboardHealing/keys"] = true,
 }
 
 -- The code that can read a section: its module's files, the files naming it
@@ -92,33 +90,5 @@ Walk(table.concat(allCode, "\n"), { "layout" }, ns.layout)
 table.sort(unused)
 check(#unused == 0, "config keys no code reads: " .. table.concat(unused, ", "))
 print("config keys read")
-
--- CVars a module sets itself are ignored by the profile (Settings/Config.lua),
--- and the profile sets none of the ignored ones.
-loadAddonFile("Modules/Settings/Model.lua", ns)
-local Model = ns.SettingsModel
-local patterns = ns.config.settings.ignoredCVars
-local unignored = {}
-for path, text in pairs(code) do
-	if not path:match("^Modules/Settings/") then
-		for name in text:gmatch('SetCVar%(%s*"([^"]+)"') do
-			if not Model.IsIgnoredCVar(name, patterns) then
-				unignored[#unignored + 1] = path .. ": " .. name
-			end
-		end
-	end
-end
-table.sort(unignored)
-check(#unignored == 0, "CVars set by modules but not in ignoredCVars: " .. table.concat(unignored, ", "))
-check(Model.IsIgnoredCVar("rotateMinimap", patterns), "the minimap's CVar is found")
-local inProfile = {}
-for name in pairs(ns.config.settings.profile.cvars) do
-	if Model.IsIgnoredCVar(name, patterns) then
-		inProfile[#inProfile + 1] = name
-	end
-end
-table.sort(inProfile)
-check(#inProfile == 0, "ignored CVars in Profile.lua: " .. table.concat(inProfile, ", "))
-print("module CVars ignored")
 
 print("config usage tests passed")

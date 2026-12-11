@@ -11,14 +11,8 @@ ignore = { "113" } -- accessing an undefined (game API) global
 globals = {
 	-- SavedVariables (stevio-ui.toc)
 	"StevioUIState",
-	"StevioUIConfig",
-	"StevioUIExport",
 	"StevioUIErrors",
 	"StevioUIChatHistory",
-	"StevioUIActionSets",
-	"StevioUINotes",
-	"StevioUIPlayers",
-	"StevioUIRollHistory",
 	"StevioUIRealms",
 	"StevioUIWardrobe",
 	-- Reached from Bindings.xml
@@ -32,11 +26,10 @@ globals = {
 	"SLASH_STEVIOUI1",
 	"BINDING_HEADER_STEVIOUI",
 	"BINDING_NAME_STEVIOUI_TOGGLE_TRACKER",
-	"BINDING_NAME_STEVIOUI_TOGGLE_CORNER",
+	"BINDING_NAME_STEVIOUI_TOGGLE_MAP",
 	"BINDING_NAME_STEVIOUI_TOGGLE_CHAT",
 	"BINDING_NAME_STEVIOUI_CHAT_INPUT",
 	"BINDING_NAME_STEVIOUI_CHAT_NEXT",
 	"BINDING_NAME_STEVIOUI_CHAT_PREVIOUS",
-	"BINDING_NAME_STEVIOUI_ACTIONSET_NEXT",
 	"BINDING_NAME_STEVIOUI_WARDROBE_NEXT",
 }

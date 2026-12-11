@@ -5,61 +5,36 @@
 ## Version: @project-version@
 ## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
 ## X-License: MIT
-## SavedVariables: StevioUIState, StevioUIConfig, StevioUIExport, StevioUIErrors, StevioUINotes, StevioUIPlayers, StevioUIRealms
-## SavedVariablesPerCharacter: StevioUIChatHistory, StevioUIActionSets, StevioUIRollHistory, StevioUIWardrobe
+## SavedVariables: StevioUIState, StevioUIErrors, StevioUIRealms
+## SavedVariablesPerCharacter: StevioUIChatHistory, StevioUIWardrobe
 ## X-Curse-Project-ID: 1739367
 
 Core\Init.lua
 Core\Text.lua
 Core\Bindings.lua
-Core\Overrides.lua
+Core\Keys.lua
 Core\ErrorLog.lua
-Core\Consent.lua
 Core\Config.lua
 Core\Theme.lua
 Core\Layout.lua
 Core\Util.lua
 Core\Visibility.lua
-Core\Kit.lua
 Core\Realm.lua
 Core\TextWindow.lua
-Core\EditModeSystems.lua
-Core\EditModeLayout.lua
 
-Modules\Units\Config.lua
-Modules\Units\Units.lua
-Modules\Units\TargetAuras.lua
-Modules\Units\CastBar.lua
-Modules\Units\ClassPower.lua
 
-Modules\ActionBars\Config.lua
-Modules\ActionBars\ActionBars.lua
-Modules\ActionBars\Menubar.lua
-Modules\ActionBars\Sets.lua
-Modules\ActionBars\SetSwitcher.lua
-Modules\ActionBars\AutoPush.lua
+Modules\AutoPush\Config.lua
+Modules\AutoPush\AutoPush.lua
 
-Modules\Group\Config.lua
-Modules\Group\Grid.lua
-Modules\Group\Cell.lua
-Modules\Group\Cell.xml
-Modules\Group\Group.lua
-Modules\Group\Preview.lua
 
-Modules\KeyboardHealing\Config.lua
-Modules\KeyboardHealing\Snippets.lua
-Modules\KeyboardHealing\KeyboardHealing.lua
 
 Modules\Minimap\Config.lua
-Modules\Minimap\Geometry.lua
 Modules\Minimap\Mail.lua
 Modules\Minimap\Minimap.lua
 
 Modules\DamageMeter\Config.lua
 Modules\DamageMeter\DamageMeter.lua
 
-Modules\Tooltip\Config.lua
-Modules\Tooltip\Tooltip.lua
 
 Modules\Tracker\Config.lua
 Modules\Tracker\Tracker.lua
@@ -68,6 +43,7 @@ Modules\Notch\Config.lua
 Modules\Notch\Zone.lua
 Modules\Notch\Buttons.lua
 Modules\Notch\Layout.lua
+Modules\Notch\Micro.lua
 Modules\Notch\Notch.lua
 
 Modules\Chat\Config.lua
@@ -87,11 +63,14 @@ Modules\Chat\Chat.lua
 Modules\Marks\Config.lua
 Modules\Marks\Symbols.lua
 Modules\Marks\Marks.lua
+Modules\KeyboardHealing\Config.lua
+Modules\KeyboardHealing\Snippets.lua
+Modules\KeyboardHealing\KeyboardHealing.lua
 
-Modules\Corner\Corner.lua
+Modules\Maps\Config.lua
+Modules\Maps\ZoneMap.lua
+Modules\Maps\Maps.lua
 
-Modules\Auras\Config.lua
-Modules\Auras\Auras.lua
 
 Modules\QuestRewards\Config.lua
 Modules\QuestRewards\Choices.lua
@@ -107,7 +86,6 @@ Modules\LootTicker\LootTicker.lua
 Modules\Rolls\Config.lua
 Modules\Rolls\Logic.lua
 Modules\Rolls\Cards.lua
-Modules\Rolls\History.lua
 Modules\Rolls\Rolls.lua
 Modules\Rolls\Simulate.lua
 
@@ -115,19 +93,11 @@ Modules\News\Config.lua
 Modules\News\Feed.lua
 Modules\News\News.lua
 
-Modules\Taxi\Config.lua
-Modules\Taxi\Taxi.lua
 
 Modules\Mailbox\Config.lua
 Modules\Mailbox\Total.lua
 Modules\Mailbox\Mailbox.lua
 
-Modules\Notes\Config.lua
-Modules\Notes\Store.lua
-Modules\Notes\Widgets.lua
-Modules\Notes\Window.lua
-Modules\Notes\ItemBox.lua
-Modules\Notes\Notes.lua
 
 Modules\Wardrobe\Config.lua
 Modules\Wardrobe\Slots.lua
@@ -139,43 +109,7 @@ Modules\Wardrobe\Bags.lua
 Modules\Wardrobe\Panel.lua
 Modules\Wardrobe\Wardrobe.lua
 
-Modules\Players\Config.lua
-Modules\Players\Store.lua
-Modules\Players\Stats.lua
-Modules\Players\Widgets.lua
-Modules\Players\Overview.lua
-Modules\Players\Page.lua
-Modules\Players\Window.lua
-Modules\Players\Popup.lua
-Modules\Players\Players.lua
 
 Modules\GroupFinder\Config.lua
 Modules\GroupFinder\GroupFinder.lua
 
-Modules\Settings\Config.lua
-Modules\Settings\Profile.lua
-Modules\Settings\Model.lua
-Modules\Settings\CVarInfo.lua
-Modules\Settings\Client.lua
-Modules\Settings\Export.lua
-Modules\Settings\Backup.lua
-Modules\Settings\Settings.lua
-Modules\Settings\Labels.lua
-Modules\Settings\Pages.lua
-Modules\Settings\Meta.lua
-Modules\Settings\Help.lua
-Modules\Settings\Search.lua
-Modules\Settings\Keys.lua
-Modules\Settings\Deviations.lua
-Modules\Settings\Share.lua
-Modules\Settings\EditorModel.lua
-Modules\Settings\UI.lua
-Modules\Settings\Controls.lua
-Modules\Settings\Window.lua
-Modules\Settings\PageStart.lua
-Modules\Settings\PageModule.lua
-Modules\Settings\PageSearch.lua
-Modules\Settings\PageBindings.lua
-Modules\Settings\PageCVars.lua
-Modules\Settings\PageProfileBackup.lua
-Modules\Settings\Panel.lua

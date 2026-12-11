@@ -246,18 +246,6 @@ do
 	check(ensured.opts.label == "Bob" and ensured.opts.kind == "whisper", "labelled by name")
 	check(state.selected == "whisper:Bob-Realm" and not C.hidden and state.manual, "opened by hand on it")
 	check(retargeted >= 1, "a line being typed goes there")
-
-	-- The Players window's "Whisper": a name on the own realm, as whispers go to it.
-	ns.ChatHistory.FullName = function(name, realm)
-		return name .. "-" .. realm
-	end
-	ns.OwnRealm = function()
-		return "Realm"
-	end
-	Reset()
-	check(ns.OpenChatWhisper("First Last") == true, "Players' whisper: taken by the chat")
-	check(C.store.ensured.key == "whisper:First Last-Realm", "into the whisper channel chat lines use")
-	check(state.selected == "whisper:First Last-Realm", "opened on it")
 	C.store = nil
 end
 

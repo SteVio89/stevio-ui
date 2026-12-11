@@ -3,8 +3,8 @@
 	<Binding name="STEVIOUI_TOGGLE_TRACKER" header="STEVIOUI" category="ADDONS">
 		StevioUI.ToggleTracker()
 	</Binding>
-	<Binding name="STEVIOUI_TOGGLE_CORNER" category="ADDONS">
-		StevioUI.ToggleCorner()
+	<Binding name="STEVIOUI_TOGGLE_MAP" category="ADDONS">
+		StevioUI.ToggleMap()
 	</Binding>
 	<Binding name="STEVIOUI_TOGGLE_CHAT" category="ADDONS">
 		StevioUI.ToggleChat()
@@ -17,9 +17,6 @@
 	</Binding>
 	<Binding name="STEVIOUI_CHAT_PREVIOUS" category="ADDONS">
 		StevioUI.PreviousChatChannel()
-	</Binding>
-	<Binding name="STEVIOUI_ACTIONSET_NEXT" category="ADDONS">
-		StevioUI.NextActionSet()
 	</Binding>
 	<Binding name="STEVIOUI_WARDROBE_NEXT" category="ADDONS">
 		StevioUI.NextWardrobeSet()

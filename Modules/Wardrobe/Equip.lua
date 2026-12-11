@@ -50,9 +50,16 @@ end
 
 -- Blizzard's equipment manager ------------------------------------------------------
 
--- Saves what is worn in the set's slots as the Blizzard set of the same
--- name (created when missing); every other slot is ignored, so Blizzard's
--- set leaves it alone too. Its tooltip line and protection then match ours.
+-- Saves what is worn in the set's slots as a Blizzard set of the same name
+-- (created by the wardrobe the first time); every other slot is ignored, so
+-- Blizzard's set leaves it alone too. Its tooltip line and protection then
+-- match ours.
+-- Remembers the Blizzard set `id` (or none) as the one the wardrobe made for `set`.
+local function Own(set, id)
+	set.blizzardID = id
+	set.blizzardName = id and set.name or nil
+end
+
 local function SaveBlizzardCopy(set)
 	local used = {}
 	for name in pairs(set.items) do
@@ -66,29 +73,54 @@ local function SaveBlizzardCopy(set)
 			C_EquipmentSet.IgnoreSlotForSave(id)
 		end
 	end
-	local id = C_EquipmentSet.GetEquipmentSetID(set.name)
+	local id = Equip.BlizzardCopyID(set)
 	if id then
 		C_EquipmentSet.SaveEquipmentSet(id)
-	else
+	elseif not C_EquipmentSet.GetEquipmentSetID(set.name) then
 		-- The main hand's icon, or the question mark.
 		local main = Equip.slots.byName.MAINHANDSLOT
 		local icon = main and GetInventoryItemTexture("player", main.id) or 134400
 		C_EquipmentSet.CreateEquipmentSet(set.name, icon)
+		Own(set, C_EquipmentSet.GetEquipmentSetID(set.name))
 	end
+	-- A Blizzard set of the same name the wardrobe didn't make is the
+	-- player's own: it is left alone, and this set gets no copy.
 	C_EquipmentSet.ClearIgnoredSlotsForSave()
 end
 
-function Equip.RenameBlizzardCopy(oldName, newName)
-	local id = C_EquipmentSet.GetEquipmentSetID(oldName)
-	if id then
-		ns.SafeCall(C_EquipmentSet.ModifyEquipmentSet, id, newName)
+-- The Blizzard set the wardrobe made for `set` (its id is kept with the
+-- set), or nil: none made yet, or the player deleted it. Sets the wardrobe
+-- didn't make itself are never changed, renamed or deleted, whatever their name.
+function Equip.BlizzardCopyID(set)
+	-- Made by an older version, which used the Blizzard set of the same name
+	-- (and overwrote it): that one stays the wardrobe's.
+	if set.legacyCopy then
+		set.legacyCopy = nil
+		Own(set, C_EquipmentSet.GetEquipmentSetID(set.name))
+	end
+	local id = set.blizzardID
+	-- Gone, or the id now belongs to another set (the player deleted ours and
+	-- the game gave the id out again), or the player renamed it in Blizzard's
+	-- manager: no longer the wardrobe's.
+	if id and C_EquipmentSet.GetEquipmentSetInfo(id) ~= set.blizzardName then
+		Own(set, nil)
+	end
+	return set.blizzardID
+end
+
+-- After the wardrobe set was renamed (set.name is the new name).
+function Equip.RenameBlizzardCopy(set)
+	local id = Equip.BlizzardCopyID(set)
+	if id and ns.SafeCall(C_EquipmentSet.ModifyEquipmentSet, id, set.name) then
+		set.blizzardName = set.name
 	end
 end
 
-function Equip.DeleteBlizzardCopy(name)
-	local id = C_EquipmentSet.GetEquipmentSetID(name)
+function Equip.DeleteBlizzardCopy(set)
+	local id = Equip.BlizzardCopyID(set)
 	if id then
 		ns.SafeCall(C_EquipmentSet.DeleteEquipmentSet, id)
+		Own(set, nil)
 	end
 end
 

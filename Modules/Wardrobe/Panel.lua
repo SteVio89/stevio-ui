@@ -12,7 +12,6 @@ local Slots = ns.WardrobeSlots
 local Items = ns.WardrobeItems
 local Equip = ns.WardrobeEquip
 local Plan = ns.WardrobePlan
-local W = ns.NotesWidgets
 local config = ns.config.wardrobe
 local style = ns.config.style
 local T = ns.T
@@ -108,10 +107,9 @@ end
 local function RenameSet(index)
 	local set = store:Get(index)
 	AskName(T("New name of %s:", "Neuer Name für %s:"):format(set.name), set.name, function(name)
-		local oldName = set.name
 		local ok, problem = store:Rename(index, name)
 		if ok then
-			Equip.RenameBlizzardCopy(oldName, set.name)
+			Equip.RenameBlizzardCopy(set)
 		else
 			ReportNameProblem(problem, name)
 		end
@@ -130,7 +128,7 @@ local function DeleteSet(index)
 		nil,
 		{
 			callback = function()
-				Equip.DeleteBlizzardCopy(set.name)
+				Equip.DeleteBlizzardCopy(set)
 				store:Remove(index)
 				Changed()
 			end,
@@ -294,6 +292,26 @@ end
 
 -- Tabs ---------------------------------------------------------------------------
 
+-- Frames recycled by index: pool:Get(index) creates them with `create`,
+-- pool:HideFrom(n) hides the rest.
+local function Pool(create)
+	local pool = { frames = {} }
+	function pool:Get(index)
+		local made = self.frames[index]
+		if not made then
+			made = create(index)
+			self.frames[index] = made
+		end
+		made:Show()
+		return made
+	end
+	function pool:HideFrom(first)
+		for index = first, #self.frames do
+			self.frames[index]:Hide()
+		end
+	end
+	return pool
+end
 local function CreateTab()
 	local tab = CreateFrame("Button", nil, frame)
 	tab:SetHeight(TAB_HEIGHT)
@@ -319,7 +337,7 @@ local function CreateTab()
 	return tab
 end
 
-local tabs = ns.Kit.Pool(CreateTab)
+local tabs = Pool(CreateTab)
 
 -- Lays the tabs out in rows; returns the height they take.
 local function LayoutTabs(width)
@@ -394,7 +412,9 @@ local function CreateMiddle()
 	middle.status:SetTextColor(unpack(style.palette.textMuted))
 
 	local function Button(text, onClick)
-		local button = W.Button(middle, text, config.middleWidth)
+		local button = CreateFrame("Button", nil, middle, "UIPanelButtonTemplate")
+		button:SetSize(config.middleWidth, 22)
+		button:SetText(text)
 		button:SetScript("OnClick", function()
 			local index = store:Shown()
 			if store:Get(index) then

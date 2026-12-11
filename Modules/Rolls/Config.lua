@@ -36,14 +36,4 @@ ns.config.rolls = {
 	-- An answered roll without a result stays at most this many seconds
 	-- after its timer ran out (e.g. after leaving the group).
 	resultTimeout = 60,
-
-	-- The history window takes the loot ticker's place at the bottom left,
-	-- with the ticker's width and height.
-	history = {
-		fontSize = 14,
-		iconSize = 20,
-		rowHeight = 23,
-		headerHeight = 22,
-		rollHeight = 18,
-	},
 }

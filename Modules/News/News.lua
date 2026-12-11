@@ -53,7 +53,7 @@ local function Rebuild()
 	end
 end
 
--- Picks up changes from the settings window.
+-- Picks up changes to its size, font or separator (config.news).
 local function ApplyLook()
 	if
 		applied.width == config.width

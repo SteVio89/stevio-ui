@@ -73,7 +73,6 @@ local ns = {
 	config = { chat = { height = 300 } },
 	layout = { chat = { point = "TOPLEFT" } },
 	ChatInternal = { state = {}, ui = {} },
-	SetEditModeSystem = Stub,
 	KeepHidden = Stub,
 	PinFrame = Stub,
 }

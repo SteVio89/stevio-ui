@@ -145,6 +145,9 @@ local function ManageChatFrame(frame)
 	chatFrames[frame] = true
 
 	ns.KeepHidden(frame.buttonFrame)
+	-- Its scroll bar sits outside the frame and would take the mouse unseen;
+	-- the channel view scrolls on its own.
+	ns.KeepHidden(frame.ScrollBar)
 	GuardAlpha(frame)
 	GuardMouse(frame, "EnableMouse")
 	GuardMouse(frame, "EnableMouseWheel")
@@ -208,17 +211,6 @@ local function HideChatButtons()
 	ns.KeepHidden(QuickJoinToastButton)
 end
 
--- Edit Mode stores chat size split into hundreds and the remainder;
--- `Setting` is Enum.EditModeChatFrameSetting.
-function C.SizeSettings(Setting, width, height)
-	return {
-		[Setting.WidthHundreds] = math.floor(width / 100),
-		[Setting.WidthTensAndOnes] = width % 100,
-		[Setting.HeightHundreds] = math.floor(height / 100),
-		[Setting.HeightTensAndOnes] = height % 100,
-	}
-end
-
 -- Typing in Blizzard's input box (Enter, a click into the input line, R, a
 -- slash key; always opened by the game, never from here) opens the chat by hand: it stays open after the line is sent
 -- (see C.Pin). Starting to type sets where the box writes (Input.lua); a
@@ -249,15 +241,10 @@ local function OnDeactivate()
 	C.RefreshInput()
 end
 
--- Needs the channel view (C.ui.input) to exist, since the input box covers its input line.
+-- Needs the channel view (C.ui.input) to exist, since the input box covers
+-- its input line. Blizzard's own chat windows stay where the player put them
+-- in Edit Mode, invisible and without mouse input.
 function C.SetupBlizzardChat()
-	ns.SetEditModeSystem(
-		Enum.EditModeSystem.ChatFrame,
-		nil,
-		ns.layout.chat,
-		C.SizeSettings(Enum.EditModeChatFrameSetting, C.ChatWidth(), config.height)
-	)
-
 	HideChatButtons()
 	ScanChatFrames()
 	ManageAlerts()

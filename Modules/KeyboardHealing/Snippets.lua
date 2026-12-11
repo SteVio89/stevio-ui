@@ -7,90 +7,100 @@ local _, ns = ...
 local Snippets = {}
 ns.KeyboardHealingSnippets = Snippets
 
--- Snippets can't see Lua upvalues, so the group count is written into their
--- text in place of the word MAX_GROUPS.
-local function WithMaxGroups(snippet)
-	return (snippet:gsub("MAX_GROUPS", tostring(ns.MAX_GROUPS)))
-end
-
--- Rows mode stacks groups upwards with members left to right; columns mode
--- puts groups side by side with members top to bottom (see Group.lua).
-Snippets.NAVIGATE = WithMaxGroups([[
-	local g, s = cursorGroup, cursorSlot
-	local cell = g and owner:GetFrameRef("cell" .. g .. "-" .. s)
-	if not (cell and cell:IsShown()) then
-		g, s = nil, nil
-		for group = 1, MAX_GROUPS do
-			if owner:GetFrameRef("cell" .. group .. "-1"):IsShown() then
-				g, s = group, 1
+-- An arrow press (the direction is the mouse button). The frames are
+-- Blizzard's, referenced as f1..fN; `current` is the frame last targeted
+-- through them. Movement goes by where the frames are on screen, so it
+-- follows whatever layout Blizzard's options give them: the nearest frame in
+-- the pressed direction, a frame straight that way before one off to the
+-- side. While the target isn't friendly (an enemy picked with Tab, nothing),
+-- a press only returns to the current frame's unit.
+Snippets.NAVIGATE = [[
+	local count = owner:GetAttribute("frameCount") or 0
+	-- Your own frame (f0 here) only counts beside the classic party frames.
+	local player
+	for index = 1, owner:GetAttribute("classicCount") or 0 do
+		local frame = owner:GetFrameRef("classic" .. index)
+		if frame and frame:IsVisible() then
+			player = owner:GetFrameRef("player")
+			break
+		end
+	end
+	local cur = current
+	if cur and not (cur:IsVisible() and cur:GetAttribute("unit")) then
+		cur = nil
+	end
+	-- Your own frame left behind when the group became a raid.
+	if cur and cur == owner:GetFrameRef("player") and not player then
+		cur = nil
+	end
+	if not cur then
+		for index = 0, count do
+			local frame = player
+			if index > 0 then
+				frame = owner:GetFrameRef("f" .. index)
+			end
+			if frame and frame:IsVisible() and frame:GetAttribute("unit") then
+				cur = frame
 				break
 			end
 		end
-		if not g then
+		if not cur then
 			return false
 		end
 	elseif PlayerCanAssist("target") then
-		local groupStep, slotStep = 0, 0
-		if gridMode == "rows" then
-			if button == "up" then groupStep = 1
-			elseif button == "down" then groupStep = -1
-			elseif button == "right" then slotStep = 1
-			else slotStep = -1 end
-		else
-			if button == "right" then groupStep = 1
-			elseif button == "left" then groupStep = -1
-			elseif button == "down" then slotStep = 1
-			else slotStep = -1 end
-		end
-
-		if slotStep ~= 0 then
-			local nextCell = owner:GetFrameRef("cell" .. g .. "-" .. (s + slotStep))
-			if nextCell and nextCell:IsShown() then
-				s = s + slotStep
-			end
-		else
-			-- Empty groups are skipped; a shorter group clamps to its last member.
-			local group = g + groupStep
-			while group >= 1 and group <= MAX_GROUPS and not owner:GetFrameRef("cell" .. group .. "-1"):IsShown() do
-				group = group + groupStep
-			end
-			if group >= 1 and group <= MAX_GROUPS then
-				g = group
-				while s > 1 and not owner:GetFrameRef("cell" .. g .. "-" .. s):IsShown() do
-					s = s - 1
+		-- Screen coordinates: the frames may have different scales (your
+		-- own frame and the party frames are separate Edit Mode systems).
+		local left, bottom, width, height = cur:GetRect()
+		if left then
+			local scale = cur:GetEffectiveScale()
+			local x, y = (left + width / 2) * scale, (bottom + height / 2) * scale
+			local best, bestScore
+			for index = 0, count do
+				local frame = player
+				if index > 0 then
+					frame = owner:GetFrameRef("f" .. index)
 				end
+				if frame and frame ~= cur and frame:IsVisible() and frame:GetAttribute("unit") then
+					local fLeft, fBottom, fWidth, fHeight = frame:GetRect()
+					if fLeft then
+						local fScale = frame:GetEffectiveScale()
+						local dx = (fLeft + fWidth / 2) * fScale - x
+						local dy = (fBottom + fHeight / 2) * fScale - y
+						local along, across = dx, dy
+						if button == "left" then
+							along = -dx
+						elseif button == "up" then
+							along, across = dy, dx
+						elseif button == "down" then
+							along, across = -dy, dx
+						end
+						if along > 1 then
+							local score = along + 2 * abs(across)
+							if not bestScore or score < bestScore then
+								best, bestScore = frame, score
+							end
+						end
+					end
+				end
+			end
+			if best then
+				cur = best
 			end
 		end
 	end
-
-	cursorGroup, cursorSlot = g, s
-	owner:RunAttribute("UpdateCursor")
-	self:SetAttribute("unit", owner:GetFrameRef("cell" .. g .. "-" .. s):GetAttribute("unit"))
+	current = cur
+	self:SetAttribute("unit", cur:GetAttribute("unit"))
 	return "LeftButton"
-]])
+]]
 
--- Parented to the cell, so it follows the cell's visibility and range alpha
--- and still marks the same slot when the roster changes in combat.
-Snippets.UPDATE_CURSOR = [[
-	local cursor = self:GetFrameRef("cursor")
-	local cell = cursorGroup and self:GetFrameRef("cell" .. cursorGroup .. "-" .. cursorSlot)
-	if cell then
-		cursor:SetParent(cell)
-		cursor:ClearAllPoints()
-		cursor:SetAllPoints(cell)
-		cursor:SetFrameLevel(cell:GetFrameLevel() + 20)
-		cursor:SetAttribute("unit", cell:GetAttribute("unit"))
-		cursor:Show()
-	else
-		cursor:SetAttribute("unit", nil)
-		cursor:Hide()
+-- A left click on one of the frames targets its unit; arrows go on from there.
+Snippets.SYNC_FROM_CLICK = [[
+	if button == "LeftButton" then
+		current = self
 	end
 ]]
 
--- A mouse click targets a cell too, so the cursor follows it.
-Snippets.SYNC_FROM_CLICK = [[
-	if button == "LeftButton" then
-		cursorGroup, cursorSlot = self:GetAttribute("stevio-group"), self:GetAttribute("stevio-slot")
-		owner:RunAttribute("UpdateCursor")
-	end
+-- Run with the frame ref "current" set from Lua (out of combat).
+Snippets.SET_CURRENT = [[
+	current = self:GetFrameRef("current")
 ]]

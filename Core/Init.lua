@@ -13,10 +13,6 @@ function ns.T(english, german)
 	return ns.isGerman and german or english
 end
 
--- A raid has up to 8 groups of 5; the group grid and keyboard healing share these.
-ns.MAX_GROUPS = 8
-ns.UNITS_PER_GROUP = 5
-
 local modules = {}
 local modulesByName = {}
 
@@ -137,8 +133,7 @@ function ns.RegisterModuleCommand(name, moduleName, handler)
 			handler(input)
 			return
 		end
-		local label = ns.ConfigLabel and ns.ConfigLabel(moduleName) or moduleName
-		ns.Print(ns.T("%s is turned off", "%s ist ausgeschaltet"):format(label))
+		ns.Print(ns.T("%s is turned off", "%s ist ausgeschaltet"):format(moduleName))
 	end)
 end
 
@@ -192,7 +187,7 @@ ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 end)
 
 -- Each module enables protected: one failing module doesn't keep the later
--- ones (Settings with /sui config and /sui restore last) from loading.
+-- ones from loading.
 local function EnableModules()
 	for _, module in ipairs(modules) do
 		local config = ns.config[module.name]
@@ -200,15 +195,15 @@ local function EnableModules()
 			module.active = ns.SafeCall(module.OnEnable, module)
 		end
 	end
-	ns.ApplyEditModeLayout()
 end
 
 -- A /reload during combat starts the addon under lockdown, where secure frames
 -- can't be configured; building everything afterwards avoids half-set-up frames.
 ns.RegisterEvent("PLAYER_LOGIN", function()
-	if not (StevioUIState and StevioUIState.consented) then
-		ns.ShowConsent()
-		return
-	end
+	StevioUIState = StevioUIState or {}
+	-- Left from the takeover of game settings (until #117): the consent, the
+	-- backup of the settings from before it and the profile's timestamp.
+	StevioUIState.consented, StevioUIState.consentTime = nil, nil
+	StevioUIState.backup, StevioUIState.lastApplied = nil, nil
 	ns.RunAfterCombat(EnableModules)
 end)

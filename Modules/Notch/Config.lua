@@ -32,6 +32,10 @@ ns.config.notch = {
 	-- The cursor itself is hidden behind the notch, so the hover area reaches
 	-- a little below it.
 	hoverBelow = 2,
+	-- What hangs below the notch (roll cards, news band) also goes below
+	-- Blizzard's XP and reputation bars where they start this close to the
+	-- screen's top edge (UI units) and run across its center.
+	topBarZone = 40,
 	-- Once open, the island stays while the cursor is within this margin of it,
 	-- and only closes after the cursor has been outside for hideDelay seconds,
 	-- so brief slips past the edge (or a row disappearing) do not close it.
@@ -54,6 +58,16 @@ ns.config.notch = {
 	-- Seconds after a loading screen before looking for new buttons, since
 	-- addons often create theirs only once the world is shown.
 	buttonScanDelay = 2,
+
+	-- Blizzard's looking-for-group eye and mail icon move from the minimap
+	-- into the island's button grid (first, before other addons' buttons);
+	-- Blizzard shows each only while you are queued or have mail.
+	queueAndMail = true,
+
+	-- Blizzard's micro menu (character, spellbook, ..., game menu) as the
+	-- island's last row, at its Edit Mode size or shrunk to fit. Off: it
+	-- stays in its Edit Mode place.
+	microMenu = true,
 
 	durabilityWarn = 0.5,
 	durabilityCritical = 0.2,

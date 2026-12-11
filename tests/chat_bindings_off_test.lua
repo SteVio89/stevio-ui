@@ -17,6 +17,4 @@ for _, name in ipairs({ "ToggleChat", "FocusChatInput", "NextChatChannel", "Prev
 	local ok, err = pcall(ns[name])
 	check(ok, name .. " without an enabled chat: " .. tostring(err))
 end
--- The Players window's "Whisper" falls back to a hint while the chat is off.
-check(ns.OpenChatWhisper("First Last") == false, "OpenChatWhisper without an enabled chat: not taken")
 print("chat bindings off tests passed")

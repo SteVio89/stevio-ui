@@ -26,6 +26,7 @@ local CORNER_TEXTURE = "Interface\\AddOns\\stevio-ui\\Media\\Corner"
 
 local Zone = ns.NotchZone
 local Buttons = ns.NotchButtons
+local Micro = ns.NotchMicro
 local Layout = ns.NotchLayout
 
 local island
@@ -219,17 +220,32 @@ local function UpdateButtons(row)
 	return true
 end
 
+-- Blizzard's micro menu, shrunk to the row where it is wider; hidden while
+-- Blizzard has it on a vehicle bar.
+local function UpdateMicro(row)
+	if not config.microMenu then
+		return false
+	end
+	local height = Micro.Layout(island:GetWidth() - 2 * config.padding)
+	if height == 0 then
+		return false
+	end
+	row:SetHeight(height)
+	return true
+end
+
 local function UpdateSeparator()
 	return true
 end
 
--- The line above the buttons only shows with them.
+-- The line above the buttons and the micro menu only shows with them.
 local function UpdateButtonsSeparator()
-	return Buttons.HasShown()
+	return Buttons.HasShown() or (config.microMenu and Micro.IsAdopted())
 end
 
 -- The island's rows, top to bottom. The buttons row holds stevio-ui's own
--- buttons and other addons' (with minimapButtons); without any it stays hidden.
+-- buttons and other addons' (with minimapButtons); without any it stays
+-- hidden. The micro menu comes last.
 local ROW_SPECS = {
 	{ update = UpdateXP, bar = true, gradient = true },
 	{ update = UpdateRested },
@@ -239,6 +255,7 @@ local ROW_SPECS = {
 	{ update = UpdateGrid, grid = true, groupStart = true },
 	{ update = UpdateButtonsSeparator, separator = true, groupStart = true },
 	{ update = UpdateButtons, buttons = true, groupStart = true },
+	{ update = UpdateMicro, micro = true, groupStart = true },
 }
 
 local function CreateGridCells(row)
@@ -264,6 +281,11 @@ local function CreateRow(spec)
 	row.spec = spec
 	if spec.buttons then
 		Buttons.Setup(row, config.buttonSize)
+		return row
+	elseif spec.micro then
+		if config.microMenu then
+			Micro.Setup(row)
+		end
 		return row
 	elseif spec.grid then
 		CreateGridCells(row)
@@ -435,6 +457,11 @@ local function CreateIsland()
 			Buttons.Scan(config.buttonSize)
 		end
 		Refresh()
+		-- After Refresh, so the menu is in place before it shows.
+		Micro.SetIslandShown(true)
+	end)
+	island:SetScript("OnHide", function()
+		Micro.SetIslandShown(false)
 	end)
 	island:SetScript("OnUpdate", function(self, elapsed)
 		self.elapsed = self.elapsed + elapsed
@@ -479,6 +506,19 @@ end
 -- the island must not come up: it would push that module's frames down
 -- under the cursor that is reaching for them.
 
+-- Blizzard's status bars (XP, reputation) as they are shown now, for
+-- Layout.BelowTopBars. Placed by the player in Edit Mode; only read.
+local function TopBars()
+	local bars = {}
+	for _, bar in ipairs({ _G.MainStatusTrackingBarContainer or false, _G.SecondaryStatusTrackingBarContainer or false }) do
+		if bar and bar:IsVisible() and bar:GetBottom() then
+			bars[#bars + 1] =
+				{ left = bar:GetLeft(), right = bar:GetRight(), top = bar:GetTop(), bottom = bar:GetBottom() }
+		end
+	end
+	return bars
+end
+
 -- Where things hanging below the notch go (the roll cards): the horizontal
 -- center and the bottom edge of the notch, or of the island while it is open,
 -- in UIParent units. Nil before the module is set up (or when it is off).
@@ -490,7 +530,14 @@ function ns.NotchBottom()
 	if island:IsShown() and island:GetBottom() then
 		return center, island:GetBottom()
 	end
-	return center, notchRect.bottom + config.hoverBelow
+	return center,
+		Layout.BelowTopBars(
+			notchRect.bottom + config.hoverBelow,
+			center,
+			TopBars(),
+			UIParent:GetTop(),
+			config.topBarZone
+		)
 end
 
 -- Whether the island is open (the news band gives way to it).
@@ -508,6 +555,15 @@ function Notch:OnEnable()
 	ns.RegisterEvent("UI_SCALE_CHANGED", function()
 		C_Timer.After(0, UpdateGeometry)
 	end)
+
+	if config.queueAndMail then
+		Buttons.AddBlizzard(QueueStatusButton)
+		local mailFrame = MinimapCluster.IndicatorFrame and MinimapCluster.IndicatorFrame.MailFrame
+		if mailFrame then
+			ns.MinimapMail.Keep(mailFrame)
+			Buttons.AddBlizzard(mailFrame)
+		end
+	end
 
 	-- Adopting the buttons early keeps them from showing on the map until the
 	-- island first opens; buttons created later are picked up when it opens.

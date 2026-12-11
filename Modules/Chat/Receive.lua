@@ -243,15 +243,6 @@ local function Remember(event, now, lineID, ...)
 	return line
 end
 
--- A whisper from a player the player database marked (#45): a warning with the reason
--- under it, in the whisper's channel.
-local function WarnAfterWhisper(event, sender, def, key, opts, now)
-	local warning = event == "CHAT_MSG_WHISPER" and ns.BlockedWhisperWarning and ns.BlockedWhisperWarning(sender)
-	if warning then
-		C.Receive(def, key, opts, { time = now, text = warning, colorType = "SYSTEM" })
-	end
-end
-
 -- Whether a guild line comes from Discord: the event's discordInfo (its 18th
 -- argument) names a Discord user, as Blizzard's chat checks.
 function C.IsFromDiscord(discordInfo)
@@ -315,9 +306,6 @@ local function OnMessage(event, text, sender, ...)
 		line.mainKey = C.IsMerged(def) and config.main.key
 	end
 	C.Receive(def, key, opts, entry)
-	if entry then
-		WarnAfterWhisper(event, sender, def, key, opts, now)
-	end
 end
 
 function C.OnChatMessage(event, ...)
@@ -385,11 +373,9 @@ function C.ReadPending()
 			C.store:Fill(line.mainKey, line.lineID, not entry and { text = UnreadableText() } or nil)
 			if entry then
 				C.Receive(def, key, opts, entry)
-				WarnAfterWhisper(line.event, sender, def, key, opts, line.time)
 			end
 		elseif entry then
 			C.Receive(def, key, opts, entry)
-			WarnAfterWhisper(line.event, sender, def, key, opts, line.time)
 		end
 	end
 	C.RenderMessages(C.Selected())

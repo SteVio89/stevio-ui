@@ -1,7 +1,6 @@
 local addonName, ns = ...
 
--- A window showing text to select and copy: the profile export and the error
--- log.
+-- A window showing text to select and copy: the error log.
 
 local window
 

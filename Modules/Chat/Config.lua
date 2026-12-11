@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Channel definitions shared by several events; `With` copies one and adds
--- fields, so every event has a table of its own the options panel can change.
+-- fields, so every event has a table of its own.
 local function With(base, fields)
 	local def = {}
 	for key, value in pairs(base) do
@@ -65,9 +65,8 @@ local progress = {
 ns.config.chat = {
 	enabled = true,
 
-	-- Written into the Edit Mode layout (Blizzard limits: width 250-800, height 120-800).
-	-- Width is a share of the screen so it adapts to resolution and UI scale
-	-- (also when they change in game).
+	-- Width is a share of the screen (250-800) so it adapts to resolution and
+	-- UI scale (also when they change in game).
 	widthFraction = 1 / 3,
 	height = 300,
 

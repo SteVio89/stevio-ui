@@ -5,12 +5,10 @@ local _, ns = ...
 -- really roll; four made-up group members choose within a few seconds, and
 -- once everyone has chosen (or the timer ran out) the numbers and the winner
 -- are in. The drops go through the same summary as real ones from the loot
--- history. They aren't saved: `/sui roll history` shows them in the history
--- window until it is closed.
+-- history.
 
 local Logic = ns.RollLogic
 local Cards = ns.RollCards
-local History = ns.RollHistory
 local T = ns.T
 
 local DURATION = 30
@@ -24,9 +22,6 @@ local GROUP = {
 	{ playerName = "Kim", playerClass = "ROGUE" },
 }
 
--- Decided simulated drops of this session, oldest first, as history records.
-local records = {}
-local simulations = 0
 local drops = 0
 
 local function Group(now)
@@ -50,8 +45,6 @@ local function Finish(sim, card)
 	Logic.DecideSimulated(sim, math.random)
 	local summary = Logic.Summary(Logic.SimulatedDrop(sim))
 	Cards.UpdateDrop(card.dropKey, summary)
-	records[#records + 1] = Logic.Record(summary, sim.fight, sim.index, time())
-	History.Refresh()
 end
 
 -- Runs every few frames until the roll is decided.
@@ -84,7 +77,7 @@ local function Step(sim, card, ticker)
 	end
 end
 
-local function Drop(link, index, fight)
+local function Drop(link)
 	drops = drops + 1
 	local now = GetTime()
 	local canTransmog = math.random(1, 3) == 1
@@ -97,26 +90,14 @@ local function Drop(link, index, fight)
 	card.duration = DURATION
 	card.started = now
 	Cards.Add(card)
-	local sim = { link = link, index = index, fight = fight, canTransmog = canTransmog, players = Group(now) }
+	local sim = { link = link, canTransmog = canTransmog, players = Group(now) }
 	local ticker
 	ticker = C_Timer.NewTicker(0.1, function()
 		Step(sim, card, ticker)
 	end)
 end
 
-local function ShowHistory()
-	if #records == 0 then
-		ns.Print(T("No simulated drops yet: /sui roll [1-5]", "Noch keine simulierte Beute: /sui roll [1-5]"))
-		return
-	end
-	History.Preview(records)
-end
-
 local function Simulate(input)
-	if input == "history" then
-		ShowHistory()
-		return
-	end
 	local count = math.min(MAX_DROPS, math.max(1, tonumber(input) or 1))
 	local links = Cards.BagItems()
 	if #links == 0 then
@@ -128,20 +109,13 @@ local function Simulate(input)
 		)
 		return
 	end
-	simulations = simulations + 1
-	local fight = {
-		encounterID = -100 - simulations,
-		name = T("Simulated drops", "Simulierte Beute"),
-		instance = "/sui roll",
-		time = time(),
-	}
-	for i = 1, count do
+	for _ = 1, count do
 		-- Different items while the bags have enough of them.
 		local link = table.remove(links, math.random(1, #links))
 		if #links == 0 then
 			links = Cards.BagItems()
 		end
-		Drop(link, i, fight)
+		Drop(link)
 	end
 end
 

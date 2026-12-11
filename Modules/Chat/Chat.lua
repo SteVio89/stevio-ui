@@ -192,11 +192,6 @@ function C.ShowPlayerMenu(owner, fullName)
 		root:CreateButton(ns.T("Invite", "Einladen"), function()
 			C_PartyInfo.InviteUnit(ns.ChatHistory.SendName(fullName))
 		end)
-		if ns.Players and ns.Players.active then
-			root:CreateButton(ns.T("Player info", "Spielerinfo"), function()
-				ns.OpenPlayerNote(fullName)
-			end)
-		end
 	end)
 end
 
@@ -257,17 +252,6 @@ function ns.FocusChatInput()
 	C.RetargetTyping()
 end
 
--- Opens the whisper channel with `name` (a character on the own realm, as
--- whispers go to it: "First Last") for the Players window's "Whisper"; false
--- while the chat is off.
-function ns.OpenChatWhisper(name)
-	if not C.ui.input then
-		return false
-	end
-	C.OpenWhisper(ns.ChatHistory.FullName(name, ns.OwnRealm()))
-	return true
-end
-
 function ns.NextChatChannel()
 	C.CycleChannel(1)
 end
@@ -278,8 +262,7 @@ end
 
 -- The chat's width is a share of the screen (`widthFraction`), which a
 -- change of UI scale or window size changes; the copy view follows the
--- message area by itself. Blizzard's own (invisible) chat window keeps the
--- size written into the Edit Mode layout at login.
+-- message area by itself.
 function C.ApplyWidth()
 	local width = C.ChatWidth()
 	C.ui.frame:SetWidth(width)
@@ -326,6 +309,7 @@ function Chat:OnEnable()
 	C.SetupInput()
 	C.SetupNotices()
 	C.SetupLockdown()
+	ns.BindSessionKey(ns.config.keys.chat, "STEVIOUI_TOGGLE_CHAT")
 
 	C.Update()
 end

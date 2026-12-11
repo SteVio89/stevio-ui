@@ -104,16 +104,25 @@ local function CreateButton(position, symbol)
 	return button
 end
 
--- On the map's top edge, or higher where the minimap module moved it up
--- above the target's auras (ns.MinimapCorner; nil with that module off).
-local function PlaceBar(corner)
+-- On the top edge of the shown map (`anchor`, the minimap's cluster by
+-- default), so it stays clear of the zone header above the map; below it
+-- where the screen ends above it. The bar holds secure buttons: out of combat
+-- only. Used by Maps.lua when the map changes.
+function ns.PlaceMarkBar(anchor)
+	if not bar then
+		return
+	end
+	anchor = anchor or MinimapCluster
 	local layout = ns.layout.marks
-	ns.SetPoint(bar, {
-		point = layout.point,
-		relativePoint = layout.relativePoint,
-		x = layout.x,
-		y = corner and corner.marksY or layout.y,
-	}, Minimap)
+	local top = anchor:GetTop()
+	if top and top + layout.y + bar:GetHeight() > UIParent:GetTop() then
+		layout = ns.layout.marksBelow
+	end
+	ns.SetPoint(bar, layout, anchor)
+end
+
+local function PlaceBar()
+	ns.PlaceMarkBar(MinimapCluster)
 end
 
 function Marks:OnEnable()
@@ -121,9 +130,7 @@ function Marks:OnEnable()
 	bar:SetSize(Symbols.BarSize(config))
 	-- No glass edge: its light line reads as a second border (#77).
 	ns.CreatePanel(bar, { edge = false })
-	PlaceBar(ns.MinimapCorner())
-	-- Called out of combat: the bar holds secure buttons.
-	ns.OnMinimapCornerChanged(PlaceBar)
+	PlaceBar()
 
 	for position, symbol in ipairs(Symbols.LIST) do
 		CreateButton(position, symbol)

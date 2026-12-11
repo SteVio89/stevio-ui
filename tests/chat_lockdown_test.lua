@@ -137,11 +137,6 @@ local function Messages(key)
 	return C.store:Get(key).messages
 end
 
--- Whispers from players the notes marked get a warning line under them (#45).
-ns.BlockedWhisperWarning = function(sender)
-	return sender:match("^Ann") and "Careful, Ann is marked: guild <X>" or nil
-end
-
 -- During the lockdown: a party line becomes a placeholder, a whisper can't be placed yet.
 Event("CHAT_MSG_PARTY", SECRET, SECRET, 11)
 lines[11] = { text = "need heal", sender = "Bob-Realm" }
@@ -186,8 +181,7 @@ check(C.store:Get("party").unread == 2, "filling doesn't count unread again")
 local whisper = C.store:Get("whisper:Ann-Other")
 check(whisper and whisper.messages[1].text == "psst", "whisper arrives after the lockdown")
 check(whisper.messages[1].time == 100, "with the time it was sent")
-check(whisper.messages[2].text:find("Ann is marked", 1, true) and whisper.messages[2].time == 100, "warned after")
-check(whisper.unread == 2, "unread, with the warning")
+check(#whisper.messages == 1 and whisper.unread == 1, "unread")
 check(rendered == 1, "the open channel is drawn again")
 check(#C.store:Sorted({}) == 4, "no channel for the Battle.net whisper") -- main, party, guild, Ann
 check(C.LiveLine(11) == nil and C.LiveLine(13) == nil, "live text dropped once read")
@@ -209,9 +203,7 @@ local function Whisper(text, sender, lineID)
 end
 Whisper("hello", "Ann-Other", 16)
 local annLines = C.store:Get("whisper:Ann-Other").messages
-check(annLines[3].text == "hello" and annLines[4].text:find("marked", 1, true), "readable whisper warned right away")
-Whisper("yo", "Bob-Realm", 17)
-check(#C.store:Get("whisper:Bob-Realm").messages == 1, "unmarked whisperer: no warning")
+check(annLines[2].text == "hello" and #annLines == 2, "readable whisper stored right away")
 
 -- Like Blizzard's chat: a line hidden in the cinematic letterbox (16th
 -- argument) isn't stored; a Discord user in guild chat (18th) has no

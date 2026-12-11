@@ -5,8 +5,10 @@ local _, ns = ...
 -- (tests/wardrobe_store_test.lua).
 --
 -- db = {
---   version = 1,
---   sets = { { name = "Heal", items = { HEADSLOT = { guid, link }, ... } }, ... },
+--   version = 2,
+--   sets = { { name = "Heal", items = { HEADSLOT = { guid, link }, ... },
+--              -- the Blizzard set the wardrobe made for it, by id and name
+--              blizzardID = 3, blizzardName = "Heal" }, ... },
 --   shown = 1,           -- the set whose tab was open last
 --   bank = { [guid] = true }, -- items seen in the bank at the last visit
 -- }
@@ -17,11 +19,19 @@ local Store = {}
 ns.WardrobeStore = Store
 Store.__index = Store
 
-Store.VERSION = 1
+Store.VERSION = 2
 
 function Store.New(db)
 	db = db or {}
 	db.version = db.version or Store.VERSION
+	-- Version 1 didn't keep which Blizzard set it made: it used the one of the
+	-- set's name. Its sets may take that one over once (Equip.lua).
+	if db.version < 2 then
+		for _, set in ipairs(db.sets or {}) do
+			set.legacyCopy = true
+		end
+		db.version = 2
+	end
 	db.sets = db.sets or {}
 	db.bank = db.bank or {}
 	if not db.shown or not db.sets[db.shown] then

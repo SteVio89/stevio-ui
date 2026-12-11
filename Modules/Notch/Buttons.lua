@@ -1,8 +1,9 @@
 local addonName, ns = ...
 
 -- Moves the minimap buttons of other addons into the notch island, where they
--- sit in a grid below the other rows and stay clickable. Blizzard's own
--- buttons (looking for group, mail, tracking, ...) stay on the map.
+-- sit in a grid below the other rows and stay clickable. Of Blizzard's own
+-- buttons only the looking-for-group eye and the mail icon move there
+-- (Buttons.AddBlizzard); tracking stays with the map.
 
 local Buttons = {}
 ns.NotchButtons = Buttons
@@ -55,8 +56,9 @@ end
 local container, containerButtonSize
 -- Adopted buttons in a stable order; each sits centred in its own slot frame.
 local adopted, slots = {}, {}
--- stevio-ui's own buttons (players), waiting for the island to exist.
-local own, pendingOwn = {}, {}
+-- Buttons placed first (Blizzard's eye and mail icon), waiting for the
+-- island to exist; Blizzard's keep their colors, as they signal something.
+local own, pendingOwn, blizzard = {}, {}, {}
 local libDBIconHooked = false
 
 local function OwnerOf(name)
@@ -107,29 +109,47 @@ local function Adopt(button, size)
 
 	local slot = CreateFrame("Frame", nil, container)
 	slot:SetSize(size, size)
+	-- Blizzard's mail icon lays out its parent (the map's indicator row)
+	-- after every mail event; the grid lays itself out when the island opens.
+	slot.Layout = function() end
 	slot.button = button
 	slots[#slots + 1] = slot
 	table.sort(slots, function(a, b)
-		return Buttons.SlotOrder(own[a.button] ~= nil, a.button:GetName(), own[b.button] ~= nil, b.button:GetName())
+		return Buttons.SlotOrder(
+			own[a.button] ~= nil,
+			a.button:GetName() or "",
+			own[b.button] ~= nil,
+			b.button:GetName() or ""
+		)
 	end)
 
 	StripFrameArt(button)
 	-- Muted icons that light up on hover, like the rest of the UI.
-	ns.DesaturateUntilHover(button, function(frame)
-		local textures = {}
-		for _, region in ipairs({ frame:GetRegions() }) do
-			if region:IsObjectType("Texture") then
-				textures[#textures + 1] = region
+	if not blizzard[button] then
+		ns.DesaturateUntilHover(button, function(frame)
+			local textures = {}
+			for _, region in ipairs({ frame:GetRegions() }) do
+				if region:IsObjectType("Texture") then
+					textures[#textures + 1] = region
+				end
 			end
-		end
-		return textures
-	end)
+			return textures
+		end)
+	end
 	-- A 1 px accent edge while the button's window is open (own buttons).
 	slot.active = ns.CreateBorder(slot, 0)
 	slot.active:SetColor(unpack(ns.config.style.palette.accent))
 	slot.active:SetShown(false)
 	button:SetParent(slot)
-	button:SetScale(size / math.max(button:GetWidth(), button:GetHeight()))
+	local scale = size / math.max(button:GetWidth(), button:GetHeight())
+	button:SetScale(scale)
+	-- Edit Mode sets its own systems' scale again on every layout pass (the
+	-- looking-for-group eye); ours is put back each time.
+	hooksecurefunc(button, "SetScale", function(frame)
+		if math.abs(frame:GetScale() - scale) > 0.001 then
+			frame:SetScale(scale)
+		end
+	end)
 	if button.SetFixedFrameStrata then
 		button:SetFixedFrameStrata(false)
 		button:SetFixedFrameLevel(false)
@@ -138,7 +158,9 @@ local function Adopt(button, size)
 	button:SetFrameLevel(container:GetFrameLevel() + 5)
 	button:SetAlpha(1)
 	-- Dragging would move the button around the map again.
-	button:RegisterForDrag()
+	if button.RegisterForDrag then
+		button:RegisterForDrag()
+	end
 	-- LibDBIcon's "show on mouseover" fades buttons out once the cursor leaves.
 	if button.fadeOut then
 		hooksecurefunc(button.fadeOut, "Play", function(animation)
@@ -220,33 +242,14 @@ function Buttons.AddOwn(button, windowName)
 	end
 end
 
--- Creates one of stevio-ui's own island buttons: a cropped `icon`, a
--- tooltip with `title` (and `subtitle` in white below it, if given), and
--- `onClick`. It is parked in a hidden frame until the island adopts it.
--- `name` is its global name, `windowName` as for AddOwn.
-function Buttons.CreateOwn(name, icon, title, subtitle, onClick, windowName)
-	local parking = CreateFrame("Frame")
-	parking:Hide()
-	local button = CreateFrame("Button", name, parking)
-	local size = ns.config.notch.buttonSize
-	button:SetSize(size, size)
-	local texture = button:CreateTexture(nil, "ARTWORK")
-	texture:SetAllPoints()
-	texture:SetTexture(icon)
-	ns.CropIcon(texture)
-	button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-	button:SetScript("OnClick", onClick)
-	button:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-		GameTooltip:SetText(title)
-		if subtitle then
-			GameTooltip:AddLine(subtitle, 1, 1, 1)
-		end
-		GameTooltip:Show()
-	end)
-	button:SetScript("OnLeave", GameTooltip_Hide)
-	Buttons.AddOwn(button, windowName)
-	return button
+-- Places one of Blizzard's buttons (the looking-for-group eye, the mail
+-- icon) in the grid like one of stevio-ui's own. Blizzard keeps showing and
+-- hiding it; a hidden one leaves no gap.
+function Buttons.AddBlizzard(button)
+	if button and not button:IsProtected() then
+		blizzard[button] = true
+		Buttons.AddOwn(button)
+	end
 end
 
 -- Places the shown buttons in a grid of the given width; returns its height.
