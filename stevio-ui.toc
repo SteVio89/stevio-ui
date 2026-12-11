@@ -111,8 +111,6 @@ Modules\News\Config.lua
 Modules\News\Feed.lua
 Modules\News\News.lua
 
-Modules\Taxi\Config.lua
-Modules\Taxi\Taxi.lua
 
 Modules\Mailbox\Config.lua
 Modules\Mailbox\Total.lua
