@@ -8,7 +8,9 @@
 -- - AutoPushSpellToActionBar, which the client offers no option for
 --   (stevio-ui-tweaks/AutoPush);
 -- - the Cooldown Manager profile switched with the talent group (#122,
---   stevio-ui-layout/CooldownProfiles).
+--   stevio-ui-layout/CooldownProfiles);
+-- - the Edit Mode layout "stevio-ui" written from code, the player's own
+--   layouts untouched (#122, stevio-ui-layout/Layout).
 local check, _, fake = dofile("tests/helpers.lua")
 
 -- Lua patterns of calls that change what the player set up.
@@ -40,6 +42,12 @@ local FORBIDDEN = {
 local ALLOWED = {
 	["stevio-ui-tweaks/AutoPush/AutoPush.lua"] = {
 		'C_CVar.SetCVar(CVAR, "0") -- allowed: tests/no_settings_writes_test.lua',
+	},
+	["stevio-ui-layout/Layout/Layout.lua"] = {
+		"C_EditMode.SaveLayouts({ layouts = allLayouts, activeLayout = activeIndex }) -- allowed: tests/no_settings_writes_test.lua",
+		"C_EditMode.OnLayoutAdded(activeIndex, true, false) -- allowed: tests/no_settings_writes_test.lua",
+		"C_EditMode.SetActiveLayout(1) -- allowed: tests/no_settings_writes_test.lua",
+		"C_EditMode.SetActiveLayout(activeIndex) -- allowed: tests/no_settings_writes_test.lua",
 	},
 	["stevio-ui-layout/CooldownProfiles/Profiles.lua"] = {
 		"CooldownViewerSettings:UseDefaultLayout() -- allowed: tests/no_settings_writes_test.lua",
