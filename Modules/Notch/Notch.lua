@@ -507,11 +507,12 @@ end
 -- under the cursor that is reaching for them.
 
 -- Blizzard's status bars (XP, reputation) as they are shown now, for
--- Layout.BelowTopBars. Placed by the player in Edit Mode; only read.
+-- Layout.BelowTopBars. Placed by the player in Edit Mode; only read. Faded
+-- out (Blizzard's own fade, or the statusBars module) counts as not shown.
 local function TopBars()
 	local bars = {}
 	for _, bar in ipairs({ _G.MainStatusTrackingBarContainer or false, _G.SecondaryStatusTrackingBarContainer or false }) do
-		if bar and bar:IsVisible() and bar:GetBottom() then
+		if bar and bar:IsVisible() and bar:GetEffectiveAlpha() > 0 and bar:GetBottom() then
 			bars[#bars + 1] =
 				{ left = bar:GetLeft(), right = bar:GetRight(), top = bar:GetTop(), bottom = bar:GetBottom() }
 		end

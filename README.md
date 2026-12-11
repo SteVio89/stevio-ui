@@ -137,6 +137,10 @@ way.
   opens; `Shift-M` switches to it and back as well) gets a panel look,
   a size of its own (`zoneMap` in the maps options), mouse-wheel zoom and
   follows you while zoomed in.
+- **XP and reputation bars** – Blizzard's bars turn invisible and ignore
+  the mouse, since the notch shows both (`statusBars`). They stay where Edit
+  Mode puts them, so frames snapped to them keep their place, and they show
+  while Edit Mode is open so they can still be moved.
 - **Mark toolbar** – on top of the shown map, right aligned (below it where
   the map sits at the top of the screen): the eight raid
   symbols (skull first) and a clear button. Left click puts the symbol on the
