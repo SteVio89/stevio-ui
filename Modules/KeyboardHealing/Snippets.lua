@@ -16,13 +16,29 @@ ns.KeyboardHealingSnippets = Snippets
 -- a press only returns to the current frame's unit.
 Snippets.NAVIGATE = [[
 	local count = owner:GetAttribute("frameCount") or 0
+	-- Your own frame (f0 here) only counts beside the classic party frames.
+	local player
+	for index = 1, owner:GetAttribute("classicCount") or 0 do
+		local frame = owner:GetFrameRef("classic" .. index)
+		if frame and frame:IsVisible() then
+			player = owner:GetFrameRef("player")
+			break
+		end
+	end
 	local cur = current
 	if cur and not (cur:IsVisible() and cur:GetAttribute("unit")) then
 		cur = nil
 	end
+	-- Your own frame left behind when the group became a raid.
+	if cur and cur == owner:GetFrameRef("player") and not player then
+		cur = nil
+	end
 	if not cur then
-		for index = 1, count do
-			local frame = owner:GetFrameRef("f" .. index)
+		for index = 0, count do
+			local frame = player
+			if index > 0 then
+				frame = owner:GetFrameRef("f" .. index)
+			end
 			if frame and frame:IsVisible() and frame:GetAttribute("unit") then
 				cur = frame
 				break
@@ -36,8 +52,11 @@ Snippets.NAVIGATE = [[
 		if left then
 			local x, y = left + width / 2, bottom + height / 2
 			local best, bestScore
-			for index = 1, count do
-				local frame = owner:GetFrameRef("f" .. index)
+			for index = 0, count do
+				local frame = player
+				if index > 0 then
+					frame = owner:GetFrameRef("f" .. index)
+				end
 				if frame and frame ~= cur and frame:IsVisible() and frame:GetAttribute("unit") then
 					local fLeft, fBottom, fWidth, fHeight = frame:GetRect()
 					if fLeft then

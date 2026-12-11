@@ -21,13 +21,25 @@ local controller
 local frames = {}
 local known, wrapped = {}, {}
 
--- Blizzard's party frames, its raid frames by group (keep groups together)
--- and its raid frames as one list (otherwise); those not made yet are left out.
+-- Blizzard's classic party frames (the default for a party), its
+-- raid-style party frames, its raid frames by group (keep groups together)
+-- and its raid frames as one list (otherwise); those not made yet are left
+-- out. Only the shown ones count when moving. The classic party frames
+-- leave out the player, so your own frame (PlayerFrame) joins them while
+-- they show; it is no part of the raid frames' grid.
+local classic = {}
 local function CollectFrames()
 	local function Add(frame)
 		if frame and frame:IsProtected() and not known[frame] then
 			known[frame] = true
 			frames[#frames + 1] = frame
+			return true
+		end
+	end
+	for index = 1, MAX_PARTY_MEMBERS or 4 do
+		local frame = PartyFrame and PartyFrame["MemberFrame" .. index]
+		if Add(frame) then
+			classic[#classic + 1] = frame
 		end
 	end
 	for index = 1, MEMBERS_PER_RAID_GROUP or 5 do
@@ -55,12 +67,36 @@ local function Refresh()
 			SecureHandlerWrapScript(frame, "OnClick", controller, Snippets.SYNC_FROM_CLICK)
 		end
 	end
+	for index, frame in ipairs(classic) do
+		SecureHandlerSetFrameRef(controller, "classic" .. index, frame)
+	end
+	controller:SetAttribute("classicCount", #classic)
+	if PlayerFrame and PlayerFrame:IsProtected() then
+		SecureHandlerSetFrameRef(controller, "player", PlayerFrame)
+		if not wrapped[PlayerFrame] then
+			wrapped[PlayerFrame] = true
+			SecureHandlerWrapScript(PlayerFrame, "OnClick", controller, Snippets.SYNC_FROM_CLICK)
+		end
+	end
 	controller:SetAttribute("frameCount", #frames)
+end
+
+-- PlayerFrame, while it is part of the classic party frames.
+local function PlayerFrameInParty()
+	for _, frame in ipairs(classic) do
+		if frame:IsVisible() then
+			return PlayerFrame
+		end
+	end
 end
 
 -- The shown frame whose unit is `which`. A secret answer counts as no.
 local function FrameOf(which)
+	local list = { PlayerFrameInParty() }
 	for _, frame in ipairs(frames) do
+		list[#list + 1] = frame
+	end
+	for _, frame in ipairs(list) do
 		local unit = frame:IsVisible() and frame:GetAttribute("unit")
 		if unit then
 			local isUnit = UnitIsUnit(unit, which)

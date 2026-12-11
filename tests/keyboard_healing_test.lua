@@ -28,7 +28,8 @@ end
 
 -- One press against `frames` (listed as f1..fN), starting on `current`.
 -- Returns the snippet's result, the new current frame and the targeted unit.
-local function Press(frames, current, button, canAssist)
+local function Press(frames, current, button, canAssist, extra)
+	extra = extra or {}
 	local targeter = { attributes = {} }
 	function targeter:SetAttribute(name, value)
 		self.attributes[name] = value
@@ -40,10 +41,17 @@ local function Press(frames, current, button, canAssist)
 		abs = math.abs,
 		owner = {
 			GetAttribute = function(_, name)
-				return name == "frameCount" and #frames or nil
+				if name == "frameCount" then
+					return #frames
+				end
+				return extra[name]
 			end,
 			GetFrameRef = function(_, name)
-				return frames[tonumber(name:match("^f(%d+)$"))]
+				local index = tonumber(name:match("^f(%d+)$"))
+				if index then
+					return frames[index]
+				end
+				return extra[name]
 			end,
 		},
 		PlayerCanAssist = function(unit)
@@ -132,5 +140,26 @@ env = {
 Run(Snippets.SET_CURRENT, env)
 check(env.current == party[5], "set from Lua")
 print("sync ok")
+
+-- Blizzard's classic party frames leave out the player: your own frame joins
+-- them while they show (above them, as by default), not beside raid frames.
+local me = Frame("player", 0, -3)
+local classic = { Frame("party1", 0, 0), Frame("party2", 0, 1) }
+local withMe = { player = me, classic1 = classic[1], classicCount = 1 }
+_, current, unit = Press(classic, nil, "down", true, withMe)
+check(current == me and unit == "player", "a party starts on your own frame")
+_, current = Press(classic, me, "down", true, withMe)
+check(current == classic[1], "down from your frame to the party")
+_, current = Press(classic, classic[1], "up", true, withMe)
+check(current == me, "and up again")
+classic[1].IsVisible = function()
+	return false
+end
+classic[2].IsVisible = function()
+	return false
+end
+_, current = Press({ party[1], party[2] }, me, "down", true, withMe)
+check(current == party[1], "classic party frames hidden (a raid): your frame doesn't count")
+print("classic party ok")
 
 print("keyboard healing tests passed")
