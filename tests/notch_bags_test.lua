@@ -81,7 +81,7 @@ local function Frame(name, kind)
 		self.shown = false
 	end
 	function frame:IsObjectType(objectType)
-		return objectType == self.kind or (objectType == "Button" and self.kind == "ItemButton")
+		return objectType == self.kind
 	end
 	function frame:GetChildren()
 		return unpack(self.children)

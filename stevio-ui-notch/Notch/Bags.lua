@@ -29,15 +29,21 @@ local function Adopted()
 	return holder ~= nil and MainMenuBarBackpackButton:GetParent() == holder
 end
 
+-- ItemButton is its own widget type; checked by name too in case the client
+-- doesn't count it as a Button.
+local function IsButton(frame)
+	return frame:IsObjectType("Button") or frame:IsObjectType("ItemButton")
+end
+
 local function BagButtons()
 	local buttons = {}
 	for _, name in ipairs(PARTS) do
 		local part = _G[name]
-		if part and part:IsObjectType("Button") then
+		if part and IsButton(part) then
 			buttons[#buttons + 1] = part
 		elseif part then
 			for _, child in ipairs({ part:GetChildren() }) do
-				if child:IsObjectType("Button") then
+				if IsButton(child) then
 					buttons[#buttons + 1] = child
 				end
 			end
