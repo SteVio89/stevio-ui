@@ -16,6 +16,10 @@ local _, ns = ...
 -- `opts`:
 -- - immediate: frames that are not protected show and hide at once even in
 --   combat, instead of waiting with the others.
+-- - alphaOnly(frame): while it returns true, only the alpha changes and the
+--   real Show/Hide is left out, e.g. for a frame in Blizzard's default
+--   position, where hiding it from addon code would reorder (and taint) the
+--   container laying it out.
 -- - canShow(frame): when it returns false, showing leaves the frame as it is
 --   instead of showing it, for a frame Blizzard itself keeps hidden while
 --   it has nothing to show. Hiding always hides.
@@ -24,6 +28,9 @@ function ns.ManageShown(frames, opts)
 	local hidden, applying = false, false
 
 	local function SetFrameShown(frame)
+		if opts.alphaOnly and opts.alphaOnly(frame) then
+			return
+		end
 		if hidden or not opts.canShow or opts.canShow(frame) then
 			frame:SetShown(not hidden)
 		end

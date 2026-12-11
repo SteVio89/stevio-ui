@@ -14,7 +14,8 @@ way.
 
 > **stevio-ui never changes your game settings.** It writes no CVars, no saved
 > keybindings and no Edit Mode layout: what you set up with Blizzard's tools
-> stays as it is. Its own keys (`,` `.` `-` and the arrow keys) are override
+> stays as it is. The one exception is `AutoPushSpellToActionBar` (see No
+> auto-push), which the game offers no option for. Its own keys (`,` `.` `-` and the arrow keys) are override
 > bindings that last only while the addon runs, and Blizzard's frames stay
 > where Edit Mode puts them. `tests/no_settings_writes_test.lua` fails if code
 > that writes any of these comes back.
@@ -143,7 +144,10 @@ way.
 - **Objective tracker** – Blizzard's, where Edit Mode puts it; hidden at
   login (`shownOnLogin`) and toggled with `-` (in combat it turns invisible
   at once and really hides once the fight is over). It only shows while it
-  has something to track, and always while Edit Mode is open.
+  has something to track, and always while Edit Mode is open. In Blizzard's
+  default position it only turns invisible and still takes clicks there:
+  hiding it there would make Blizzard's own layout of the right side fail in
+  fights. Move it anywhere in Edit Mode and it really hides.
 - **Keyboard healing** – the arrow keys move between Blizzard's raid or party
   frames and target the player there, so heals can be cast without a mouse;
   Blizzard's target highlight shows where you are. Movement follows where the
@@ -202,7 +206,10 @@ way.
   the browser starts on its own stay Blizzard's. The list stays Blizzard's; it
   cannot tell which language a group speaks.
 - **No auto-push** – new spells no longer land on your action bars by
-  themselves (Blizzard's "automatically push spells" option is only read).
+  themselves: the `AutoPushSpellToActionBar` CVar is set to 0 at login when
+  it isn't already (the game has no option for it in its menus), and a spell
+  the game still pushes is taken off the bar again. `enabled = false` in its
+  options leaves the CVar alone.
 - **Wardrobe** – gear sets (e.g. "Heal" and "Tank" for a dual-spec paladin)
   as a mannequin beside the bags, or beside the bank while it is open: one
   tab per set, the slots like on the character sheet (without shirt and

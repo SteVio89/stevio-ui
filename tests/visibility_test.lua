@@ -73,6 +73,27 @@ combat.End()
 check(not other.shown, "hidden after combat")
 print("deferred ok")
 
+-- alphaOnly: while it says so, only the alpha changes.
+local inPlace = true
+local fadedOnly = Frame(false)
+controller = ns.ManageShown({ fadedOnly }, {
+	alphaOnly = function()
+		return inPlace
+	end,
+})
+controller:SetHidden(true)
+check(fadedOnly.shown and fadedOnly.alpha == 0 and fadedOnly.setShownCalls == 0, "only faded")
+fadedOnly:Show()
+check(fadedOnly.shown and fadedOnly.setShownCalls == 0, "re-show only fades again")
+controller:SetHidden(false)
+check(fadedOnly.shown and fadedOnly.alpha == 1, "faded in again")
+inPlace = false
+controller:SetHidden(true)
+check(not fadedOnly.shown, "really hidden once moved")
+controller:SetHidden(false)
+check(fadedOnly.shown and fadedOnly.alpha == 1, "shown again")
+print("alpha only ok")
+
 -- canShow: showing leaves a frame alone while it has nothing to show;
 -- hiding still hides.
 local hasContent = false
