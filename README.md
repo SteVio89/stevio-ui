@@ -36,7 +36,7 @@ game's AddOns list.
 | `stevio-ui-wardrobe` | Wardrobe |
 | `stevio-ui-healing` | Keyboard healing |
 | `stevio-ui-tweaks` | Mailbox, quest rewards, group finder, no auto-push |
-| `stevio-ui-layout` | For now only `/sui layout dump` (read-only) |
+| `stevio-ui-layout` | Cooldown Manager profile per talent group, `/sui layout dump` (read-only) |
 
 ## Features
 
@@ -267,6 +267,17 @@ game's AddOns list.
   tooltip warns, and deleting one warns in the chat (`warnings`); the game
   doesn't let addons block those. Every tooltip names the item's sets. A key
   puts on the next set; sets are stored per character.
+- **Cooldown Manager profile per talent group** – Blizzard switches the
+  Cooldown Manager profile per specialization only, and Forever has one
+  specialization per class, so its two talent groups never switch. Below
+  Blizzard's Cooldown Manager window two dropdowns ("Primary talents",
+  "Secondary talents") pick the profile for each group; the active group's
+  label is bright. On a talent-group switch, and at login, the picked profile
+  is activated the way Blizzard's own dropdown does it (out of combat;
+  this saves the Cooldown Manager data, an exception to "never write the
+  player's settings" the player chose). "Don't switch" leaves a group alone;
+  a deleted profile or one of another class is never switched to. Picks are
+  stored per character.
 
 ## Installation
 

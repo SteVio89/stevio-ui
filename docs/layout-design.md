@@ -64,13 +64,19 @@ same every time and works for (nearly) every class.
 9. A **backup** of all the player's Edit Mode layouts (export strings) is
    saved before the first write.
 10. These writes are exceptions to #117's rule, allow-listed one by one in
-    `tests/no_settings_writes_test.lua`: `C_EditMode.SaveLayouts`,
-    `C_EditMode.OnLayoutAdded`, `C_EditMode.SetActiveLayout` (layout part)
-    and the Cooldown Manager profile switch.
+    `tests/no_settings_writes_test.lua`: the Cooldown Manager profile switch
+    (built), and later `C_EditMode.SaveLayouts`, `C_EditMode.OnLayoutAdded`,
+    `C_EditMode.SetActiveLayout` (writer).
 
 ## Build steps
 
-Status: only step 2 is built (the player asked for the dump first).
+Status: steps 2 and 3 are built. After five dumps (Paladin both groups,
+Rogue) the player chose the profile switch first; the writer (step 4) waits.
+The dumps confirmed: Forever reports the talent group (`specialization` is 1
+in both groups, so the switch keys on the group); changing the group alone
+left the Cooldown Manager on the other group's profile; the active profile
+id reads correctly. Essential bar widths seen: 98 (Rogue 1), 242
+(Heal-Pala), 338 (Paladin group 1), 434 (group 2 on the wrong profile).
 
 1. Spec (this file).
 2. `/sui layout dump`: read-only export of the active layout, the live rect
@@ -86,5 +92,5 @@ Status: only step 2 is built (the player asked for the dump first).
 
 - The centre-cluster arrangement: taken from the imported layout, then
   checked with the player.
-- Whether `C_SpecializationInfo.GetSpecialization()` differs per group in
-  Forever (the dump records it).
+- ~~Whether `C_SpecializationInfo.GetSpecialization()` differs per group~~:
+  it doesn't (1 in both groups).
