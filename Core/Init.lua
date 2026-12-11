@@ -137,8 +137,7 @@ function ns.RegisterModuleCommand(name, moduleName, handler)
 			handler(input)
 			return
 		end
-		local label = ns.ConfigLabel and ns.ConfigLabel(moduleName) or moduleName
-		ns.Print(ns.T("%s is turned off", "%s ist ausgeschaltet"):format(label))
+		ns.Print(ns.T("%s is turned off", "%s ist ausgeschaltet"):format(moduleName))
 	end)
 end
 
@@ -206,9 +205,10 @@ end
 -- A /reload during combat starts the addon under lockdown, where secure frames
 -- can't be configured; building everything afterwards avoids half-set-up frames.
 ns.RegisterEvent("PLAYER_LOGIN", function()
-	if not (StevioUIState and StevioUIState.consented) then
-		ns.ShowConsent()
-		return
-	end
+	StevioUIState = StevioUIState or {}
+	-- Left from the takeover of game settings (until #117): the consent, the
+	-- backup of the settings from before it and the profile's timestamp.
+	StevioUIState.consented, StevioUIState.consentTime = nil, nil
+	StevioUIState.backup, StevioUIState.lastApplied = nil, nil
 	ns.RunAfterCombat(EnableModules)
 end)

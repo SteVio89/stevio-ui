@@ -8,7 +8,6 @@ local Read = fake.Read
 local xml = Read("Bindings.xml")
 local names = Read("Core/Bindings.lua")
 local luacheckrc = Read(".luacheckrc")
-local profile = Read("Modules/Settings/Profile.lua")
 
 -- Every function defined on ns anywhere in the addon.
 local defined = {}
@@ -42,8 +41,4 @@ for name in names:gmatch("BINDING_NAME_([%w_]+) = ") do
 	check(bindings[name], "BINDING_NAME_" .. name .. " has a binding in Bindings.xml")
 end
 
--- The profile binds keys to existing commands of this addon.
-for command in profile:gmatch('"(STEVIOUI_[%w_]+)"') do
-	check(bindings[command], "profile binds unknown command " .. command)
-end
 print("bindings tests passed")
