@@ -109,6 +109,9 @@ local function Adopt(button, size)
 
 	local slot = CreateFrame("Frame", nil, container)
 	slot:SetSize(size, size)
+	-- Blizzard's mail icon lays out its parent (the map's indicator row)
+	-- after every mail event; the grid lays itself out when the island opens.
+	slot.Layout = function() end
 	slot.button = button
 	slots[#slots + 1] = slot
 	table.sort(slots, function(a, b)
