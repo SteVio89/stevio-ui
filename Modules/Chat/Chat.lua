@@ -262,8 +262,7 @@ end
 
 -- The chat's width is a share of the screen (`widthFraction`), which a
 -- change of UI scale or window size changes; the copy view follows the
--- message area by itself. Blizzard's own (invisible) chat window keeps the
--- size written into the Edit Mode layout at login.
+-- message area by itself.
 function C.ApplyWidth()
 	local width = C.ChatWidth()
 	C.ui.frame:SetWidth(width)

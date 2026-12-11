@@ -20,8 +20,6 @@ Core\Util.lua
 Core\Visibility.lua
 Core\Realm.lua
 Core\TextWindow.lua
-Core\EditModeSystems.lua
-Core\EditModeLayout.lua
 
 
 Modules\AutoPush\Config.lua

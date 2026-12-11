@@ -199,7 +199,6 @@ local function EnableModules()
 			module.active = ns.SafeCall(module.OnEnable, module)
 		end
 	end
-	ns.ApplyEditModeLayout()
 end
 
 -- A /reload during combat starts the addon under lockdown, where secure frames

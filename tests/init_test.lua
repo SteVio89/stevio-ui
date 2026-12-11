@@ -208,14 +208,10 @@ ns.RegisterModule("last", {
 		enabled[#enabled + 1] = self.name
 	end,
 })
-local layoutApplied = false
-function ns.ApplyEditModeLayout()
-	layoutApplied = true
-end
-_G.StevioUIState = { consented = true }
+_G.StevioUIState = { consented = true, backup = {} }
 onEvent(nil, "PLAYER_LOGIN")
 check(table.concat(enabled, " ") == "last", "later module enabled, disabled one skipped")
-check(layoutApplied, "layout applied after a failing module")
+check(StevioUIState.consented == nil and StevioUIState.backup == nil, "the old takeover's state is dropped")
 check(#reported == 1 and reported[1]:find("module broke", 1, true), "module error reported")
 print("module isolation ok")
 

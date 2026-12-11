@@ -241,16 +241,6 @@ do
 end
 print("lines ok")
 
--- Edit Mode size of Blizzard's chat.
-do
-	local Setting = { WidthHundreds = 1, WidthTensAndOnes = 2, HeightHundreds = 3, HeightTensAndOnes = 4 }
-	local size = C.SizeSettings(Setting, 640, 300)
-	check(size[1] == 6 and size[2] == 40 and size[3] == 3 and size[4] == 0, "size split into hundreds and the rest")
-	size = C.SizeSettings(Setting, 99, 800)
-	check(size[1] == 0 and size[2] == 99 and size[3] == 8 and size[4] == 0, "small width")
-end
-print("size ok")
-
 -- Raid icons and group tags on receiving, through Blizzard's helpers.
 do
 	_G.ChatFrameUtil = {
