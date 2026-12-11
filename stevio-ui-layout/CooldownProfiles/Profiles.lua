@@ -82,8 +82,34 @@ function ns.SetCooldownProfilePick(group, id)
 	end
 end
 
+-- A talent group switch isn't done when ACTIVE_TALENT_GROUP_CHANGED fires:
+-- the new group's spells and talents arrive just after it. Switching right
+-- away made Blizzard build the bars from the old spell list, so some icons
+-- were missing until a reload. So the switch waits until the spell and
+-- talent updates have been quiet for a moment.
+local SETTLE_SECONDS = 1
+local settleTimer
+
+local function ApplyWhenSettled()
+	if settleTimer then
+		settleTimer:Cancel()
+	end
+	settleTimer = C_Timer.NewTimer(SETTLE_SECONDS, function()
+		settleTimer = nil
+		ApplySoon()
+	end)
+end
+
+local function OnSpellsOrTalentsChanged()
+	if settleTimer then
+		ApplyWhenSettled()
+	end
+end
+
 function Profiles:OnEnable()
-	ns.RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED", ApplySoon)
+	ns.RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED", ApplyWhenSettled)
+	ns.RegisterEvent("SPELLS_CHANGED", OnSpellsOrTalentsChanged)
+	ns.RegisterEvent("TRAIT_CONFIG_UPDATED", OnSpellsOrTalentsChanged)
 	-- At login Blizzard picks the profile last used, maybe in the other
 	-- group. Its manager reads the profiles a moment after these events.
 	local function ApplyNextFrame()

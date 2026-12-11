@@ -14,11 +14,39 @@ C_SpecializationInfo = {
 		return group
 	end,
 }
+-- NewTimer callbacks wait until the test runs them with FireTimers().
+local timers = {}
 C_Timer = {
 	After = function(_, fn)
 		fn()
 	end,
+	NewTimer = function(_, fn)
+		local timer = { fn = fn }
+		function timer.Cancel()
+			timer.cancelled = true
+		end
+		timers[#timers + 1] = timer
+		return timer
+	end,
 }
+local function PendingTimers()
+	local count = 0
+	for _, timer in ipairs(timers) do
+		if not timer.cancelled then
+			count = count + 1
+		end
+	end
+	return count
+end
+local function FireTimers()
+	local pending = timers
+	timers = {}
+	for _, timer in ipairs(pending) do
+		if not timer.cancelled then
+			timer.fn()
+		end
+	end
+end
 
 local loaded = false
 local active -- nil: Blizzard's starter layout
@@ -109,12 +137,20 @@ ns.SetCooldownProfilePick(2, 4)
 check(#calls == 1, "pick for the inactive group waits")
 group = 2
 events.ACTIVE_TALENT_GROUP_CHANGED("ACTIVE_TALENT_GROUP_CHANGED", 2, 1)
-check(calls[2] == "set 4", "group switch switches the profile")
+check(#calls == 1, "group switch waits for the new spells")
+events.SPELLS_CHANGED()
+events.TRAIT_CONFIG_UPDATED()
+check(#calls == 1 and PendingTimers() == 1, "spell and talent updates restart the wait")
+FireTimers()
+check(calls[2] == "set 4", "group switch switches the profile once settled")
+events.SPELLS_CHANGED()
+check(PendingTimers() == 0, "spell updates outside a group switch don't start a wait")
 
 -- In combat it waits until combat ends.
 group = 1
 combat = true
 events.ACTIVE_TALENT_GROUP_CHANGED("ACTIVE_TALENT_GROUP_CHANGED", 1, 2)
+FireTimers()
 check(#calls == 2, "nothing switches in combat")
 combat = false
 for _, fn in ipairs(queued) do
