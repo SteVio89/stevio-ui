@@ -73,6 +73,9 @@ Modules\Maps\Maps.lua
 Modules\StatusBars\Config.lua
 Modules\StatusBars\StatusBars.lua
 
+Modules\PlayerFrame\Config.lua
+Modules\PlayerFrame\PlayerFrame.lua
+
 
 Modules\QuestRewards\Config.lua
 Modules\QuestRewards\Choices.lua

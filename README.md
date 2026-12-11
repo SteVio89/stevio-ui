@@ -141,6 +141,13 @@ way.
   the mouse, since the notch shows both (`statusBars`). They stay where Edit
   Mode puts them, so frames snapped to them keep their place, and they show
   while Edit Mode is open so they can still be moved.
+- **Player frame** – Blizzard's player frame keeps only its portrait (and
+  the small icons on it), for the right-click menu on yourself: the health
+  and mana bars, the frame's border art, name, level and the class resources
+  under it (combo points, runes, ...) turn invisible and ignore the mouse,
+  also in Edit Mode (`playerFrame`). The frame itself is left alone: it stays
+  where Edit Mode puts it, can still be moved there, and a click where the
+  bars were still reaches it like one on the portrait.
 - **Mark toolbar** – on top of the shown map, right aligned (below it where
   the map sits at the top of the screen): the eight raid
   symbols (skull first) and a clear button. Left click puts the symbol on the
