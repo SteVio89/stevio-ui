@@ -69,6 +69,11 @@ ns.config.notch = {
 	-- stays in its Edit Mode place.
 	microMenu = true,
 
+	-- Blizzard's bag buttons (backpack, bag slots) as a row below the micro
+	-- menu, at their Edit Mode size or shrunk to fit. Blizzard's bar stays in
+	-- its Edit Mode place, invisible. Off: the bags stay on that bar.
+	bagsBar = true,
+
 	durabilityWarn = 0.5,
 	durabilityCritical = 0.2,
 

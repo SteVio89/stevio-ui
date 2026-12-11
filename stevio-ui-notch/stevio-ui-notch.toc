@@ -15,6 +15,7 @@ Notch\Zone.lua
 Notch\Buttons.lua
 Notch\Layout.lua
 Notch\Micro.lua
+Notch\Bags.lua
 Notch\Notch.lua
 
 StatusBars\Config.lua

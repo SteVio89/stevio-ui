@@ -142,7 +142,9 @@ game's AddOns list.
   you have mail, `mail`; the looking-for-group eye stays where Edit Mode puts
   it), the
   other addons' minimap buttons (muted until hovered, `minimapButtons`) and
-  Blizzard's micro menu, shrunk to fit (`microMenu`). The time follows
+  Blizzard's micro menu and below it Blizzard's bag buttons, both shrunk to
+  fit (`microMenu`, `bagsBar`; the empty bag bar stays invisible where Edit
+  Mode puts it, so whatever hangs off it doesn't move). The time follows
   Blizzard's clock options.
 - **Maps** – `.` switches between Blizzard's minimap, its zone map and
   neither; the choice is kept across sessions. While Edit Mode is open the

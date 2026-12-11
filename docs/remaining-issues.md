@@ -646,3 +646,18 @@ Written without a client to test in; everything below needs a check.
   the count; the line doesn't blink out and fade in again.
 - Mark toolbar: the symbol tooltips use the client's own names (German
   client: Blizzard's German wording, which may differ slightly from before).
+
+### Bag buttons in the notch (#121)
+Written without a client to test in.
+- Open the island: below the micro menu the backpack and bag slots sit in a
+  row, centered, shrunk where the island is too narrow. Closed, they are
+  invisible and can't be clicked.
+- Clicking opens the bags; dragging a bag onto a slot equips it; the free
+  slot count on the backpack updates. Equipping or removing a bag relays the
+  row out without a gap.
+- Where the bag bar used to be nothing is drawn and nothing takes clicks. In
+  Edit Mode the bar can still be selected there (invisible) and changing its
+  orientation, size or padding changes the row in the island.
+- Bar 1, the micro menu and the loot ticker (still above the invisible bar)
+  stay where they were; no Lua error after `/reload`, entering and leaving a
+  vehicle or opening and closing Edit Mode.
