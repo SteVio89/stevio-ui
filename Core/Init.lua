@@ -3,7 +3,6 @@ local addonName, ns = ...
 -- The single global exists only so Bindings.xml and /dump can reach the addon.
 StevioUI = ns
 
-ns.name = addonName
 ns.config = {}
 
 -- Texts come in German and English, picked by the client language.

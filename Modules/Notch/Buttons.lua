@@ -1,4 +1,4 @@
-local addonName, ns = ...
+local _, ns = ...
 
 -- Moves the minimap buttons of other addons into the notch island, where they
 -- sit in a grid below the other rows and stay clickable. Of Blizzard's own
@@ -26,8 +26,8 @@ local FRAME_ART = {
 
 -- info: name, owner (the addon that created the frame's global, nil for
 -- Blizzard), isButton, width, height.
-function Buttons.IsAddonButton(info, ownAddon)
-	if not info.isButton or not info.name or not info.owner or info.owner == ownAddon then
+function Buttons.IsAddonButton(info)
+	if not info.isButton or not info.name or not info.owner or ns.IsOwnAddon(info.owner) then
 		return false
 	end
 	return info.width >= MIN_BUTTON_SIZE and info.height >= MIN_BUTTON_SIZE
@@ -187,7 +187,7 @@ local function Consider(frame, size)
 		width = frame:GetWidth(),
 		height = frame:GetHeight(),
 	}
-	if Buttons.IsAddonButton(info, addonName) then
+	if Buttons.IsAddonButton(info) then
 		Adopt(frame, size)
 	end
 end

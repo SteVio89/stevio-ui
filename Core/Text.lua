@@ -5,6 +5,12 @@ local _, ns = ...
 -- so the stores and their tests under plain Lua can use them;
 -- tests/text_test.lua checks them.
 
+-- Whether an addon name is stevio-ui or one of its parts (stevio-ui-chat, ...),
+-- as the client names addons in events and frame owners.
+function ns.IsOwnAddon(name)
+	return name == "stevio-ui" or (type(name) == "string" and name:sub(1, 10) == "stevio-ui-")
+end
+
 -- The text without leading and trailing whitespace; "" for nil.
 function ns.Trim(text)
 	return (text or ""):match("^%s*(.-)%s*$")

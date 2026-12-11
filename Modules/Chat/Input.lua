@@ -202,7 +202,7 @@ end
 -- code during the lockdown. Picking the target by hand works. The box itself
 -- is only ever opened by the game (see the top of this file).
 function C.OnActionBlocked(_, addon, action)
-	if addon ~= ns.name or not C.InLockdown() then
+	if not ns.IsOwnAddon(addon) or not C.InLockdown() then
 		return
 	end
 	ns.Print(

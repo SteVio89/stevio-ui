@@ -9,6 +9,11 @@ function ns.T(english, german)
 end
 loadAddonFile("Core/Text.lua", ns)
 
+-- IsOwnAddon: the core and its parts, nothing else.
+check(ns.IsOwnAddon("stevio-ui") and ns.IsOwnAddon("stevio-ui-chat"), "own addons")
+check(not ns.IsOwnAddon("stevio-uix") and not ns.IsOwnAddon("DBM-Core") and not ns.IsOwnAddon(nil), "other addons")
+print("own addon ok")
+
 -- Trim, TrimOrNil, FirstLine.
 check(ns.Trim("  a b \n") == "a b" and ns.Trim(nil) == "" and ns.Trim("   ") == "", "trim")
 check(ns.TrimOrNil(" x ") == "x" and ns.TrimOrNil("  ") == nil and ns.TrimOrNil(nil) == nil, "trim or nil")

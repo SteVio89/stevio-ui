@@ -75,7 +75,6 @@ _G.ChatFrameUtil = {
 local printed = {}
 local events = {}
 local ns = {
-	name = "stevio-ui",
 	T = function(english)
 		return english
 	end,
@@ -215,7 +214,8 @@ check(#printed == 0, "outside the lockdown: not ours to explain")
 lockdown = true
 events.ADDON_ACTION_BLOCKED("ADDON_ACTION_BLOCKED", "other-addon", "Foo()")
 check(#printed == 0, "other addons' blocks: nothing")
-events.ADDON_ACTION_FORBIDDEN("ADDON_ACTION_FORBIDDEN", "stevio-ui", "SendChatMessage()")
+-- The client names the part whose code it blocked: the chat's own addon.
+events.ADDON_ACTION_FORBIDDEN("ADDON_ACTION_FORBIDDEN", "stevio-ui-chat", "SendChatMessage()")
 check(printed[1] and printed[1]:find("/p, /g or /w Name", 1, true), "blocked in the lockdown: how to send it")
 lockdown = false
 
