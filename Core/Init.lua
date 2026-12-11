@@ -187,7 +187,7 @@ ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
 end)
 
 -- Each module enables protected: one failing module doesn't keep the later
--- ones (Settings with /sui config and /sui restore last) from loading.
+-- ones from loading.
 local function EnableModules()
 	for _, module in ipairs(modules) do
 		local config = ns.config[module.name]

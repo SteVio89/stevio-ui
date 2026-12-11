@@ -236,7 +236,7 @@ function ns.DesaturateUntilHover(frame, regions)
 	return Set
 end
 
--- Backdrop of windows and overlay panels (notes, players, flight list): the
+-- Backdrop of windows and overlay panels (the wardrobe, the error log): the
 -- theme's panel color, a little more opaque.
 function ns.PanelColor()
 	local panel = style.palette.panel

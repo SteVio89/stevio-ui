@@ -5,7 +5,7 @@ local _, ns = ...
 -- Blizzard's mail frame shows its icon texture in only two places: when a
 -- mail event finds no animation to play, and when one of its two flipbook
 -- animations finishes. Everything else hides it: the animation starting, and
--- OnHide, which also runs when only a parent goes away (the corner toggle
+-- OnHide, which also runs when only a parent goes away (the map key
 -- hiding the map, Alt-Z, a cinematic). So any path where an animation is
 -- stopped instead of finished, or where the frame comes back without a new
 -- mail event, leaves the frame there empty while mail is still waiting.

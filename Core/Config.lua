@@ -44,8 +44,7 @@ ns.config.style = {
 			pillText = { 0.79, 0.80, 0.82 },
 			xpFrom = { 0.43, 0.23, 0.62 },
 			xpTo = { 0.64, 0.35, 0.82 },
-			-- Hints that need attention and actions that can't be undone
-			-- (the settings window's key conflicts and reset).
+			-- Hints that need attention and things going wrong.
 			warning = { 0.92, 0.62, 0.25 },
 			danger = { 0.86, 0.36, 0.36 },
 		},

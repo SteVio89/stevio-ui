@@ -6,9 +6,9 @@ local _, ns = ...
 local style = ns.config.style
 
 -- Fills `palette` (a new table if nil) with the colors of `style.theme`.
--- Unknown names (a typo in the options panel) fall back to themes.dusk; the
+-- Unknown names (a typo in Core/Config.lua) fall back to themes.dusk; the
 -- other theme is themes.violet. The table is filled in place, so code holding
--- on to it sees the colors chosen after the saved overrides load. Pure, tested
+-- on to it sees the colors if the theme is applied again. Pure, tested
 -- in tests/theme_test.lua.
 function ns.ResolveTheme(styleConfig, palette)
 	local theme = styleConfig.themes[styleConfig.theme] or styleConfig.themes.dusk
@@ -48,16 +48,3 @@ function ns.ApplyTheme()
 end
 
 ns.ApplyTheme()
-
--- The options panel's overrides (Core/Overrides.lua, registered earlier, so it
--- runs first) may change the theme or its colors; modules read the palette
--- only once they are enabled at PLAYER_LOGIN.
-if ns.RegisterEvent then
-	local function OnAddonLoaded(_, loadedName)
-		if loadedName == ns.name then
-			ns.UnregisterEvent("ADDON_LOADED", OnAddonLoaded)
-			ns.ApplyTheme()
-		end
-	end
-	ns.RegisterEvent("ADDON_LOADED", OnAddonLoaded)
-end

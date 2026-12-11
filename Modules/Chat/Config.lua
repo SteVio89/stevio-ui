@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Channel definitions shared by several events; `With` copies one and adds
--- fields, so every event has a table of its own the options panel can change.
+-- fields, so every event has a table of its own.
 local function With(base, fields)
 	local def = {}
 	for key, value in pairs(base) do
