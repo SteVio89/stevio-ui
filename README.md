@@ -263,6 +263,7 @@ in Blizzard's keybinding menu under AddOns, for other keys.
 | --- | --- |
 | `/sui wardrobe [set]` | List the wardrobe's sets, or put that set on |
 | `/sui errors` | Show stevio-ui's logged Lua errors, kept across sessions (`/sui errors clear` empties the log) |
+| `/sui diag` | Read-only snapshot of the action bars and their Edit Mode state, taken now and when Edit Mode next opens, written to the SavedVariables after `/reload` (`/sui diag clear` removes it) |
 | `/sui loot` | Preview the loot ticker with a few items from your bags |
 | `/sui news` | Show two sample items in the news band |
 | `/sui rolls` | Preview two roll cards (with an item from your bags) |
