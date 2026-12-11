@@ -54,8 +54,11 @@ same every time and works for (nearly) every class.
    `WTF/Account/<account>/SavedVariables/stevio-ui-layout.lua` into the
    repo's `debug-screens/`, and it becomes the code config. Only the centre
    cluster is then redone with the rules above.
-7. **Recomputed** at login and after a talent-group switch (out of combat),
-   after the Cooldown Manager profile was switched.
+7. **Recomputed** at login and whenever what it is measured from changes
+   (out of combat, once the events are quiet for half a second): the
+   Cooldown Manager bars (profile, talent group, tracked spells, level), the
+   swing timers (weapons), stance and pet bar, the action bars switched on,
+   the screen size. Written only when something moved.
 8. **Cooldown Manager profile per talent group**: two dropdowns ("Primary",
    "Secondary") under Blizzard's Cooldown Manager window; the choice is saved
    per character. On a group switch (out of combat) the mapped profile is
@@ -68,10 +71,42 @@ same every time and works for (nearly) every class.
     (built), and later `C_EditMode.SaveLayouts`, `C_EditMode.OnLayoutAdded`,
     `C_EditMode.SetActiveLayout` (writer).
 
+## The centre column (with the player, 2026-12-11)
+
+The player's layout felt split and random: no shared centre line (Essential
+sat 40 left of centre, the rest hung on its left edge, so every width change
+moved it all sideways), everything leaning left, nothing mirrored, gaps of
+2 to 5, action bars still in view although the player plays by keybinding.
+Goal: as few elements as possible with as much information as possible,
+eyes on the centre.
+
+- One column on the screen's vertical centre line, lower third, one gap (4):
+  resource display (its bottom edge is the spine; it and its class power
+  grow up), swing timers as a thin line (8, no title or time), Essential,
+  Utility, cast bar, tracked buff icons; all anchored by their top, centred.
+- Resource display and swing line as wide as Essential (resource: 200 x
+  size 70–150 % x width 50–150 %; swing: 213–852 x scale; cast bar only
+  208 x 100–150 %).
+- Player frame (only its portrait shows, #119) and target frame mirrored
+  beside the column, their tops on the spine; buff bars under the target;
+  party/raid left of the player frame (anchored by their top right edge),
+  external defensives as a row above them; pet frame in Blizzard's default
+  place under the player frame.
+- Action bars: one block at the bottom centre, bar 1, stance + pet, bars
+  2–8; bars 2–8 only out of combat. Bar 1, stance and pet bar have no
+  visible setting in Edit Mode, so they stay visible. The spine moves up
+  when the block would reach the column.
+- Hidden elements (a swing timer without the weapon, an empty Utility bar)
+  take no room; the layout is rewritten when they show.
+- The rest: the places of the player's layout "Test" (dump 2026-12-11),
+  elements chained to others anchored to the screen where they were;
+  buffs, debuffs and quest tracker 12 from the right edge.
+
 ## Build steps
 
-Status: steps 2 and 3 are built. After five dumps (Paladin both groups,
-Rogue) the player chose the profile switch first; the writer (step 4) waits.
+Status: all steps built; the writer (steps 4 and 5) is not yet tested in
+the game. After five dumps (Paladin both groups, Rogue) the player chose the
+profile switch first, then the writer with the centre column above.
 The dumps confirmed: Forever reports the talent group (`specialization` is 1
 in both groups, so the switch keys on the group); changing the group alone
 left the Cooldown Manager on the other group's profile; the active profile
@@ -84,9 +119,10 @@ id reads correctly. Essential bar widths seen: 98 (Rogue 1), 242
    class power, and the Cooldown Manager profiles and viewer sizes.
 3. Cooldown Manager profile per talent group, with the dropdowns.
 4. Layout writer: the "stevio-ui" character layout, backup, activation,
-   rewrite after a group switch. Does nothing while the config has no
-   systems yet (before the import).
-5. After the dump: import into the config, and the computed centre cluster.
+   rewrite whenever a measured size changes (Layout/Layout.lua,
+   Layout/Systems.lua).
+5. The config imported from the dump, and the computed centre column
+   (Layout/Config.lua, Layout/Plan.lua).
 
 ## Open
 

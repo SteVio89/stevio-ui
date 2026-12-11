@@ -13,12 +13,16 @@ UI: stevio-ui adds a few things on top of it and otherwise stays out of the
 way.
 
 > **stevio-ui never changes your game settings.** It writes no CVars, no saved
-> keybindings and no Edit Mode layout: what you set up with Blizzard's tools
-> stays as it is. The one exception is `AutoPushSpellToActionBar` (see No
-> auto-push), which the game offers no option for. Its own keys (`,` `.` `-` and the arrow keys) are override
-> bindings that last only while the addon runs, and Blizzard's frames stay
-> where Edit Mode puts them. `tests/no_settings_writes_test.lua` fails if code
-> that writes any of these comes back.
+> keybindings and none of your Edit Mode layouts: what you set up with
+> Blizzard's tools stays as it is. The exceptions are
+> `AutoPushSpellToActionBar` (see No auto-push), which the game offers no
+> option for, and the optional `stevio-ui-layout` part, which switches the
+> Cooldown Manager profile with the talent group and writes (and activates)
+> an Edit Mode layout of its own, "stevio-ui"; turn that part off to get
+> Edit Mode back as you left it. Its own keys (`,` `.` `-` and the arrow
+> keys) are override bindings that last only while the addon runs.
+> `tests/no_settings_writes_test.lua` fails if code that writes any of these
+> comes back.
 
 ## Addons
 
@@ -36,7 +40,7 @@ game's AddOns list.
 | `stevio-ui-wardrobe` | Wardrobe |
 | `stevio-ui-healing` | Keyboard healing |
 | `stevio-ui-tweaks` | Mailbox, quest rewards, group finder, no auto-push |
-| `stevio-ui-layout` | Cooldown Manager profile per talent group, `/sui layout dump` (read-only) |
+| `stevio-ui-layout` | The Edit Mode layout "stevio-ui" from code (centred combat column), Cooldown Manager profile per talent group, `/sui layout dump` (read-only) |
 
 ## Features
 
@@ -278,6 +282,30 @@ game's AddOns list.
   player's settings" the player chose). "Don't switch" leaves a group alone;
   a deleted profile or one of another class is never switched to. Picks are
   stored per character.
+- **Edit Mode layout from code** (`stevio-ui-layout`) – one calm column for
+  what you act on, centred on the screen's middle in the lower third, every
+  element anchored to the screen (none hangs on another): top to bottom the
+  resource display, a thin swing timer line, Essential and Utility
+  cooldowns, the cast bar, the tracked buff icons, one gap (4) apart. The
+  resource display grows up from the column (class power), everything in the
+  column is centred, so a wider or narrower Cooldown Manager bar (another
+  profile, talent group or level) no longer pushes anything sideways. The
+  resource display and the swing line are as wide as the Essential bar (as
+  far as Edit Mode's size settings go; the cast bar only does 100–150 %).
+  Player and target frame sit beside the column, mirrored; party and raid
+  frames left of the player frame with the external defensives above them;
+  the tracked buff bars under the target frame. All action bars form one
+  block at the bottom centre: bar 1, stance and pet bar, then bars 2–8, which
+  show only out of combat (Edit Mode has no such option for bar 1, stance
+  and pet bar). The rest keeps the places of the layout it started from.
+  The layout is a character layout named "stevio-ui", written at login and
+  again whenever what it is measured from changes (Cooldown Manager bars,
+  weapons, stance/pet bar, shown action bars, screen size), only out of
+  combat, only when something moved, and never while Edit Mode is open. The
+  code always wins: changes made to it in Edit Mode are overwritten. Your own
+  layouts are never changed and are saved as export strings before the first
+  write (`StevioUILayoutBackup`). Places and sizes:
+  `stevio-ui-layout/Layout/Config.lua`.
 
 ## Installation
 
@@ -317,6 +345,7 @@ in Blizzard's keybinding menu under AddOns, in a section per part, for other key
 | `/sui wardrobe [set]` | List the wardrobe's sets, or put that set on |
 | `/sui errors` | Show stevio-ui's logged Lua errors, kept across sessions (`/sui errors clear` empties the log) |
 | `/sui diag` | Read-only snapshot of the action bars, the frames they hang off and their Edit Mode state, taken now, when Edit Mode next opens and at the next login, written to the SavedVariables after `/reload` (do it twice to include the login snapshots) (`/sui diag clear` removes it) |
+| `/sui layout` | Whether the stevio-ui Edit Mode layout is active |
 | `/sui layout dump` | Read-only: saves the active Edit Mode layout, where every Edit Mode element is, the Personal Resource Display's parts and the Cooldown Manager profiles to the SavedVariables after `/reload`, one snapshot per class and talent group |
 | `/sui loot` | Preview the loot ticker with a few items from your bags |
 | `/sui news` | Show two sample items in the news band |
