@@ -145,6 +145,9 @@ local function ManageChatFrame(frame)
 	chatFrames[frame] = true
 
 	ns.KeepHidden(frame.buttonFrame)
+	-- Its scroll bar sits outside the frame and would take the mouse unseen;
+	-- the channel view scrolls on its own.
+	ns.KeepHidden(frame.ScrollBar)
 	GuardAlpha(frame)
 	GuardMouse(frame, "EnableMouse")
 	GuardMouse(frame, "EnableMouseWheel")
