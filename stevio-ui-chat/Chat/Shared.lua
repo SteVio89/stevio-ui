@@ -4,7 +4,7 @@ local ns = StevioUI
 -- Copy.lua, Badge.lua, Format.lua, Notices.lua, Receive.lua, Input.lua,
 -- Chat.lua).
 -- Private to the chat module. Files may call C.* functions defined in files
--- loaded after them (see stevio-ui.toc), but only at runtime, never while loading.
+-- loaded after them (see stevio-ui-chat.toc), but only at runtime, never while loading.
 
 local config = ns.config.chat
 local History = ns.ChatHistory

@@ -73,7 +73,7 @@ end
 -- Other modules that follow the chat's visibility (the damage meter hides
 -- with it, #111): each listener is called with whether the chat is hidden,
 -- once when the chat is set up and then on every change. Registered while the
--- modules enable, before the chat (see stevio-ui.toc).
+-- modules enable, before the chat (see stevio-ui-chat.toc).
 local visibilityListeners = {}
 local announcedHidden
 
