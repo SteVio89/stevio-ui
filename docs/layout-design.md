@@ -70,6 +70,8 @@ same every time and works for (nearly) every class.
 
 ## Build steps
 
+Status: only step 2 is built (the player asked for the dump first).
+
 1. Spec (this file).
 2. `/sui layout dump`: read-only export of the active layout, the live rect
    of every Edit Mode element, screen size, UI scale, class, talent group,

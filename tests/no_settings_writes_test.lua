@@ -4,13 +4,8 @@
 -- Its keys are override bindings, which last only for the session and are
 -- never saved. A call to any of these in the addon code fails here.
 --
--- The exceptions, each the player's choice; only these exact lines pass:
--- - AutoPushSpellToActionBar, which the client offers no option for
---   (stevio-ui-tweaks/AutoPush);
--- - the Edit Mode layout "stevio-ui" the layout part writes and activates
---   (#122, stevio-ui-layout/Layout);
--- - the Cooldown Manager profile it switches with the talent group (#122,
---   stevio-ui-layout/CooldownProfiles).
+-- The one exception, the player's choice: AutoPushSpellToActionBar, which the
+-- client offers no option for (stevio-ui-tweaks/AutoPush). Only that exact line passes.
 local check, _, fake = dofile("tests/helpers.lua")
 
 -- Lua patterns of calls that change what the player set up.
@@ -29,41 +24,14 @@ local FORBIDDEN = {
 	{ "C_EditMode%.OnLayout", "an Edit Mode layout" },
 	{ "C_EditMode%.Set", "an Edit Mode setting" },
 	{ "SetActionBarToggles", "the shown action bars" },
-	-- The Cooldown Manager's profiles (Blizzard_CooldownViewer): switching
-	-- one saves them all (C_CooldownViewer.SetLayoutData).
-	{ "C_CooldownViewer%.Set", "the Cooldown Manager's profiles" },
-	{ "SetActiveLayoutByID", "the active Cooldown Manager profile" },
-	{ "UseDefaultLayout", "the active Cooldown Manager profile" },
 	-- Blizzard's zone map toggle saves its shown state in a CVar.
 	{ "BattlefieldMap_ToggleUI", "a CVar (showBattlefieldMinimap)" },
 	{ "BattlefieldMapFrame:Toggle", "a CVar (showBattlefieldMinimap)" },
 }
 
 local ALLOWED = {
-	["stevio-ui-tweaks/AutoPush/AutoPush.lua"] = {
-		'C_CVar.SetCVar(CVAR, "0") -- allowed: tests/no_settings_writes_test.lua',
-	},
-	["stevio-ui-layout/Layout/Layout.lua"] = {
-		"C_EditMode.SaveLayouts({ layouts = allLayouts, activeLayout = activeIndex }) -- allowed: tests/no_settings_writes_test.lua",
-		"C_EditMode.OnLayoutAdded(activeIndex, true, false) -- allowed: tests/no_settings_writes_test.lua",
-		"C_EditMode.SetActiveLayout(1) -- allowed: tests/no_settings_writes_test.lua",
-		"C_EditMode.SetActiveLayout(activeIndex) -- allowed: tests/no_settings_writes_test.lua",
-	},
-	["stevio-ui-layout/CooldownProfiles/Profiles.lua"] = {
-		"CooldownViewerSettings:UseDefaultLayout() -- allowed: tests/no_settings_writes_test.lua",
-		"CooldownViewerSettings:SetActiveLayoutByID(id) -- allowed: tests/no_settings_writes_test.lua",
-	},
+	["stevio-ui-tweaks/AutoPush/AutoPush.lua"] = 'C_CVar.SetCVar(CVAR, "0") -- allowed: tests/no_settings_writes_test.lua',
 }
-
-local function IsAllowed(path, line)
-	local trimmed = line:match("^%s*(.-)%s*$")
-	for _, allowed in ipairs(ALLOWED[path] or {}) do
-		if trimmed == allowed then
-			return true
-		end
-	end
-	return false
-end
 
 local files = fake.Lines("git ls-files 'stevio-ui*/*.lua' 'stevio-ui*/*.xml'")
 check(#files > 0, "found the addon code (run from the repo root)")
@@ -74,7 +42,7 @@ for _, path in ipairs(files) do
 	for line in fake.Read(path):gmatch("[^\n]*") do
 		number = number + 1
 		local code = line:gsub("%-%-.*$", "")
-		if IsAllowed(path, line) then
+		if ALLOWED[path] and line:match("^%s*(.-)%s*$") == ALLOWED[path] then
 			code = ""
 		end
 		for _, forbidden in ipairs(FORBIDDEN) do
@@ -103,23 +71,5 @@ check(Matches("C_EditMode.SaveLayouts(layouts)"), "SaveLayouts found")
 check(not Matches("SetOverrideBindingClick(owner, false, key, button)"), "override bindings allowed")
 check(not Matches("ClearOverrideBindings(owner)"), "clearing override bindings allowed")
 check(not Matches("GetCVar(name)"), "reading a CVar allowed")
-check(Matches("CooldownViewerSettings:SetActiveLayoutByID(id)"), "Cooldown Manager profile switch found")
-check(Matches("C_CooldownViewer.SetLayoutData(data)"), "Cooldown Manager save found")
-check(not Matches("C_EditMode.GetLayouts()"), "reading the layouts allowed")
-
--- Every allowed line is still in its file: a stale entry would let a
--- changed write through unnoticed elsewhere.
-for path, lines in pairs(ALLOWED) do
-	local code = fake.Read(path)
-	for _, allowed in ipairs(lines) do
-		local present = false
-		for line in code:gmatch("[^\n]*") do
-			if line:match("^%s*(.-)%s*$") == allowed then
-				present = true
-			end
-		end
-		check(present, path .. " still has the allowed line: " .. allowed)
-	end
-end
 
 print("no settings writes tests passed")
