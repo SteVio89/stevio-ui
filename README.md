@@ -123,9 +123,9 @@ way.
   lowest durability (yellow/red when low), time, FPS and latency, online
   friends and guild members. Below them sit Blizzard's looking-for-group eye
   and mail icon (only while you are queued or have mail, `queueAndMail`), the
-  other addons' minimap buttons (muted until hovered, `minimapButtons`). The
-  micro menu stays where Edit Mode puts it: in Forever Blizzard anchors action
-  bar 1 to it. The time follows Blizzard's clock options.
+  other addons' minimap buttons (muted until hovered, `minimapButtons`) and
+  Blizzard's micro menu, shrunk to fit (`microMenu`). The time follows
+  Blizzard's clock options.
 - **Maps** – `.` switches between Blizzard's minimap, its zone map and
   neither; the choice is kept across sessions. While Edit Mode is open the
   minimap shows anyway, so it can be moved. The minimap stays where Edit

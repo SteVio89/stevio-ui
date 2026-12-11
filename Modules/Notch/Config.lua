@@ -64,6 +64,11 @@ ns.config.notch = {
 	-- Blizzard shows each only while you are queued or have mail.
 	queueAndMail = true,
 
+	-- Blizzard's micro menu (character, spellbook, ..., game menu) as the
+	-- island's last row, at its Edit Mode size or shrunk to fit. Off: it
+	-- stays in its Edit Mode place.
+	microMenu = true,
+
 	durabilityWarn = 0.5,
 	durabilityCritical = 0.2,
 
