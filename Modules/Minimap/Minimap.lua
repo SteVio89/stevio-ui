@@ -32,10 +32,12 @@ local function ApplySquareMask()
 	Minimap:SetMaskTexture(SQUARE_MASK)
 end
 
--- A mask change needs a forced redraw, otherwise the map keeps the old shape.
+-- A mask change needs a forced redraw, otherwise the map keeps the old
+-- shape. The zoom the player chose comes back afterwards.
 local function RedrawMap()
-	Minimap:SetZoom(Minimap:GetZoom() > 0 and 0 or 1)
-	Minimap:SetZoom(0)
+	local zoom = Minimap:GetZoom()
+	Minimap:SetZoom(zoom > 0 and zoom - 1 or 1)
+	Minimap:SetZoom(zoom)
 end
 
 function MinimapModule:OnEnable()

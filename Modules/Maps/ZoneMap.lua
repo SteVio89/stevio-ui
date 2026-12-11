@@ -63,6 +63,20 @@ local function OnMouseWheel(_, delta)
 	ApplyZoom(true)
 end
 
+local ZONE_EVENTS = { "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "NEW_WMO_CHUNK" }
+
+-- The zone (or building, or instance) the player is in, while the map shows.
+local function FollowZone()
+	if not map:IsShown() then
+		return
+	end
+	local mapID = MapUtil.GetDisplayableMapForPlayer()
+	if mapID and mapID ~= map:GetMapID() then
+		map:SetMapID(mapID)
+		ApplyZoom(true)
+	end
+end
+
 local ticker
 
 local function StartFollowing()
@@ -122,6 +136,16 @@ function ZoneMap.Load()
 		StartFollowing()
 	end)
 	map:HookScript("OnHide", StopFollowing)
+	-- Blizzard shows its map on these events when Shift-M left it open (a
+	-- CVar of its own) and otherwise only follows zones while that CVar is
+	-- set. Showing it is Maps.lua's job, so they are ours: the map follows the
+	-- player into new zones however it was opened. Session only, nothing saved.
+	for _, event in ipairs(ZONE_EVENTS) do
+		map:UnregisterEvent(event)
+		ns.RegisterEvent(event, FollowZone)
+	end
+	ns.RegisterEvent("ZONE_CHANGED_INDOORS", FollowZone)
+	ns.RegisterEvent("ZONE_CHANGED", FollowZone)
 	if map:IsShown() then
 		ApplySize()
 		StartFollowing()

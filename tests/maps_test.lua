@@ -31,8 +31,23 @@ local function RunLater()
 	end
 end
 
-local function Frame(protected)
-	local frame = { shown = true, alpha = 1, scripts = {} }
+local function Frame(protected, children)
+	local frame = { shown = true, alpha = 1, scripts = {}, mouse = true, wheel = false, children = children or {} }
+	function frame:GetChildren()
+		return unpack(self.children)
+	end
+	function frame:IsMouseEnabled()
+		return self.mouse
+	end
+	function frame:IsMouseWheelEnabled()
+		return self.wheel
+	end
+	function frame:EnableMouse(on)
+		self.mouse = on
+	end
+	function frame:EnableMouseWheel(on)
+		self.wheel = on
+	end
 	function frame:SetShown(shown)
 		self.shown = shown
 		if shown then
@@ -104,9 +119,20 @@ _G.CreateFrame = function(_, name)
 end
 
 -- A fresh session: the module loaded and enabled with the saved state.
-local placed, boundKey
+local placed, boundKey, mapButton, editMode
 local function Session(saved, withZone)
-	_G.MinimapCluster = Frame(false)
+	-- The map with its wheel zoom, and a button (tracking) inside the cluster.
+	local map = Frame(false)
+	map.wheel = true
+	mapButton = Frame(false)
+	_G.MinimapCluster = Frame(false, { map, mapButton })
+	_G.MinimapCluster.map = map
+	editMode = {}
+	_G.EventRegistry = {
+		RegisterCallback = function(_, event, fn)
+			editMode[event] = fn
+		end,
+	}
 	_G.StevioUI_MarkBar = Frame(true)
 	_G.StevioUIState = saved
 	local zone = withZone ~= false and Frame(false) or nil
@@ -126,7 +152,7 @@ local function Session(saved, withZone)
 			return m
 		end,
 		RunAfterCombat = combat.RunAfterCombat,
-		SetPoint = function(_, _, anchor)
+		PlaceMarkBar = function(anchor)
 			placed = anchor
 		end,
 		BindSessionKeyClick = function(key, name)
@@ -168,11 +194,25 @@ check(boundKey == ".=StevioUI_MapToggle", "the map key clicks the secure button"
 button:Click()
 check(not Shown(MinimapCluster) and zone.shown and placed == zone, "zone map, marks on it")
 check(StevioUIState.mapState == "zone", "zone map saved")
+-- Edit Mode breaks the snaps to a hidden MinimapCluster: it is never hidden,
+-- only faded out, and its parts stop taking the mouse.
+check(MinimapCluster.shown and MinimapCluster.alpha == 0, "minimap faded, not hidden")
+check(not mapButton.mouse and not MinimapCluster.map.wheel, "its parts ignore the mouse")
 button:Click()
 check(not Shown(MinimapCluster) and not zone.shown, "neither map")
 check(not StevioUI_MarkBar.shown and StevioUIState.mapState == "none", "marks hidden, saved")
 button:Click()
 check(Shown(MinimapCluster) and Shown(StevioUI_MarkBar) and StevioUIState.mapState == nil, "minimap again")
+check(mapButton.mouse and MinimapCluster.map.wheel and MinimapCluster.map.mouse, "mouse back")
+
+-- In Edit Mode the minimap shows whatever the state, so it can be moved.
+button:Click()
+editMode["EditMode.Enter"]()
+check(Shown(MinimapCluster) and mapButton.mouse, "minimap shown in Edit Mode")
+editMode["EditMode.Exit"]()
+check(not Shown(MinimapCluster) and zone.shown, "and back to the zone map after it")
+button:Click()
+button:Click()
 print("cycle ok")
 
 -- Kept across sessions; the old corner state counts as neither.

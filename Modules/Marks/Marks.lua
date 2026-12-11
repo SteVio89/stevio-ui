@@ -104,10 +104,25 @@ local function CreateButton(position, symbol)
 	return button
 end
 
--- On the top edge of the minimap's cluster, so it stays clear of the zone
--- header above the map.
+-- On the top edge of the shown map (`anchor`, the minimap's cluster by
+-- default), so it stays clear of the zone header above the map; below it
+-- where the screen ends above it. The bar holds secure buttons: out of combat
+-- only. Used by Maps.lua when the map changes.
+function ns.PlaceMarkBar(anchor)
+	if not bar then
+		return
+	end
+	anchor = anchor or MinimapCluster
+	local layout = ns.layout.marks
+	local top = anchor:GetTop()
+	if top and top + layout.y + bar:GetHeight() > UIParent:GetTop() then
+		layout = ns.layout.marksBelow
+	end
+	ns.SetPoint(bar, layout, anchor)
+end
+
 local function PlaceBar()
-	ns.SetPoint(bar, ns.layout.marks, MinimapCluster)
+	ns.PlaceMarkBar(MinimapCluster)
 end
 
 function Marks:OnEnable()

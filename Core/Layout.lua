@@ -15,4 +15,7 @@ ns.layout = {
 	-- Relative to the minimap's cluster (where Edit Mode puts it): the mark
 	-- toolbar sits on its top edge, right aligned.
 	marks = { point = "BOTTOMRIGHT", relativePoint = "TOPRIGHT", x = 0, y = 4 },
+	-- Below the map instead where there is no room above it (a map at the
+	-- top of the screen, as in Blizzard's default layout).
+	marksBelow = { point = "TOPRIGHT", relativePoint = "BOTTOMRIGHT", x = 0, y = -4 },
 }

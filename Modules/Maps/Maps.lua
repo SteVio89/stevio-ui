@@ -46,16 +46,56 @@ local SNIPPET = [=[
 
 local state = "minimap"
 local minimap, marks, zoneMap, markBar, button
+
+-- MinimapCluster is an Edit Mode system: hiding it from addon code would make
+-- Edit Mode break the snaps of every frame the player snapped to it (and
+-- write that into the active layout). So it only fades out, and its parts
+-- stop taking the mouse until it comes back. Nothing of it is protected, so
+-- this works in combat too.
+local function CreateMinimapHider()
+	local muted = {}
+	local function Walk(frame, fn)
+		for _, child in ipairs({ frame:GetChildren() }) do
+			fn(child)
+			Walk(child, fn)
+		end
+	end
+	local function Mute(frame)
+		if frame:IsProtected() and InCombatLockdown() then
+			return
+		end
+		local mouse, wheel = frame:IsMouseEnabled(), frame:IsMouseWheelEnabled()
+		if mouse or wheel then
+			muted[frame] = { mouse, wheel }
+			frame:EnableMouse(false)
+			frame:EnableMouseWheel(false)
+		end
+	end
+	local controller = {}
+	function controller.SetHidden(_, hidden)
+		MinimapCluster:SetAlpha(hidden and 0 or 1)
+		if hidden then
+			Walk(MinimapCluster, Mute)
+			return
+		end
+		for frame, was in pairs(muted) do
+			if not (frame:IsProtected() and InCombatLockdown()) then
+				frame:EnableMouse(was[1])
+				frame:EnableMouseWheel(was[2])
+				muted[frame] = nil
+			end
+		end
+	end
+	return controller
+end
 local applying = false
 
 -- The mark toolbar on the top edge of the shown map. It holds secure
 -- buttons, so it moves out of combat.
 local function PlaceMarks()
-	if not markBar then
-		return
+	if markBar and ns.PlaceMarkBar then
+		ns.PlaceMarkBar(state == "zone" and zoneMap or MinimapCluster)
 	end
-	local anchor = state == "zone" and zoneMap or MinimapCluster
-	ns.SetPoint(markBar, ns.layout.marks, anchor)
 end
 
 local function SyncButton()
@@ -105,9 +145,10 @@ local function CreateButton()
 	ns.BindSessionKeyClick(ns.config.keys.map, BUTTON_NAME)
 end
 
--- Blizzard shows its zone map on its own after a loading screen when Shift-M
--- left it open (a CVar of Blizzard's): hidden again unless it is the shown
--- map. A frame later, so Shift-M itself (hooked below) has switched first.
+-- Anything else showing the zone map (another addon; Blizzard's own showing
+-- after a loading screen is switched off in ZoneMap.lua) is undone unless it
+-- is the shown map. A frame later, so Shift-M itself (hooked below) has
+-- switched first.
 local function OnZoneMapShown()
 	if applying then
 		return
@@ -131,8 +172,7 @@ local function IsState(value)
 end
 
 function Maps:OnEnable()
-	-- The minimap's cluster isn't protected; the toolbar's secure buttons are.
-	minimap = ns.ManageShown({ MinimapCluster }, { immediate = true })
+	minimap = CreateMinimapHider()
 	markBar = _G.StevioUI_MarkBar
 	if markBar then
 		marks = ns.ManageShown({ markBar })
@@ -158,4 +198,15 @@ function Maps:OnEnable()
 	end
 	Apply(saved)
 	ns.RunAfterCombat(CreateButton)
+
+	-- In Edit Mode the minimap shows whatever the map key says, so it can be
+	-- picked and moved.
+	if EventRegistry then
+		EventRegistry:RegisterCallback("EditMode.Enter", function()
+			minimap:SetHidden(false)
+		end, Maps)
+		EventRegistry:RegisterCallback("EditMode.Exit", function()
+			Apply(state)
+		end, Maps)
+	end
 end
