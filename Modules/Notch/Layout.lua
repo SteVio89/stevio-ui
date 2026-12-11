@@ -27,6 +27,21 @@ function Layout.StackRows(rows, top, rowGap, groupGap)
 	return tops, y
 end
 
+-- What hangs below the notch (roll cards, news band) also goes below Blizzard's
+-- status bars (XP, reputation) where the player put them at the top of the
+-- screen across the notch's center: `bottom` lowered to the lowest bottom
+-- edge of the `bars` ({ left, right, top, bottom }, shown ones only) that
+-- reach `center` and start within `topZone` of the screen's top `screenTop`.
+function Layout.BelowTopBars(bottom, center, bars, screenTop, topZone)
+	for _, bar in ipairs(bars) do
+		local acrossCenter = bar.left <= center and bar.right >= center
+		if acrossCenter and bar.top >= screenTop - topZone and bar.bottom < bottom then
+			bottom = bar.bottom
+		end
+	end
+	return bottom
+end
+
 -- The micro menu's row: the scale that fits a menu `menuWidth` wide (in its
 -- holder's units) into `rowWidth`, never above 1 so the menu keeps the size
 -- set for it where it fits, and the row's height at that scale. A menu not

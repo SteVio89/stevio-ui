@@ -32,6 +32,10 @@ ns.config.notch = {
 	-- The cursor itself is hidden behind the notch, so the hover area reaches
 	-- a little below it.
 	hoverBelow = 2,
+	-- What hangs below the notch (roll cards, news band) also goes below
+	-- Blizzard's XP and reputation bars where they start this close to the
+	-- screen's top edge (UI units) and run across its center.
+	topBarZone = 40,
 	-- Once open, the island stays while the cursor is within this margin of it,
 	-- and only closes after the cursor has been outside for hideDelay seconds,
 	-- so brief slips past the edge (or a row disappearing) do not close it.

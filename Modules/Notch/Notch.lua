@@ -506,6 +506,19 @@ end
 -- the island must not come up: it would push that module's frames down
 -- under the cursor that is reaching for them.
 
+-- Blizzard's status bars (XP, reputation) as they are shown now, for
+-- Layout.BelowTopBars. Placed by the player in Edit Mode; only read.
+local function TopBars()
+	local bars = {}
+	for _, bar in ipairs({ _G.MainStatusTrackingBarContainer or false, _G.SecondaryStatusTrackingBarContainer or false }) do
+		if bar and bar:IsVisible() and bar:GetBottom() then
+			bars[#bars + 1] =
+				{ left = bar:GetLeft(), right = bar:GetRight(), top = bar:GetTop(), bottom = bar:GetBottom() }
+		end
+	end
+	return bars
+end
+
 -- Where things hanging below the notch go (the roll cards): the horizontal
 -- center and the bottom edge of the notch, or of the island while it is open,
 -- in UIParent units. Nil before the module is set up (or when it is off).
@@ -517,7 +530,14 @@ function ns.NotchBottom()
 	if island:IsShown() and island:GetBottom() then
 		return center, island:GetBottom()
 	end
-	return center, notchRect.bottom + config.hoverBelow
+	return center,
+		Layout.BelowTopBars(
+			notchRect.bottom + config.hoverBelow,
+			center,
+			TopBars(),
+			UIParent:GetTop(),
+			config.topBarZone
+		)
 end
 
 -- Whether the island is open (the news band gives way to it).
