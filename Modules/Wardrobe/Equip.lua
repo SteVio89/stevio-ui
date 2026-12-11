@@ -54,6 +54,12 @@ end
 -- (created by the wardrobe the first time); every other slot is ignored, so
 -- Blizzard's set leaves it alone too. Its tooltip line and protection then
 -- match ours.
+-- Remembers the Blizzard set `id` (or none) as the one the wardrobe made for `set`.
+local function Own(set, id)
+	set.blizzardID = id
+	set.blizzardName = id and set.name or nil
+end
+
 local function SaveBlizzardCopy(set)
 	local used = {}
 	for name in pairs(set.items) do
@@ -75,7 +81,7 @@ local function SaveBlizzardCopy(set)
 		local main = Equip.slots.byName.MAINHANDSLOT
 		local icon = main and GetInventoryItemTexture("player", main.id) or 134400
 		C_EquipmentSet.CreateEquipmentSet(set.name, icon)
-		set.blizzardID = C_EquipmentSet.GetEquipmentSetID(set.name)
+		Own(set, C_EquipmentSet.GetEquipmentSetID(set.name))
 	end
 	-- A Blizzard set of the same name the wardrobe didn't make is the
 	-- player's own: it is left alone, and this set gets no copy.
@@ -86,19 +92,27 @@ end
 -- set), or nil: none made yet, or the player deleted it. Sets the wardrobe
 -- didn't make itself are never changed, renamed or deleted, whatever their name.
 function Equip.BlizzardCopyID(set)
-	local id = set.blizzardID
-	if id and C_EquipmentSet.GetEquipmentSetInfo(id) == nil then
-		set.blizzardID = nil
-		return nil
+	-- Made by an older version, which used the Blizzard set of the same name
+	-- (and overwrote it): that one stays the wardrobe's.
+	if set.legacyCopy then
+		set.legacyCopy = nil
+		Own(set, C_EquipmentSet.GetEquipmentSetID(set.name))
 	end
-	return id
+	local id = set.blizzardID
+	-- Gone, or the id now belongs to another set (the player deleted ours and
+	-- the game gave the id out again), or the player renamed it in Blizzard's
+	-- manager: no longer the wardrobe's.
+	if id and C_EquipmentSet.GetEquipmentSetInfo(id) ~= set.blizzardName then
+		Own(set, nil)
+	end
+	return set.blizzardID
 end
 
 -- After the wardrobe set was renamed (set.name is the new name).
 function Equip.RenameBlizzardCopy(set)
 	local id = Equip.BlizzardCopyID(set)
-	if id then
-		ns.SafeCall(C_EquipmentSet.ModifyEquipmentSet, id, set.name)
+	if id and ns.SafeCall(C_EquipmentSet.ModifyEquipmentSet, id, set.name) then
+		set.blizzardName = set.name
 	end
 end
 
@@ -106,7 +120,7 @@ function Equip.DeleteBlizzardCopy(set)
 	local id = Equip.BlizzardCopyID(set)
 	if id then
 		ns.SafeCall(C_EquipmentSet.DeleteEquipmentSet, id)
-		set.blizzardID = nil
+		Own(set, nil)
 	end
 end
 

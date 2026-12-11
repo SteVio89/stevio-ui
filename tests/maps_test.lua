@@ -18,9 +18,18 @@ _G.hooksecurefunc = function(target, method, hook)
 end
 
 local later = {}
+local tick
 _G.C_Timer = {
 	After = function(_, fn)
 		later[#later + 1] = fn
+	end,
+	NewTicker = function(_, fn)
+		tick = fn
+		return {
+			Cancel = function()
+				tick = nil
+			end,
+		}
 	end,
 }
 local function RunLater()
@@ -198,6 +207,15 @@ check(StevioUIState.mapState == "zone", "zone map saved")
 -- only faded out, and its parts stop taking the mouse.
 check(MinimapCluster.shown and MinimapCluster.alpha == 0, "minimap faded, not hidden")
 check(not mapButton.mouse and not MinimapCluster.map.wheel, "its parts ignore the mouse")
+check(not MinimapCluster.mouse, "the cluster itself too")
+-- Later parts (another addon's map pin) are muted on the next tick; a part
+-- that left the cluster (a button the notch took over) gets its mouse back.
+local pin = Frame(false)
+table.insert(MinimapCluster.map.children, pin)
+table.remove(MinimapCluster.children, 2)
+tick()
+check(not pin.mouse and mapButton.mouse, "later parts muted, parts that left unmuted")
+table.insert(MinimapCluster.children, mapButton)
 button:Click()
 check(not Shown(MinimapCluster) and not zone.shown, "neither map")
 check(not StevioUI_MarkBar.shown and StevioUIState.mapState == "none", "marks hidden, saved")

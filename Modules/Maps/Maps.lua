@@ -52,16 +52,13 @@ local minimap, marks, zoneMap, markBar, button
 -- write that into the active layout). So it only fades out, and its parts
 -- stop taking the mouse until it comes back. Nothing of it is protected, so
 -- this works in combat too.
+local REMUTE_INTERVAL = 1
+
 local function CreateMinimapHider()
 	local muted = {}
-	local function Walk(frame, fn)
-		for _, child in ipairs({ frame:GetChildren() }) do
-			fn(child)
-			Walk(child, fn)
-		end
-	end
+	local ticker
 	local function Mute(frame)
-		if frame:IsProtected() and InCombatLockdown() then
+		if muted[frame] or (frame:IsProtected() and InCombatLockdown()) then
 			return
 		end
 		local mouse, wheel = frame:IsMouseEnabled(), frame:IsMouseWheelEnabled()
@@ -71,19 +68,48 @@ local function CreateMinimapHider()
 			frame:EnableMouseWheel(false)
 		end
 	end
+	local function Unmute(frame)
+		local was = muted[frame]
+		if was and not (frame:IsProtected() and InCombatLockdown()) then
+			frame:EnableMouse(was[1])
+			frame:EnableMouseWheel(was[2])
+			muted[frame] = nil
+		end
+	end
+	local function Walk(frame, inside)
+		for _, child in ipairs({ frame:GetChildren() }) do
+			inside[child] = true
+			Mute(child)
+			Walk(child, inside)
+		end
+	end
+	-- The cluster and everything in it; again every second while hidden, for
+	-- what comes later (other addons' map pins). Frames that left it meanwhile
+	-- (buttons the notch took over) get their mouse back.
+	local function MuteAll()
+		local inside = { [MinimapCluster] = true }
+		Mute(MinimapCluster)
+		Walk(MinimapCluster, inside)
+		for frame in pairs(muted) do
+			if not inside[frame] then
+				Unmute(frame)
+			end
+		end
+	end
 	local controller = {}
 	function controller.SetHidden(_, hidden)
 		MinimapCluster:SetAlpha(hidden and 0 or 1)
 		if hidden then
-			Walk(MinimapCluster, Mute)
+			MuteAll()
+			ticker = ticker or C_Timer.NewTicker(REMUTE_INTERVAL, MuteAll)
 			return
 		end
-		for frame, was in pairs(muted) do
-			if not (frame:IsProtected() and InCombatLockdown()) then
-				frame:EnableMouse(was[1])
-				frame:EnableMouseWheel(was[2])
-				muted[frame] = nil
-			end
+		if ticker then
+			ticker:Cancel()
+			ticker = nil
+		end
+		for frame in pairs(muted) do
+			Unmute(frame)
 		end
 	end
 	return controller

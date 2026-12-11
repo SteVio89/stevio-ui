@@ -5,7 +5,12 @@ local Store = ns.WardrobeStore
 
 -- New fills in a missing table and repairs the shown tab.
 local store = Store.New(nil)
-check(store.db.version == 1 and #store:Sets() == 0 and store:Shown() == nil, "fresh table")
+check(store.db.version == 2 and #store:Sets() == 0 and store:Shown() == nil, "fresh table")
+
+-- Sets of version 1 may take over the Blizzard set of their name once.
+local old = Store.New({ version = 1, sets = { { name = "Heal", items = {} } } })
+check(old.db.version == 2 and old:Get(1).legacyCopy, "version 1 sets marked as legacy")
+check(Store.New({ sets = { { name = "New", items = {} } } }):Get(1).legacyCopy == nil, "new tables aren't")
 local saved = { sets = { { name = "Heal", items = {} } }, shown = 5 }
 store = Store.New(saved)
 check(store.db == saved and store:Shown() == 1 and store.db.bank, "existing table kept, shown repaired")

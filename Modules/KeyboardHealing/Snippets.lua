@@ -48,9 +48,12 @@ Snippets.NAVIGATE = [[
 			return false
 		end
 	elseif PlayerCanAssist("target") then
+		-- Screen coordinates: the frames may have different scales (your
+		-- own frame and the party frames are separate Edit Mode systems).
 		local left, bottom, width, height = cur:GetRect()
 		if left then
-			local x, y = left + width / 2, bottom + height / 2
+			local scale = cur:GetEffectiveScale()
+			local x, y = (left + width / 2) * scale, (bottom + height / 2) * scale
 			local best, bestScore
 			for index = 0, count do
 				local frame = player
@@ -60,7 +63,9 @@ Snippets.NAVIGATE = [[
 				if frame and frame ~= cur and frame:IsVisible() and frame:GetAttribute("unit") then
 					local fLeft, fBottom, fWidth, fHeight = frame:GetRect()
 					if fLeft then
-						local dx, dy = fLeft + fWidth / 2 - x, fBottom + fHeight / 2 - y
+						local fScale = frame:GetEffectiveScale()
+						local dx = (fLeft + fWidth / 2) * fScale - x
+						local dy = (fBottom + fHeight / 2) * fScale - y
 						local along, across = dx, dy
 						if button == "left" then
 							along = -dx

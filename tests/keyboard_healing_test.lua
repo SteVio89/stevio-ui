@@ -11,9 +11,13 @@ local function Run(snippet, env)
 end
 
 -- A frame 60x30 at column `col`, row `row` (rows counting down from the top).
-local function Frame(unit, col, row, visible)
+local function Frame(unit, col, row, visible, scale)
 	return {
 		unit = unit,
+		-- GetRect is in the frame's own scale; on screen it is times this.
+		GetEffectiveScale = function()
+			return scale or 1
+		end,
 		IsVisible = function()
 			return visible ~= false
 		end,
@@ -21,7 +25,8 @@ local function Frame(unit, col, row, visible)
 			return name == "unit" and unit or nil
 		end,
 		GetRect = function()
-			return col * 60, 1000 - row * 30, 60, 30
+			local s = scale or 1
+			return col * 60 / s, (1000 - row * 30) / s, 60 / s, 30 / s
 		end,
 	}
 end
@@ -143,7 +148,8 @@ print("sync ok")
 
 -- Blizzard's classic party frames leave out the player: your own frame joins
 -- them while they show (above them, as by default), not beside raid frames.
-local me = Frame("player", 0, -3)
+-- Your own frame at 150% (its own Edit Mode size): placed by screen position.
+local me = Frame("player", 0, -3, true, 1.5)
 local classic = { Frame("party1", 0, 0), Frame("party2", 0, 1) }
 local withMe = { player = me, classic1 = classic[1], classicCount = 1 }
 _, current, unit = Press(classic, nil, "down", true, withMe)
