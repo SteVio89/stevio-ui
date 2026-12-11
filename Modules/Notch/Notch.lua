@@ -536,6 +536,15 @@ function Notch:OnEnable()
 		C_Timer.After(0, UpdateGeometry)
 	end)
 
+	if config.queueAndMail then
+		Buttons.AddBlizzard(QueueStatusButton)
+		local mailFrame = MinimapCluster.IndicatorFrame and MinimapCluster.IndicatorFrame.MailFrame
+		if mailFrame then
+			ns.MinimapMail.Keep(mailFrame)
+			Buttons.AddBlizzard(mailFrame)
+		end
+	end
+
 	-- Adopting the buttons early keeps them from showing on the map until the
 	-- island first opens; buttons created later are picked up when it opens.
 	if config.minimapButtons then
