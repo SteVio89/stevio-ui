@@ -58,7 +58,7 @@ local function Fit()
 	end
 	local menuScale = MicroMenu:GetScale()
 	local width, height = MicroMenu:GetWidth() * menuScale, MicroMenu:GetHeight() * menuScale
-	local scale, rowHeight = Layout.MicroRow(rowWidth, width, height)
+	local scale, rowHeight = Layout.FitRow(rowWidth, width, height)
 	holder:SetSize(math.max(width, 1), math.max(height, 1))
 	if math.abs(holder:GetScale() - scale) > 0.001 then
 		holder:SetScale(scale)
