@@ -126,20 +126,24 @@ way.
   Blizzard's micro menu, shrunk to fit (`microMenu`). The time follows
   Blizzard's clock options.
 - **Maps** – `.` switches between Blizzard's minimap, its zone map and
-  neither; the choice is kept across sessions. The minimap stays where Edit
-  Mode puts it, but square, without the compass ring and zoom buttons, and
+  neither; the choice is kept across sessions. While Edit Mode is open the
+  minimap shows anyway, so it can be moved. The minimap stays where Edit
+  Mode puts it (when switched away it only turns invisible and ignores the
+  mouse, so frames snapped to it in Edit Mode stay where they are), but square, without the compass ring and zoom buttons, and
   zooms with the mouse wheel. The zone map (Blizzard's, the one `Shift-M`
   opens; `Shift-M` switches to it and back as well) gets the same panel look,
   a size of its own (`zoneMap` in the maps options), mouse-wheel zoom and
   follows you while zoomed in.
-- **Mark toolbar** – on top of the shown map, right aligned: the eight raid
+- **Mark toolbar** – on top of the shown map, right aligned (below it where
+  the map sits at the top of the screen): the eight raid
   symbols (skull first) and a clear button. Left click puts the symbol on the
   target or takes it off again (the target's symbol has an accent edge, the
   others are muted until hovered and dimmed while there is nothing to mark),
   left click on clear unmarks the target. It hides when neither map shows.
 - **Objective tracker** – Blizzard's, where Edit Mode puts it; hidden at
-  login (`shownOnLogin`) and toggled with `-`. It only shows while it has
-  something to track.
+  login (`shownOnLogin`) and toggled with `-` (in combat it turns invisible
+  at once and really hides once the fight is over). It only shows while it
+  has something to track, and always while Edit Mode is open.
 - **Keyboard healing** – the arrow keys move between Blizzard's raid or party
   frames and target the player there, so heals can be cast without a mouse;
   Blizzard's target highlight shows where you are. Movement follows where the
@@ -211,7 +215,8 @@ way.
   wear; the buttons in the middle put the set on (out of combat), take over
   the worn gear, rename and delete it, and at the bank fetch the set's items
   from the bank or store the other sets' items in it. Putting a set on also
-  saves it as a Blizzard equipment set of the same name (only its slots).
+  saves it as a Blizzard equipment set of the same name (only its slots;
+  an equipment set of yours with that name is left alone).
   The set is changed only by you, not by swapping gear by hand. In the bags
   and bank a set item shows only the initials of its sets on a dim cover
   (`coverSetItems`); hovering shows the item. It still takes its bag slot,
@@ -233,8 +238,8 @@ Install from CurseForge, or copy the `stevio-ui` folder into the
 The keys are set in `Core/Config.lua` (`keys`) and
 `Modules/KeyboardHealing/Config.lua` (`keys`). They are bound for the
 session only and never saved; while the addon runs they take precedence over
-your own bindings of the same keys. All commands are also in Blizzard's
-keybinding menu under AddOns, for other keys.
+your own bindings of the same keys. All commands but the arrow keys are also
+in Blizzard's keybinding menu under AddOns, for other keys.
 
 | Key | Action |
 | --- | --- |
