@@ -1,14 +1,19 @@
 ## Interface: 16001
 ## Title: stevio-ui-layout
-## Notes: Saves your Edit Mode layout for stevio-ui's layout work (/sui layout dump)
-## Notes-deDE: Speichert dein Edit-Mode-Layout für stevio-uis Layout-Arbeit (/sui layout dump)
+## Notes: Switches the Cooldown Manager profile with the talent group, and saves your Edit Mode layout for stevio-ui's layout work (/sui layout dump)
+## Notes-deDE: Wechselt das Cooldown-Manager-Profil mit der Talentgruppe und speichert dein Edit-Mode-Layout für stevio-uis Layout-Arbeit (/sui layout dump)
 ## Author: stevio
 ## Version: @project-version@
 ## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
 ## X-License: MIT
 ## Dependencies: stevio-ui
 ## SavedVariables: StevioUILayoutDump
+## SavedVariablesPerCharacter: StevioUILayoutCharacter
 
 Layout\Config.lua
 Layout\Dump.lua
 Layout\Layout.lua
+
+CooldownProfiles\Config.lua
+CooldownProfiles\Profiles.lua
+CooldownProfiles\View.lua
