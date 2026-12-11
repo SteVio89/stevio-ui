@@ -74,17 +74,32 @@ local function Screen()
 	}
 end
 
+-- Each value on its own: a function the client lacks (GetNumSpecGroups is a
+-- global, not in C_SpecializationInfo) costs only its own value.
+local function Value(fn, ...)
+	local ok, result = pcall(fn, ...)
+	if ok then
+		return result
+	end
+	return "error: " .. tostring(result)
+end
+
 local function Player()
-	local className, classFile, classID = UnitClass("player")
+	local _, classFile = UnitClass("player")
 	return {
 		class = classFile,
-		className = className,
-		classID = classID,
+		classID = select(3, UnitClass("player")),
 		level = UnitLevel("player"),
-		specGroup = C_SpecializationInfo.GetActiveSpecGroup(),
-		numSpecGroups = C_SpecializationInfo.GetNumSpecGroups(),
+		specGroup = Value(function()
+			return C_SpecializationInfo.GetActiveSpecGroup()
+		end),
+		numSpecGroups = Value(function()
+			return GetNumSpecGroups()
+		end),
 		-- Whether the specialization differs between the groups in Forever.
-		specialization = C_SpecializationInfo.GetSpecialization(),
+		specialization = Value(function()
+			return C_SpecializationInfo.GetSpecialization()
+		end),
 	}
 end
 
