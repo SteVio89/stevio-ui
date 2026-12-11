@@ -51,7 +51,6 @@ function ns.AuraFrameHeight(options, maxAuras, padding)
 	return rows * (AURA_CELL_HEIGHT + padding) * options.iconSize / 100
 end
 
-local sideGap = 16
 -- The two vertical bars keep clear of the tracker's toggle badge on the
 -- right screen edge (3 wide, style.badge.width in Core/Config.lua) plus a gap.
 local rightBarsEdge = 3 + 2
@@ -138,27 +137,8 @@ ns.layout = {
 	stanceBar = { point = "BOTTOM", x = 0, y = 6 },
 	petBar = { point = "BOTTOM", x = 0, y = 6 },
 
-	player = { point = "TOPRIGHT", relativePoint = "BOTTOM", x = -(block.width / 2 + sideGap), y = block.top },
-	target = { point = "TOPLEFT", relativePoint = "BOTTOM", x = block.width / 2 + sideGap, y = block.top },
-	-- Above the target's name line (which ends at about barBlockTop + 17),
-	-- right of the group grid, running towards the minimap. x counts from the
-	-- grid's right edge (see ns.LayoutPosition).
-	targetAuras = { point = "BOTTOMLEFT", relativePoint = "BOTTOM", x = 4, y = block.top + 20 },
-	-- The target's buffs, one icon row (18 high, 2 apart) above its own
-	-- debuffs, rows growing upwards. x counts from the grid's right edge too.
-	targetBuffs = { point = "BOTTOMLEFT", relativePoint = "BOTTOM", x = 4, y = block.top + 40 },
-	-- Above the player's name line, left of the group grid: its cast bar
-	-- (10 high, 6 below it) ends where the player's name line ends. Overlaps
-	-- the loot ticker, which is click-through. x counts from the grid's left edge.
-	focus = { point = "BOTTOMRIGHT", relativePoint = "BOTTOM", x = -4, y = block.top + 36 },
-
-	group = { point = "BOTTOM", x = 0, y = block.top + 24 },
-
-	minimap = { point = "BOTTOMRIGHT", x = -12, y = 44 },
-	-- Relative to the minimap: the always shown mark toolbar sits on its top
-	-- edge, right aligned (the tooltip's default position goes above both).
-	-- Where it would cover the target's auras (narrow screens, high UI
-	-- scale), it moves up above them (Modules/Minimap/Geometry.lua).
+	-- Relative to the minimap's cluster (where Edit Mode puts it): the mark
+	-- toolbar sits on its top edge, right aligned.
 	marks = { point = "BOTTOMRIGHT", relativePoint = "TOPRIGHT", x = 0, y = 4 },
 	menubar = { point = "BOTTOMRIGHT", x = -12, y = 8 },
 	bags = { point = "BOTTOMLEFT", x = 12, y = 8 },
@@ -220,22 +200,6 @@ if ns.RegisterEvent then
 	end)
 end
 
--- Positions beside the group grid, by side (1 right, -1 left): their x counts
--- from the grid's edge, so they follow its width (cell size and spacing, which
--- the options panel may change) instead of a copy of it.
-local besideGroup = { targetAuras = 1, targetBuffs = 1, focus = -1 }
-
--- `layout` placed beside a grid `halfWidth` wide on `side`: a copy with x
--- moved from the grid's edge to the screen's center line.
-function ns.BesideGroup(layout, side, halfWidth)
-	local placed = {}
-	for key, value in pairs(layout) do
-		placed[key] = value
-	end
-	placed.x = side * halfWidth + (layout.x or 0)
-	return placed
-end
-
 -- The sizes the positions follow, from the config (the shipped ones while a
 -- module's config isn't there, as in some tests).
 local function Sizes()
@@ -281,29 +245,8 @@ local Resolve
 
 -- The fields that follow the sizes, by position name.
 local derive = {
-	player = function(bars)
-		return { x = -(bars.width / 2 + sideGap), y = bars.top }
-	end,
-	target = function(bars)
-		return { x = bars.width / 2 + sideGap, y = bars.top }
-	end,
 	actionSets = function(bars)
 		return { x = -(bars.width / 2 + 4) }
-	end,
-	targetAuras = function(bars)
-		return { y = bars.top + 20 }
-	end,
-	-- One row of the target's own debuffs (config.units.targetAuras) above them.
-	targetBuffs = function()
-		local units = ns.config and ns.config.units
-		local debuffs = units and units.targetAuras or { size = 18, spacing = 2 }
-		return { y = Resolve("targetAuras").y + debuffs.size + debuffs.spacing }
-	end,
-	focus = function(bars)
-		return { y = bars.top + 36 }
-	end,
-	group = function(bars)
-		return { y = bars.top + 24 }
 	end,
 	buffs = function(_, auras)
 		return { x = BuffsX(auras) }
@@ -388,12 +331,7 @@ function ns.ActionBarPosition(layout)
 end
 
 -- The position ns.layout[name] stands for, worked out when it is applied
--- (the group and size configs aren't loaded yet when this file runs).
+-- (the size configs aren't loaded yet when this file runs).
 function ns.LayoutPosition(name)
-	local layout = Resolve(name)
-	local side = besideGroup[name]
-	if not side then
-		return layout
-	end
-	return ns.BesideGroup(layout, side, ns.GetGroupHalfWidth())
+	return Resolve(name)
 end

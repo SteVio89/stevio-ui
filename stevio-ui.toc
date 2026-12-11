@@ -23,11 +23,6 @@ Core\TextWindow.lua
 Core\EditModeSystems.lua
 Core\EditModeLayout.lua
 
-Modules\Units\Config.lua
-Modules\Units\Units.lua
-Modules\Units\TargetAuras.lua
-Modules\Units\CastBar.lua
-Modules\Units\ClassPower.lua
 
 Modules\ActionBars\Config.lua
 Modules\ActionBars\ActionBars.lua
@@ -36,27 +31,15 @@ Modules\ActionBars\Sets.lua
 Modules\ActionBars\SetSwitcher.lua
 Modules\ActionBars\AutoPush.lua
 
-Modules\Group\Config.lua
-Modules\Group\Grid.lua
-Modules\Group\Cell.lua
-Modules\Group\Cell.xml
-Modules\Group\Group.lua
-Modules\Group\Preview.lua
 
-Modules\KeyboardHealing\Config.lua
-Modules\KeyboardHealing\Snippets.lua
-Modules\KeyboardHealing\KeyboardHealing.lua
 
 Modules\Minimap\Config.lua
-Modules\Minimap\Geometry.lua
 Modules\Minimap\Mail.lua
 Modules\Minimap\Minimap.lua
 
 Modules\DamageMeter\Config.lua
 Modules\DamageMeter\DamageMeter.lua
 
-Modules\Tooltip\Config.lua
-Modules\Tooltip\Tooltip.lua
 
 Modules\Tracker\Config.lua
 Modules\Tracker\Tracker.lua
