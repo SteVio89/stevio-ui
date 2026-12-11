@@ -107,10 +107,9 @@ end
 local function RenameSet(index)
 	local set = store:Get(index)
 	AskName(T("New name of %s:", "Neuer Name für %s:"):format(set.name), set.name, function(name)
-		local oldName = set.name
 		local ok, problem = store:Rename(index, name)
 		if ok then
-			Equip.RenameBlizzardCopy(oldName, set.name)
+			Equip.RenameBlizzardCopy(set)
 		else
 			ReportNameProblem(problem, name)
 		end
@@ -129,7 +128,7 @@ local function DeleteSet(index)
 		nil,
 		{
 			callback = function()
-				Equip.DeleteBlizzardCopy(set.name)
+				Equip.DeleteBlizzardCopy(set)
 				store:Remove(index)
 				Changed()
 			end,

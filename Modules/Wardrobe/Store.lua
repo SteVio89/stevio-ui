@@ -6,7 +6,8 @@ local _, ns = ...
 --
 -- db = {
 --   version = 1,
---   sets = { { name = "Heal", items = { HEADSLOT = { guid, link }, ... } }, ... },
+--   sets = { { name = "Heal", items = { HEADSLOT = { guid, link }, ... },
+--              blizzardID = 3 }, ... },  -- the Blizzard set the wardrobe made for it
 --   shown = 1,           -- the set whose tab was open last
 --   bank = { [guid] = true }, -- items seen in the bank at the last visit
 -- }
