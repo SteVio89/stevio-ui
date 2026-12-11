@@ -130,8 +130,9 @@ way.
 - **Maps** – `.` switches between Blizzard's minimap, its zone map and
   neither; the choice is kept across sessions. While Edit Mode is open the
   minimap shows anyway, so it can be moved. The minimap stays where Edit
-  Mode puts it (when switched away it only turns invisible and ignores the
-  mouse, so frames snapped to it in Edit Mode stay where they are), but square, without the compass ring and zoom buttons, and
+  Mode puts it (when switched away its frame only turns invisible and ignores
+  the mouse, so frames snapped to it in Edit Mode stay where they are; the map
+  inside it is hidden, which takes your position arrow with it), but square, without the compass ring and zoom buttons, and
   zooms with the mouse wheel. The zone map (Blizzard's, the one `Shift-M`
   opens; `Shift-M` switches to it and back as well) gets the same panel look,
   a size of its own (`zoneMap` in the maps options), mouse-wheel zoom and

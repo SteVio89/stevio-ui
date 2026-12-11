@@ -52,11 +52,31 @@ local minimap, marks, zoneMap, markBar, button
 -- write that into the active layout). So it only fades out, and its parts
 -- stop taking the mouse until it comes back. Nothing of it is protected, so
 -- this works in combat too.
+-- The engine draws the player arrow on the map whatever the alpha, so the map
+-- itself (Minimap, inside the cluster, not an Edit Mode system) is hidden as
+-- well, as Blizzard's ToggleMinimap does; the cluster keeps its place. It is
+-- only shown again if we hid it (a game rule may keep it hidden).
 local REMUTE_INTERVAL = 1
 
 local function CreateMinimapHider()
 	local muted = {}
 	local ticker
+	local mapHidden = false
+	local function CanChange(frame)
+		return frame and not (frame:IsProtected() and InCombatLockdown())
+	end
+	local function HideMap()
+		if not mapHidden and CanChange(Minimap) and Minimap:IsShown() then
+			Minimap:Hide()
+			mapHidden = true
+		end
+	end
+	local function ShowMap()
+		if mapHidden and CanChange(Minimap) then
+			Minimap:Show()
+			mapHidden = false
+		end
+	end
 	local function Mute(frame)
 		if muted[frame] or (frame:IsProtected() and InCombatLockdown()) then
 			return
@@ -88,6 +108,7 @@ local function CreateMinimapHider()
 	-- (buttons the notch took over) get their mouse back.
 	local function MuteAll()
 		local inside = { [MinimapCluster] = true }
+		HideMap()
 		Mute(MinimapCluster)
 		Walk(MinimapCluster, inside)
 		for frame in pairs(muted) do
@@ -108,6 +129,7 @@ local function CreateMinimapHider()
 			ticker:Cancel()
 			ticker = nil
 		end
+		ShowMap()
 		for frame in pairs(muted) do
 			Unmute(frame)
 		end

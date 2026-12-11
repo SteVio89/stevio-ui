@@ -136,6 +136,7 @@ local function Session(saved, withZone)
 	mapButton = Frame(false)
 	_G.MinimapCluster = Frame(false, { map, mapButton })
 	_G.MinimapCluster.map = map
+	_G.Minimap = map
 	editMode = {}
 	_G.EventRegistry = {
 		RegisterCallback = function(_, event, fn)
@@ -208,6 +209,8 @@ check(StevioUIState.mapState == "zone", "zone map saved")
 check(MinimapCluster.shown and MinimapCluster.alpha == 0, "minimap faded, not hidden")
 check(not mapButton.mouse and not MinimapCluster.map.wheel, "its parts ignore the mouse")
 check(not MinimapCluster.mouse, "the cluster itself too")
+-- The engine draws the player arrow whatever the alpha: the map itself hides.
+check(not Minimap.shown, "the map inside hidden, so its player arrow goes too")
 -- Later parts (another addon's map pin) are muted on the next tick; a part
 -- that left the cluster (a button the notch took over) gets its mouse back.
 local pin = Frame(false)
@@ -222,13 +225,14 @@ check(not StevioUI_MarkBar.shown and StevioUIState.mapState == "none", "marks hi
 button:Click()
 check(Shown(MinimapCluster) and Shown(StevioUI_MarkBar) and StevioUIState.mapState == nil, "minimap again")
 check(mapButton.mouse and MinimapCluster.map.wheel and MinimapCluster.map.mouse, "mouse back")
+check(Minimap.shown, "the map inside shown again")
 
 -- In Edit Mode the minimap shows whatever the state, so it can be moved.
 button:Click()
 editMode["EditMode.Enter"]()
-check(Shown(MinimapCluster) and mapButton.mouse, "minimap shown in Edit Mode")
+check(Shown(MinimapCluster) and mapButton.mouse and Minimap.shown, "minimap shown in Edit Mode")
 editMode["EditMode.Exit"]()
-check(not Shown(MinimapCluster) and zone.shown, "and back to the zone map after it")
+check(not Shown(MinimapCluster) and zone.shown and not Minimap.shown, "and back to the zone map after it")
 button:Click()
 button:Click()
 print("cycle ok")
