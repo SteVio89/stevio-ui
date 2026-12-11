@@ -1,6 +1,6 @@
 -- Run with: lua tests/tracker_test.lua  (from the repo root)
 -- The objective tracker toggle: alpha at once, the real Show/Hide only out of
--- combat and only once the tracker left Blizzard's default position.
+-- combat, wherever the tracker sits; shown while Edit Mode is open.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 -- ObjectiveTrackerFrame with hooks that run after the method, like hooksecurefunc.
@@ -8,10 +8,7 @@ local content = { height = 10 }
 function content:GetContentsHeight()
 	return self.height
 end
-local tracker = { shown = true, alpha = 1, hooks = {}, modules = { content }, inDefault = true }
-function tracker:IsInDefaultPosition()
-	return self.inDefault
-end
+local tracker = { shown = true, alpha = 1, hooks = {}, modules = { content } }
 function tracker:SetShown(shown)
 	self.shown = shown
 	for _, hook in ipairs(self.hooks.SetShown or {}) do
@@ -29,6 +26,13 @@ function _G.hooksecurefunc(object, method, hook)
 	object.hooks[method] = object.hooks[method] or {}
 	table.insert(object.hooks[method], hook)
 end
+
+local editMode = {}
+_G.EventRegistry = {
+	RegisterCallback = function(_, event, fn)
+		editMode[event] = fn
+	end,
+}
 
 local combat = fake.Combat()
 _G.InCombatLockdown = combat.InCombatLockdown
@@ -51,23 +55,18 @@ loadAddonFile("Modules/Tracker/Tracker.lua", ns)
 ns.ToggleTracker()
 check(tracker.shown and tracker.alpha == 1, "toggle before enabling does nothing")
 
--- Enabled hidden: invisible at once; in Blizzard's default position only that.
+-- Enabled hidden: really hidden, also in Blizzard's default position.
 module:OnEnable()
-check(tracker.alpha == 0 and tracker.shown, "in the default position only invisible")
+check(tracker.alpha == 0 and not tracker.shown, "hidden at login")
 check(boundKey == "-=STEVIOUI_TOGGLE_TRACKER", "its key bound for the session")
-ns.ToggleTracker()
-check(tracker.alpha == 1 and tracker.shown, "toggled on")
-ns.ToggleTracker()
-check(tracker.alpha == 0 and tracker.shown, "toggled off: still only invisible")
-tracker:Show()
-check(tracker.alpha == 0 and tracker.shown, "re-shown by Blizzard only fades again")
-
--- Moved in Edit Mode: really hidden from the next toggle on.
-tracker.inDefault = false
-ns.ToggleTracker()
-ns.ToggleTracker()
-check(not tracker.shown, "hidden once moved")
 print("login ok")
+
+-- Edit Mode shows it, so it can be moved; afterwards it hides again.
+editMode["EditMode.Enter"]()
+check(tracker.shown and tracker.alpha == 1, "shown in Edit Mode")
+editMode["EditMode.Exit"]()
+check(not tracker.shown and tracker.alpha == 0, "hidden after Edit Mode")
+print("edit mode ok")
 
 -- Toggling afterwards.
 ns.ToggleTracker()

@@ -11,14 +11,9 @@ local tracker
 
 -- The tracker holds secure quest item buttons, which makes Show/Hide protected
 -- in combat: alpha changes at once, the real Show/Hide once combat allows it
--- (ns.ManageShown). In Blizzard's default position the tracker belongs to the
--- right side's managed frames; hiding it there from addon code would reorder
--- (and taint) that container, which also lays out action bars. There it only
--- fades out (its quest item buttons still take clicks); moved anywhere in
--- Edit Mode, it really hides.
-local function InDefaultPosition(frame)
-	return frame.IsInDefaultPosition == nil or frame:IsInDefaultPosition() ~= false
-end
+-- (ns.ManageShown). It really hides wherever it sits (#117), also in
+-- Blizzard's default place on the right, which Blizzard then lays out
+-- without it.
 
 -- Blizzard hides the tracker itself while no module has anything to show
 -- (outside Edit Mode); showing it then would leave an empty header until its
@@ -47,11 +42,17 @@ end
 function Tracker:OnEnable()
 	-- Blizzard re-shows the tracker on its own (quest updates, layout passes),
 	-- which is undone. Once it has content, Blizzard shows it on its own.
-	tracker = ns.ManageShown({ ObjectiveTrackerFrame }, {
-		alphaOnly = InDefaultPosition,
-		canShow = HasContent,
-	})
+	tracker = ns.ManageShown({ ObjectiveTrackerFrame }, { canShow = HasContent })
 	shown = config.shownOnLogin
 	tracker:SetHidden(not shown)
+	-- In Edit Mode it shows whatever the key says, so it can be picked and moved.
+	if EventRegistry then
+		EventRegistry:RegisterCallback("EditMode.Enter", function()
+			tracker:SetHidden(false)
+		end, Tracker)
+		EventRegistry:RegisterCallback("EditMode.Exit", function()
+			tracker:SetHidden(not shown)
+		end, Tracker)
+	end
 	ns.BindSessionKey(ns.config.keys.tracker, "STEVIOUI_TOGGLE_TRACKER")
 end
