@@ -55,6 +55,11 @@ ns.config.notch = {
 	-- addons often create theirs only once the world is shown.
 	buttonScanDelay = 2,
 
+	-- Blizzard's micro menu (character, spellbook, ..., game menu) as the
+	-- island's last row, at its Edit Mode size or shrunk to fit. Off: it
+	-- stays in its Edit Mode place.
+	microMenu = true,
+
 	durabilityWarn = 0.5,
 	durabilityCritical = 0.2,
 

@@ -27,6 +27,19 @@ function Layout.StackRows(rows, top, rowGap, groupGap)
 	return tops, y
 end
 
+-- The micro menu's row: the scale that fits a menu `menuWidth` wide (in its
+-- holder's units) into `rowWidth`, never above 1 so the menu keeps the size
+-- set for it where it fits, and the row's height at that scale. A menu not
+-- laid out yet (no width), or a row not laid out yet (before the island
+-- first opens), keeps scale 1: a frame's scale must stay above 0.
+function Layout.MicroRow(rowWidth, menuWidth, menuHeight)
+	if menuWidth <= 0 or rowWidth <= 0 then
+		return 1, menuHeight
+	end
+	local scale = math.min(1, rowWidth / menuWidth)
+	return scale, menuHeight * scale
+end
+
 -- Color key of the lowest durability fraction: "critical", "warn" or "value".
 function Layout.DurabilityLevel(lowest, warn, critical)
 	if lowest <= critical then
