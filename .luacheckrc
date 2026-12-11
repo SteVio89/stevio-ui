@@ -19,6 +19,10 @@ globals = {
 	-- SavedVariables of the parts (stevio-ui-chat.toc, stevio-ui-wardrobe.toc)
 	"StevioUIChatStore",
 	"StevioUIWardrobeStore",
+	-- SavedVariables of stevio-ui-layout.toc
+	"StevioUILayoutDump",
+	"StevioUILayoutBackup",
+	"StevioUILayoutCharacter",
 	-- The namespace the core and its parts share, also reached from Bindings.xml
 	"StevioUI",
 	-- Read by other addons placing minimap buttons

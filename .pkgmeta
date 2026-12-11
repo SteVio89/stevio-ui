@@ -11,6 +11,7 @@ move-folders:
   stevio-ui/stevio-ui-maps: stevio-ui-maps
   stevio-ui/stevio-ui-tweaks: stevio-ui-tweaks
   stevio-ui/stevio-ui-healing: stevio-ui-healing
+  stevio-ui/stevio-ui-layout: stevio-ui-layout
   stevio-ui/stevio-ui: stevio-ui
 
 ignore:
