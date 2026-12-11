@@ -27,6 +27,7 @@ local CORNER_TEXTURE = "Interface\\AddOns\\stevio-ui\\Media\\Corner"
 local Zone = ns.NotchZone
 local Buttons = ns.NotchButtons
 local Micro = ns.NotchMicro
+local Bags = ns.NotchBags
 local Layout = ns.NotchLayout
 
 local island
@@ -234,18 +235,31 @@ local function UpdateMicro(row)
 	return true
 end
 
+-- Blizzard's bag buttons below the micro menu, shrunk the same way.
+local function UpdateBags(row)
+	if not config.bagsBar then
+		return false
+	end
+	local height = Bags.Layout(island:GetWidth() - 2 * config.padding)
+	if height == 0 then
+		return false
+	end
+	row:SetHeight(height)
+	return true
+end
+
 local function UpdateSeparator()
 	return true
 end
 
--- The line above the buttons and the micro menu only shows with them.
+-- The line above the buttons, the micro menu and the bags only shows with them.
 local function UpdateButtonsSeparator()
-	return Buttons.HasShown() or (config.microMenu and Micro.IsAdopted())
+	return Buttons.HasShown() or (config.microMenu and Micro.IsAdopted()) or (config.bagsBar and Bags.IsAdopted())
 end
 
 -- The island's rows, top to bottom. The buttons row holds stevio-ui's own
 -- buttons and other addons' (with minimapButtons); without any it stays
--- hidden. The micro menu comes last.
+-- hidden. The micro menu and the bags come last.
 local ROW_SPECS = {
 	{ update = UpdateXP, bar = true, gradient = true },
 	{ update = UpdateRested },
@@ -256,6 +270,7 @@ local ROW_SPECS = {
 	{ update = UpdateButtonsSeparator, separator = true, groupStart = true },
 	{ update = UpdateButtons, buttons = true, groupStart = true },
 	{ update = UpdateMicro, micro = true, groupStart = true },
+	{ update = UpdateBags, bags = true },
 }
 
 local function CreateGridCells(row)
@@ -285,6 +300,11 @@ local function CreateRow(spec)
 	elseif spec.micro then
 		if config.microMenu then
 			Micro.Setup(row)
+		end
+		return row
+	elseif spec.bags then
+		if config.bagsBar then
+			Bags.Setup(row)
 		end
 		return row
 	elseif spec.grid then
@@ -459,9 +479,11 @@ local function CreateIsland()
 		Refresh()
 		-- After Refresh, so the menu is in place before it shows.
 		Micro.SetIslandShown(true)
+		Bags.SetIslandShown(true)
 	end)
 	island:SetScript("OnHide", function()
 		Micro.SetIslandShown(false)
+		Bags.SetIslandShown(false)
 	end)
 	island:SetScript("OnUpdate", function(self, elapsed)
 		self.elapsed = self.elapsed + elapsed

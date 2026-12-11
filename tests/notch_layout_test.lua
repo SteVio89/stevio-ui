@@ -20,7 +20,6 @@ check(bottom == 87 + 14, "bottom of the last row")
 tops, bottom = Layout.StackRows({ { shown = false, height = 14 } }, 40, 4, 8)
 check(next(tops) == nil and bottom == 40, "nothing shown")
 
--- Micro menu row: shrunk to the row, never grown.
 -- Below the notch, and below status bars at the top across its center.
 local xp = { left = 300, right = 1100, top = 958, bottom = 948 }
 check(Layout.BelowTopBars(930, 700, {}, 960, 40) == 930, "no bars: below the notch")
@@ -32,13 +31,14 @@ local low = { left = 300, right = 1100, top = 100, bottom = 90 }
 check(Layout.BelowTopBars(950, 700, { low }, 960, 40) == 950, "a bar at the bottom doesn't count")
 print("top bars ok")
 
-local scale, rowHeight = Layout.MicroRow(300, 400, 40)
+-- A row of Blizzard's (micro menu, bags): shrunk to the row, never grown.
+local scale, rowHeight = Layout.FitRow(300, 400, 40)
 check(scale == 0.75 and rowHeight == 30, "a wide menu shrinks to the row")
-scale, rowHeight = Layout.MicroRow(300, 240, 40)
+scale, rowHeight = Layout.FitRow(300, 240, 40)
 check(scale == 1 and rowHeight == 40, "a narrow menu keeps its size")
-scale, rowHeight = Layout.MicroRow(300, 0, 1)
+scale, rowHeight = Layout.FitRow(300, 0, 1)
 check(scale == 1 and rowHeight == 1, "not laid out yet")
-scale, rowHeight = Layout.MicroRow(0, 400, 40)
+scale, rowHeight = Layout.FitRow(0, 400, 40)
 check(scale == 1 and rowHeight == 40, "row not laid out yet: never scale 0")
 
 -- Durability: the boundaries belong to the worse level.

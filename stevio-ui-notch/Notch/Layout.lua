@@ -42,12 +42,13 @@ function Layout.BelowTopBars(bottom, center, bars, screenTop, topZone)
 	return bottom
 end
 
--- The micro menu's row: the scale that fits a menu `menuWidth` wide (in its
--- holder's units) into `rowWidth`, never above 1 so the menu keeps the size
--- set for it where it fits, and the row's height at that scale. A menu not
--- laid out yet (no width), or a row not laid out yet (before the island
--- first opens), keeps scale 1: a frame's scale must stay above 0.
-function Layout.MicroRow(rowWidth, menuWidth, menuHeight)
+-- A row of Blizzard's (micro menu, bags): the scale that fits content
+-- `menuWidth` wide (in its holder's units) into `rowWidth`, never above 1 so
+-- it keeps the size set for it where it fits, and the row's height at that
+-- scale. Content not laid out yet (no width), or a row not laid out yet
+-- (before the island first opens), keeps scale 1: a frame's scale must stay
+-- above 0.
+function Layout.FitRow(rowWidth, menuWidth, menuHeight)
 	if menuWidth <= 0 or rowWidth <= 0 then
 		return 1, menuHeight
 	end
