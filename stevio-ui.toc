@@ -43,7 +43,6 @@ Modules\Notch\Config.lua
 Modules\Notch\Zone.lua
 Modules\Notch\Buttons.lua
 Modules\Notch\Layout.lua
-Modules\Notch\Micro.lua
 Modules\Notch\Notch.lua
 
 Modules\Chat\Config.lua
