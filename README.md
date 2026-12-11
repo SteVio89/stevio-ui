@@ -271,9 +271,11 @@ Install from CurseForge, or copy the `stevio-ui` folder and the `stevio-ui-*`
 parts you want into the `Interface/AddOns/` folder of your WoW Forever client.
 Every part needs `stevio-ui`.
 
-Up to version 0.0.6 stevio-ui was a single addon. When you update, each
-character's chat history and wardrobe sets move into `stevio-ui-chat` and
-`stevio-ui-wardrobe` the first time that character logs in with them.
+Up to version 0.0.6 stevio-ui was a single addon. When you update by hand,
+delete the old `stevio-ui` folder first: copied over it, its old key bindings
+would show up twice in Blizzard's menu. Each character's chat history and
+wardrobe sets move into `stevio-ui-chat` and `stevio-ui-wardrobe` the first
+time that character logs in with them.
 
 ## Keys
 
