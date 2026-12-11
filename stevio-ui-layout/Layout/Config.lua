@@ -14,8 +14,9 @@ ns.config.layout = {
 	-- The centre column (#122): everything you act on, centred on the
 	-- screen's middle, top to bottom: resource display, swing timers,
 	-- Essential and Utility cooldowns, cast bar, tracked buff icons. Player
-	-- and target frame sit beside it, mirrored; party/raid left of the player
-	-- frame, the buff bars under the target frame. All in UI units.
+	-- and target frame sit beside it, mirrored; the buff bars under the
+	-- target frame, the external defensives under the player frame. All in
+	-- UI units. Party and raid have their own place (systems below).
 	column = {
 		-- The resource display's bottom edge, as a share of the screen height
 		-- (lower third). The column hangs below it, the resource display (and
@@ -23,7 +24,7 @@ ns.config.layout = {
 		spine = 1 / 3,
 		-- Between the elements of the column.
 		gap = 4,
-		-- Between the column, the unit frames and the party/raid frames.
+		-- Between the column and the unit frames.
 		side = 12,
 		-- The column's bottom stays this far above the action bars (the
 		-- spine moves up when more bars are shown).
@@ -43,6 +44,11 @@ ns.config.layout = {
 		-- The swing timers as a thin line, as wide as the Essential cooldowns.
 		swingScale = 0.5,
 		swingHeight = 8,
+		-- The external defensives' top right corner, from the player frame's
+		-- bottom right corner: under the player frame and its pet frame
+		-- (placed so in Edit Mode, 2026-12-12).
+		defensivesX = -22.5,
+		defensivesY = -22,
 	},
 
 	-- All action bars in one block at the bottom centre: bar 1 at the bottom,
@@ -109,13 +115,20 @@ ns.config.layout = {
 			y = 10.5,
 			settings = { [2] = 0, [3] = 0, [16] = 0 },
 		}, -- focus
+		-- Party and raid: up left of the screen's middle, anchored to its top
+		-- centre by their top left corner (placed so in Edit Mode, 2026-12-12).
+		-- Party frames in raid style, stacked vertically.
 		{
 			system = 3,
 			systemIndex = 4,
+			point = "TOPLEFT",
+			relativePoint = "TOP",
+			x = -349,
+			y = -398,
 			settings = {
 				[4] = 1,
 				[5] = 0,
-				[6] = 1,
+				[6] = 0,
 				[10] = 72,
 				[11] = 36,
 				[12] = 0,
@@ -131,6 +144,10 @@ ns.config.layout = {
 		{
 			system = 3,
 			systemIndex = 5,
+			point = "TOPLEFT",
+			relativePoint = "TOP",
+			x = -571,
+			y = -326,
 			settings = {
 				[9] = 2,
 				[10] = 2,
@@ -182,7 +199,7 @@ ns.config.layout = {
 			y = -102.5,
 			settings = { [0] = 0, [1] = 0, [2] = 0, [4] = 16, [5] = 5, [6] = 5, [10] = 1 },
 		}, -- debuffs
-		-- External defensives: one row above the party frames, filling to the left.
+		-- External defensives: one row under the player frame, filling to the left.
 		{
 			system = 6,
 			systemIndex = 3,

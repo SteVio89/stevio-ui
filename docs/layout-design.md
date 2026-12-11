@@ -89,9 +89,11 @@ eyes on the centre.
   208 x 100–150 %).
 - Player frame (only its portrait shows, #119) and target frame mirrored
   beside the column, their tops on the spine; buff bars under the target;
-  party/raid left of the player frame (anchored by their top right edge),
-  external defensives as a row above them; pet frame in Blizzard's default
-  place under the player frame.
+  external defensives as a row under the player frame and its pet frame
+  (pet frame in Blizzard's default place under the player frame).
+- Party and raid: a fixed place up left of the screen's middle, anchored to
+  the top centre by their top left corner, party frames stacked vertically
+  (placed by hand in Edit Mode and taken over into the config, 2026-12-12).
 - Action bars: one block at the bottom centre, bar 1, stance + pet, bars
   2–8; bars 2–8 only out of combat. Bar 1, stance and pet bar have no
   visible setting in Edit Mode, so they stay visible. The spine moves up

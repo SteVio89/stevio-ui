@@ -104,10 +104,9 @@ check(byKey["3/1"].point == "TOPRIGHT" and byKey["3/1"].x == -inner and byKey["3
 check(byKey["3/2"].point == "TOPLEFT" and byKey["3/2"].x == inner and byKey["3/2"].y == spine, "target right")
 check(byKey["20/4"].point == "TOPLEFT" and byKey["20/4"].x == inner, "buff bars under the target")
 check(byKey["20/4"].y == spine - 100 - column.gap, "one gap under it")
-local groupRight = -inner - 232 - column.side
-check(byKey["3/4"].point == "TOPRIGHT" and byKey["3/4"].x == groupRight, "party left of the player frame")
-check(byKey["3/5"].point == "TOPRIGHT" and byKey["3/5"].x == groupRight, "raid there too")
-check(byKey["6/3"].point == "BOTTOMRIGHT" and byKey["6/3"].y == spine + column.gap, "defensives above them")
+check(byKey["3/4"] == nil and byKey["3/5"] == nil, "party and raid keep their configured place")
+check(byKey["6/3"].point == "TOPRIGHT" and byKey["6/3"].x == -203, "defensives under the player frame")
+check(byKey["6/3"].y == spine - 100 - 22, "below its pet frame")
 check(byKey["9/nil"].x == -inner - 232, "vehicle exit above the portrait")
 
 -- A narrower Essential bar: same centre, the frames move in, nothing up or down.

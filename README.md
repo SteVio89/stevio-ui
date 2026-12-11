@@ -292,9 +292,9 @@ game's AddOns list.
   profile, talent group or level) no longer pushes anything sideways. The
   resource display and the swing line are as wide as the Essential bar (as
   far as Edit Mode's size settings go; the cast bar only does 100–150 %).
-  Player and target frame sit beside the column, mirrored; party and raid
-  frames left of the player frame with the external defensives above them;
-  the tracked buff bars under the target frame. All action bars form one
+  Player and target frame sit beside the column, mirrored, with the external
+  defensives under the player frame and the tracked buff bars under the
+  target frame; party and raid frames sit up left of the screen's middle. All action bars form one
   block at the bottom centre: bar 1, stance and pet bar, then bars 2–8, which
   show only out of combat (Edit Mode has no such option for bar 1, stance
   and pet bar). The rest keeps the places of the layout it started from.

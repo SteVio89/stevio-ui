@@ -8,8 +8,9 @@ local ns = StevioUI
 -- that hangs on an element without a size yet at login ends up 1x1 (#118).
 -- Elements that change size grow away from the column: the resource display
 -- (class power) grows up from the spine, the column's elements are centred
--- (a wider Cooldown Manager bar grows to both sides), party and raid grow
--- to the left and down, the buff bars down.
+-- (a wider Cooldown Manager bar grows to both sides), the buff bars and
+-- the external defensives grow down. Party and raid aren't placed here:
+-- they have a fixed place in the config.
 
 local Plan = {}
 ns.LayoutPlan = Plan
@@ -230,13 +231,10 @@ function Plan.Build(m, config)
 	Put(3, 2, "TOPLEFT", "BOTTOM", inner, spine)
 	Put(20, 4, "TOPLEFT", "BOTTOM", inner, spine - m.target.height - column.gap)
 
-	-- Left of the player frame (its portrait): party and raid, the external
-	-- defensives above them, the vehicle exit button above the portrait.
+	-- The external defensives under the player frame, the vehicle exit
+	-- button above its portrait.
 	local playerLeft = -inner - m.player.width
-	local groupRight = playerLeft - column.side
-	Put(3, 4, "TOPRIGHT", "BOTTOM", groupRight, spine)
-	Put(3, 5, "TOPRIGHT", "BOTTOM", groupRight, spine)
-	Put(6, 3, "BOTTOMRIGHT", "BOTTOM", groupRight, spine + column.gap)
+	Put(6, 3, "TOPRIGHT", "BOTTOM", -inner + column.defensivesX, spine - m.player.height + column.defensivesY)
 	Put(9, nil, "BOTTOMLEFT", "BOTTOM", playerLeft, spine + column.gap)
 
 	return entries
