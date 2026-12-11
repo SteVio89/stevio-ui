@@ -37,7 +37,12 @@ C_CVar = {
 
 local handler
 local queued = {}
+local module
 local ns = {
+	RegisterModule = function(_, m)
+		module = m
+		return m
+	end,
 	RegisterEvent = function(event, fn)
 		check(event == "SPELL_PUSHED_TO_ACTIONBAR", "listens to the push event")
 		handler = fn
@@ -50,8 +55,8 @@ local ns = {
 		end
 	end,
 }
-loadAddonFile("Modules/ActionBars/AutoPush.lua", ns)
-ns.KeepPushedSpellsOffBars()
+loadAddonFile("Modules/AutoPush/AutoPush.lua", ns)
+module:OnEnable()
 check(handler, "registered a handler")
 
 local function Push(spellID, slot)

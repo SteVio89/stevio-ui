@@ -16,19 +16,21 @@ local _, ns = ...
 -- `opts`:
 -- - immediate: frames that are not protected show and hide at once even in
 --   combat, instead of waiting with the others.
--- - waitUntil(ready): the real Show/Hide waits until `ready` is called (only
---   alpha changes until then), e.g. ns.OnEditModeLayoutApplied for a frame
---   that must leave Blizzard's default position first. It is called with
---   the first SetHidden.
+-- - alphaOnly(frame): while it returns true, only the alpha changes and the
+--   real Show/Hide is left out, e.g. for a frame in Blizzard's default
+--   position, where hiding it from addon code would reorder (and taint) the
+--   container laying it out.
 -- - canShow(frame): when it returns false, showing leaves the frame as it is
 --   instead of showing it, for a frame Blizzard itself keeps hidden while
 --   it has nothing to show. Hiding always hides.
 function ns.ManageShown(frames, opts)
 	opts = opts or {}
 	local hidden, applying = false, false
-	local ready = not opts.waitUntil
 
 	local function SetFrameShown(frame)
+		if opts.alphaOnly and opts.alphaOnly(frame) then
+			return
+		end
 		if hidden or not opts.canShow or opts.canShow(frame) then
 			frame:SetShown(not hidden)
 		end
@@ -46,14 +48,12 @@ function ns.ManageShown(frames, opts)
 		applying = true
 		for _, frame in ipairs(frames) do
 			frame:SetAlpha(hidden and 0 or 1)
-			if ready and opts.immediate and not (InCombatLockdown() and frame:IsProtected()) then
+			if opts.immediate and not (InCombatLockdown() and frame:IsProtected()) then
 				SetFrameShown(frame)
 			end
 		end
 		applying = false
-		if ready then
-			ns.RunAfterCombat(ApplyShown)
-		end
+		ns.RunAfterCombat(ApplyShown)
 	end
 
 	local function Reassert()
@@ -66,24 +66,10 @@ function ns.ManageShown(frames, opts)
 		hooksecurefunc(frame, "SetShown", Reassert)
 	end
 
-	-- Registered with the first SetHidden, so the real Show/Hide that follows
-	-- `ready` already knows the wanted state.
-	local waiting = false
-	local function Wait()
-		if opts.waitUntil and not waiting then
-			waiting = true
-			opts.waitUntil(function()
-				ready = true
-				ns.RunAfterCombat(ApplyShown)
-			end)
-		end
-	end
-
 	local controller = {}
 	function controller.SetHidden(_, value)
 		hidden = value and true or false
 		Apply()
-		Wait()
 	end
 	function controller.IsHidden()
 		return hidden

@@ -1,22 +1,23 @@
 local _, ns = ...
 
 local config = ns.config.tracker
-local badgeStyle = ns.config.style.badge
 
 local Tracker = ns.RegisterModule("tracker", {})
 
+-- Blizzard's objective tracker, shown and hidden by key. Where it sits is the
+-- player's choice in Edit Mode.
 local shown = false
-local badge, tracker
+local tracker
 
 -- The tracker holds secure quest item buttons, which makes Show/Hide protected
 -- in combat: alpha changes at once, the real Show/Hide once combat allows it
--- (ns.ManageShown). The real Show/Hide also waits for our Edit Mode layout:
--- in Blizzard's default position the tracker belongs to the right side's
--- managed frames, and hiding it there from addon code would reorder (and
--- taint) that container, which also lays out action bars.
-local function Apply()
-	tracker:SetHidden(not shown)
-	badge.texture:SetColorTexture(unpack(shown and badgeStyle.shownColor or badgeStyle.hiddenColor))
+-- (ns.ManageShown). In Blizzard's default position the tracker belongs to the
+-- right side's managed frames; hiding it there from addon code would reorder
+-- (and taint) that container, which also lays out action bars. There it only
+-- fades out (its quest item buttons still take clicks); moved anywhere in
+-- Edit Mode, it really hides.
+local function InDefaultPosition(frame)
+	return frame.IsInDefaultPosition == nil or frame:IsInDefaultPosition() ~= false
 end
 
 -- Blizzard hides the tracker itself while no module has anything to show
@@ -36,40 +37,20 @@ end
 
 -- Bound to a key even while the module is off; then there is nothing to toggle.
 function ns.ToggleTracker()
-	if not badge then
+	if not tracker then
 		return
 	end
 	shown = not shown
-	Apply()
-end
-
-local function CreateBadge()
-	local button = ns.CreateEdgeBadge("StevioUI_TrackerBadge", ns.layout.trackerBadge, ns.ToggleTracker)
-	button.texture = button:CreateTexture(nil, "ARTWORK")
-	button.texture:SetAllPoints()
-	ns.CreateBorder(button)
-	return button
-end
-
-local function Place()
-	ns.SetEditModeSystem(Enum.EditModeSystem.ObjectiveTracker, nil, ns.LayoutPosition("tracker"), {
-		[Enum.EditModeObjectiveTrackerSetting.Height] = ns.EditModeStep(config.height, 400, 10),
-	})
+	tracker:SetHidden(not shown)
 end
 
 function Tracker:OnEnable()
-	Place()
-	-- It hangs below the right edge bars' top, which follows the external defensives.
-	ns.OnRightBarsTopChanged(Place)
-
 	-- Blizzard re-shows the tracker on its own (quest updates, layout passes),
 	-- which is undone. Once it has content, Blizzard shows it on its own.
 	tracker = ns.ManageShown({ ObjectiveTrackerFrame }, {
-		waitUntil = ns.OnEditModeLayoutApplied,
+		alphaOnly = InDefaultPosition,
 		canShow = HasContent,
 	})
-
-	badge = CreateBadge()
 	shown = config.shownOnLogin
-	Apply()
+	tracker:SetHidden(not shown)
 end

@@ -5,10 +5,6 @@ local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 _G.hooksecurefunc = fake.HookSecureFunc
 
-_G.Clamp = function(value, min, max)
-	return math.max(min, math.min(max, value))
-end
-
 local combat = fake.Combat()
 _G.InCombatLockdown = combat.InCombatLockdown
 
@@ -99,109 +95,32 @@ local function Frame(protected)
 	return frame
 end
 
-_G.Enum = {
-	EditModeDamageMeterSetting = {
-		Style = 1,
-		FrameWidth = 3,
-		FrameHeight = 4,
-		Padding = 5,
-		BarHeight = 10,
-		TextSize = 11,
-		BackgroundTransparency = 12,
-	},
-	DamageMeterStyle = { Default = 0, Thin = 1, Bordered = 2, FullBackground = 3 },
-	EditModeSystem = { DamageMeter = 23 },
-}
-
--- Frames the module creates: the panel behind the meter.
-local created = {}
-_G.CreateFrame = function(_, _, parent)
-	local frame = { parent = parent }
-	function frame:SetAllPoints(target)
-		self.allPoints = target or self.parent
-	end
-	function frame:SetFrameStrata(strata)
-		self.strata = strata
-	end
-	function frame:EnableMouse(enabled)
-		self.mouse = enabled
-	end
-	created[#created + 1] = frame
-	return frame
-end
-
 -- A fresh session: the module enabled, the chat announcing its visibility.
 -- `options` change the damage meter config.
--- `chatOptions` the chat config, `extra` adds to ns. Returns the chat's
--- visibility setter, the first Edit Mode wish and the session's state (its
--- chat config, its latest wish).
-local function Session(meter, options, chatOptions, extra)
+-- Returns the chat's visibility setter.
+local function Session(meter, options)
 	_G.DamageMeter = meter
 	local module, listener
-	local state = {}
-	local config = {
-		hideWithChat = true,
-		matchChatWidth = false,
-		width = 390,
-		height = 210,
-		style = "Thin",
-		barHeight = 20,
-		padding = 3,
-		textSize = 90,
-		backgroundAlpha = 0,
-	}
+	local config = { hideWithChat = true }
 	for key, value in pairs(options or {}) do
 		config[key] = value
 	end
-	local chat = { enabled = true, width = 570, height = 300, alertGap = 4, alertHeight = 63, openAlpha = 0.45 }
-	for key, value in pairs(chatOptions or {}) do
-		chat[key] = value
-	end
 	local ns = {
-		config = {
-			damageMeter = config,
-			chat = chat,
-			style = { palette = { panel = { 0.1, 0.2, 0.3, 0.9 } } },
-		},
-		CreatePanel = function(frame, opts)
-			frame.panelOptions = opts
-		end,
-		ChatInternal = {
-			ChatWidth = function()
-				return chat.width
-			end,
-		},
-		layout = {
-			damageMeter = { point = "TOPLEFT", x = 12, y = -384 },
-			chat = { point = "TOPLEFT", x = 12, y = -10 },
-		},
+		config = { damageMeter = config },
 		RegisterModule = function(_, m)
 			module = m
 			return m
-		end,
-		EditModeStep = function(value, minimum, step)
-			return (value - minimum) / step
-		end,
-		SetEditModeSystem = function(system, index, layout, settings)
-			state.placed = { system = system, index = index, layout = layout, settings = settings }
-			state.first = state.first or state.placed
 		end,
 		OnChatVisibility = function(fn)
 			listener = fn
 		end,
 		RunAfterCombat = combat.RunAfterCombat,
-		RegisterEvent = function() end,
-		UpdateEditModeLayout = function() end,
 	}
-	for key, value in pairs(extra or {}) do
-		ns[key] = value
-	end
-	state.chat = chat
 	loadAddonFile("Modules/DamageMeter/DamageMeter.lua", ns)
 	module:OnEnable()
 	return function(hidden)
 		listener(hidden)
-	end, state.first, state
+	end
 end
 
 -- Hides and shows with the chat.
@@ -315,96 +234,6 @@ meter:SetIsEditing(false)
 check(not meter.shown, "hidden again after Edit Mode")
 SetChatHidden(false)
 check(meter.shown, "and back with the chat")
-
--- The size goes into the Edit Mode layout, clamped to Blizzard's limits.
-local _, placed = Session(Frame(), { width = 900, height = 210 })
-check(placed.system == 23 and placed.layout.y == -384, "the meter's system and position")
-check(placed.settings[3] == 400 and placed.settings[4] == 90, "width and height as steps above the minimum")
-
--- Blizzard's own settings, as Edit Mode stores them (steps above the minimum).
-_, placed =
-	Session(Frame(), { style = "Bordered", barHeight = 18, padding = 4, textSize = 120, backgroundAlpha = 0.35 })
-local settings = placed.settings
-check(settings[1] == 2, "style")
-check(settings[10] == 3 and settings[5] == 2, "bar height and padding")
-check(settings[11] == 7, "text size in steps of 10 above 50%")
-check(settings[12] == 35, "background opacity in percent")
-_, placed = Session(Frame(), { style = "FullBackground", textSize = 300, barHeight = 5 })
-check(placed.settings[1] == 1, "a style Edit Mode no longer offers falls back to thin")
-check(placed.settings[11] == 10 and placed.settings[10] == 0, "values clamped to Blizzard's limits")
-
--- The width follows the chat's, within Blizzard's limits.
-_, placed = Session(Frame(), { matchChatWidth = true })
-check(placed.settings[3] == 370, "as wide as the chat")
-_, placed = Session(Frame(), { matchChatWidth = true }, { width = 800 })
-check(placed.settings[3] == 400, "at most 600")
-_, placed = Session(Frame(), { matchChatWidth = true }, { enabled = false })
-check(placed.settings[3] == 190, "own width without the chat module")
-
--- The position follows the chat's height and its toasts (#171).
-_, placed = Session(Frame(), nil, { height = 450, alertGap = 6 })
-check(placed.layout.y == -384 - 152 and placed.layout.x == 12, "a taller chat moves the meter down")
-_, placed = Session(Frame(), nil, { height = 200 })
-check(placed.layout.y == -284, "a shorter chat moves it up")
-
--- The chat's panel sits behind each session window: on its MinimizeContainer
--- (shown, hidden, faded and minimized with it), its size, below its bars, no
--- mouse, no glass edge.
-created = {}
-meter = Frame()
-Session(meter)
-local panel = created[1]
-local primary = meter.windowDataList[1].sessionWindow:GetMinimizeContainer()
-check(#created == 1 and panel.parent == primary and panel.allPoints == primary, "panel on the primary window")
-check(panel.strata == "LOW" and panel.mouse == false, "panel below the bars, click-through")
-local color = panel.panelOptions.color
-check(color[1] == 0.1 and color[3] == 0.3 and color[4] == 0.45, "the theme's panel color at the chat's opacity")
-check(panel.panelOptions.edge == false, "no glass edge, like the chat")
--- A secondary window gets its own, once, also when set up again.
-local windowData = {}
-meter:SetupSessionWindow(2, windowData)
-check(#created == 2 and created[2].parent == windowData.sessionWindow:GetMinimizeContainer(), "panel on a new window")
-meter:SetupSessionWindow(2, windowData)
-check(#created == 2, "one panel per window")
-
--- The width follows the chat when the UI scale or window size changes: the
--- wish is sent again a frame later and the layout written after combat.
-local handlers, timers, updates = {}, {}, 0
-_G.C_Timer = {
-	After = function(_, fn)
-		timers[#timers + 1] = fn
-	end,
-}
-local function RunTimers()
-	local pending = timers
-	timers = {}
-	for _, fn in ipairs(pending) do
-		fn()
-	end
-end
-local screenNs = {
-	RegisterEvent = function(event, fn)
-		handlers[event] = fn
-	end,
-	UpdateEditModeLayout = function()
-		updates = updates + 1
-	end,
-}
-local _, _, state = Session(Frame(), { matchChatWidth = true }, nil, screenNs)
-check(handlers.UI_SCALE_CHANGED and handlers.DISPLAY_SIZE_CHANGED, "listens for screen changes")
-state.chat.width = 450
-handlers.UI_SCALE_CHANGED()
-check(updates == 0 and state.placed.settings[3] == 370, "waits a frame for the new size")
-RunTimers()
-check(state.placed.settings[3] == 250 and updates == 1, "the new chat width written")
-handlers.DISPLAY_SIZE_CHANGED()
-RunTimers()
-check(updates == 1, "an unchanged width writes nothing")
-handlers = {}
-Session(Frame(), { matchChatWidth = false }, nil, screenNs)
-check(not handlers.UI_SCALE_CHANGED, "a fixed width ignores screen changes")
-Session(Frame(), { matchChatWidth = true }, { enabled = false }, screenNs)
-check(not handlers.UI_SCALE_CHANGED, "so does one without the chat module")
 
 -- Blizzard's meter addon loading after ours.
 meterLoaded = false

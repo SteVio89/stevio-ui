@@ -6,7 +6,7 @@
 ## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
 ## X-License: MIT
 ## SavedVariables: StevioUIState, StevioUIErrors, StevioUIRealms
-## SavedVariablesPerCharacter: StevioUIChatHistory, StevioUIActionSets, StevioUIWardrobe
+## SavedVariablesPerCharacter: StevioUIChatHistory, StevioUIWardrobe
 ## X-Curse-Project-ID: 1739367
 
 Core\Init.lua
@@ -24,12 +24,8 @@ Core\EditModeSystems.lua
 Core\EditModeLayout.lua
 
 
-Modules\ActionBars\Config.lua
-Modules\ActionBars\ActionBars.lua
-Modules\ActionBars\Menubar.lua
-Modules\ActionBars\Sets.lua
-Modules\ActionBars\SetSwitcher.lua
-Modules\ActionBars\AutoPush.lua
+Modules\AutoPush\Config.lua
+Modules\AutoPush\AutoPush.lua
 
 
 
@@ -70,8 +66,6 @@ Modules\Marks\Marks.lua
 
 Modules\Corner\Corner.lua
 
-Modules\Auras\Config.lua
-Modules\Auras\Auras.lua
 
 Modules\QuestRewards\Config.lua
 Modules\QuestRewards\Choices.lua

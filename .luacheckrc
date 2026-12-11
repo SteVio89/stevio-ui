@@ -13,7 +13,6 @@ globals = {
 	"StevioUIState",
 	"StevioUIErrors",
 	"StevioUIChatHistory",
-	"StevioUIActionSets",
 	"StevioUIRealms",
 	"StevioUIWardrobe",
 	-- Reached from Bindings.xml
@@ -32,6 +31,5 @@ globals = {
 	"BINDING_NAME_STEVIOUI_CHAT_INPUT",
 	"BINDING_NAME_STEVIOUI_CHAT_NEXT",
 	"BINDING_NAME_STEVIOUI_CHAT_PREVIOUS",
-	"BINDING_NAME_STEVIOUI_ACTIONSET_NEXT",
 	"BINDING_NAME_STEVIOUI_WARDROBE_NEXT",
 }
