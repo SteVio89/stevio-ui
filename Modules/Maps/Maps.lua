@@ -56,86 +56,27 @@ local minimap, marks, zoneMap, markBar, button
 -- itself (Minimap, inside the cluster, not an Edit Mode system) is hidden as
 -- well, as Blizzard's ToggleMinimap does; the cluster keeps its place. It is
 -- only shown again if we hid it (a game rule may keep it hidden).
-local REMUTE_INTERVAL = 1
-
 local function CreateMinimapHider()
-	local muted = {}
-	local ticker
 	local mapHidden = false
-	local function CanChange(frame)
-		return frame and not (frame:IsProtected() and InCombatLockdown())
+	local function CanChange()
+		return Minimap and not (Minimap:IsProtected() and InCombatLockdown())
 	end
-	local function HideMap()
-		if not mapHidden and CanChange(Minimap) and Minimap:IsShown() then
-			Minimap:Hide()
-			mapHidden = true
-		end
-	end
-	local function ShowMap()
-		if mapHidden and CanChange(Minimap) then
-			Minimap:Show()
-			mapHidden = false
-		end
-	end
-	local function Mute(frame)
-		if muted[frame] or (frame:IsProtected() and InCombatLockdown()) then
-			return
-		end
-		local mouse, wheel = frame:IsMouseEnabled(), frame:IsMouseWheelEnabled()
-		if mouse or wheel then
-			muted[frame] = { mouse, wheel }
-			frame:EnableMouse(false)
-			frame:EnableMouseWheel(false)
-		end
-	end
-	local function Unmute(frame)
-		local was = muted[frame]
-		if was and not (frame:IsProtected() and InCombatLockdown()) then
-			frame:EnableMouse(was[1])
-			frame:EnableMouseWheel(was[2])
-			muted[frame] = nil
-		end
-	end
-	local function Walk(frame, inside)
-		for _, child in ipairs({ frame:GetChildren() }) do
-			inside[child] = true
-			Mute(child)
-			Walk(child, inside)
-		end
-	end
-	-- The cluster and everything in it; again every second while hidden, for
-	-- what comes later (other addons' map pins). Frames that left it meanwhile
-	-- (buttons the notch took over) get their mouse back.
-	local function MuteAll()
-		local inside = { [MinimapCluster] = true }
-		HideMap()
-		Mute(MinimapCluster)
-		Walk(MinimapCluster, inside)
-		for frame in pairs(muted) do
-			if not inside[frame] then
-				Unmute(frame)
+	return ns.FadeAndMute(MinimapCluster, {
+		onHide = function()
+			if not mapHidden and CanChange() and Minimap:IsShown() then
+				Minimap:Hide()
+				mapHidden = true
 			end
-		end
-	end
-	local controller = {}
-	function controller.SetHidden(_, hidden)
-		MinimapCluster:SetAlpha(hidden and 0 or 1)
-		if hidden then
-			MuteAll()
-			ticker = ticker or C_Timer.NewTicker(REMUTE_INTERVAL, MuteAll)
-			return
-		end
-		if ticker then
-			ticker:Cancel()
-			ticker = nil
-		end
-		ShowMap()
-		for frame in pairs(muted) do
-			Unmute(frame)
-		end
-	end
-	return controller
+		end,
+		onShow = function()
+			if mapHidden and CanChange() then
+				Minimap:Show()
+				mapHidden = false
+			end
+		end,
+	})
 end
+
 local applying = false
 
 -- The mark toolbar on the top edge of the shown map. It holds secure

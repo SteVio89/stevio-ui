@@ -76,3 +76,81 @@ function ns.ManageShown(frames, opts)
 	end
 	return controller
 end
+
+-- Fades `root` out instead of hiding it, for frames that must keep their
+-- place (an Edit Mode system: hiding it from addon code breaks the snaps of
+-- the frames snapped to it) or whose own scripts shouldn't run from addon
+-- code. Returns a controller with :SetHidden(hidden).
+--
+-- While hidden, root and everything in it stops taking the mouse (tooltips,
+-- clicks); again every `interval` seconds (default 1), for parts that come
+-- later (other addons' pins). Parts that left it meanwhile get the mouse back.
+-- Frames that are protected keep the mouse in combat.
+--
+-- `opts`:
+-- - interval: seconds between the re-mutes.
+-- - onHide(), onShow(): run as it hides (and each re-mute) and as it shows.
+function ns.FadeAndMute(root, opts)
+	opts = opts or {}
+	local muted = {}
+	local ticker
+	local function Mute(frame)
+		if muted[frame] or (frame:IsProtected() and InCombatLockdown()) then
+			return
+		end
+		local mouse, wheel = frame:IsMouseEnabled(), frame:IsMouseWheelEnabled()
+		if mouse or wheel then
+			muted[frame] = { mouse, wheel }
+			frame:EnableMouse(false)
+			frame:EnableMouseWheel(false)
+		end
+	end
+	local function Unmute(frame)
+		local was = muted[frame]
+		if was and not (frame:IsProtected() and InCombatLockdown()) then
+			frame:EnableMouse(was[1])
+			frame:EnableMouseWheel(was[2])
+			muted[frame] = nil
+		end
+	end
+	local function Walk(frame, inside)
+		for _, child in ipairs({ frame:GetChildren() }) do
+			inside[child] = true
+			Mute(child)
+			Walk(child, inside)
+		end
+	end
+	local function MuteAll()
+		if opts.onHide then
+			opts.onHide()
+		end
+		local inside = { [root] = true }
+		Mute(root)
+		Walk(root, inside)
+		for frame in pairs(muted) do
+			if not inside[frame] then
+				Unmute(frame)
+			end
+		end
+	end
+	local controller = {}
+	function controller.SetHidden(_, hidden)
+		root:SetAlpha(hidden and 0 or 1)
+		if hidden then
+			MuteAll()
+			ticker = ticker or C_Timer.NewTicker(opts.interval or 1, MuteAll)
+			return
+		end
+		if ticker then
+			ticker:Cancel()
+			ticker = nil
+		end
+		if opts.onShow then
+			opts.onShow()
+		end
+		for frame in pairs(muted) do
+			Unmute(frame)
+		end
+	end
+	return controller
+end
