@@ -1,0 +1,88 @@
+# stevio-ui-layout: design (#122)
+
+The player likes Blizzard's Edit Mode, but it feels random: elements grow
+sometimes in both directions, sometimes in one, and snapping depends on how
+the frame was dropped. And the Cooldown Manager profile should follow the
+talent group. This part writes the Edit Mode layout from code, so it is the
+same every time and works for (nearly) every class.
+
+## Why Edit Mode feels random (findings, Blizzard source)
+
+- No element has a grow-direction setting. A frame grows from its saved
+  anchor point, and Edit Mode never lets you pick that point:
+  - dropped without a snap: the engine picks the nearest screen region;
+  - snapped: magnetism's choice; a double snap (screen edge on both axes)
+    keeps only the second, e.g. the top-left corner is saved as `TOP`, so
+    the frame grows to both sides;
+  - one arrow-key nudge re-anchors to `TOPLEFT`;
+  - party/raid always save as `TOPLEFT`, boss frames as `TOPRIGHT`.
+- Snapping: only on drag release, 8 px, only to highlighted frames, the
+  nearest target wins.
+- Cooldown Manager viewers: one slot per *tracked* spell (minimum 2); hidden
+  ("hide when inactive") icons keep their slot. The box resizes around its
+  anchor (default `BOTTOM`, centred). Its size changes only when the tracked
+  list, orientation, icon limit, size or padding changes.
+- Buff/debuff frames: a box sized for the maximum icon count; icons fill
+  from one corner.
+- Forever has one specialization per class; "dual spec" is two spec groups.
+  Blizzard switches Cooldown Manager layouts per specialization only, so it
+  never switches between the groups.
+
+## Decisions (with the player, 2026-12-11)
+
+1. A new part, **stevio-ui-layout**: turning it off in the addon list gives
+   Blizzard's Edit Mode back as it was.
+2. It writes a **character layout named "stevio-ui"** on each character, at
+   every login, and makes it the active layout. **The code always wins**:
+   changes made in Edit Mode to this layout are overwritten at the next
+   write. The player's own layouts are never changed.
+3. **Everything** (every Edit Mode element) gets its place from the code
+   config.
+4. Positions are **computed from screen anchors** (bottom centre, corners),
+   never chained to other elements: an element anchored to another that has
+   no size yet at login can end up 1x1 (Blizzard's bug seen in #118). The
+   module computes the offsets at login from known sizes (icon size, tracked
+   spell count, class power or not).
+5. **Rule for elements that change size** (Cooldown Manager bars, the
+   Personal Resource Display with or without class power, buffs): there is a
+   fixed spine at the bottom; every changing element grows away from it,
+   never into another element; the most changing one sits at the outer end.
+   No hook on Blizzard's viewers (their gaps stay): the layout is built
+   around Blizzard's behaviour instead of changing it.
+6. **Start values are imported** from the player's current layout:
+   `/sui layout dump` writes it to SavedVariables, the player puts
+   `WTF/Account/<account>/SavedVariables/stevio-ui-layout.lua` into the
+   repo's `debug-screens/`, and it becomes the code config. Only the centre
+   cluster is then redone with the rules above.
+7. **Recomputed** at login and after a talent-group switch (out of combat),
+   after the Cooldown Manager profile was switched.
+8. **Cooldown Manager profile per talent group**: two dropdowns ("Primary",
+   "Secondary") under Blizzard's Cooldown Manager window; the choice is saved
+   per character. On a group switch (out of combat) the mapped profile is
+   activated the way Blizzard's own dropdown does it. Nothing is mapped: no
+   switch.
+9. A **backup** of all the player's Edit Mode layouts (export strings) is
+   saved before the first write.
+10. These writes are exceptions to #117's rule, allow-listed one by one in
+    `tests/no_settings_writes_test.lua`: `C_EditMode.SaveLayouts`,
+    `C_EditMode.OnLayoutAdded`, `C_EditMode.SetActiveLayout` (layout part)
+    and the Cooldown Manager profile switch.
+
+## Build steps
+
+1. Spec (this file).
+2. `/sui layout dump`: read-only export of the active layout, the live rect
+   of every Edit Mode element, screen size, UI scale, class, talent group,
+   class power, and the Cooldown Manager profiles and viewer sizes.
+3. Cooldown Manager profile per talent group, with the dropdowns.
+4. Layout writer: the "stevio-ui" character layout, backup, activation,
+   rewrite after a group switch. Does nothing while the config has no
+   systems yet (before the import).
+5. After the dump: import into the config, and the computed centre cluster.
+
+## Open
+
+- The centre-cluster arrangement: taken from the imported layout, then
+  checked with the player.
+- Whether `C_SpecializationInfo.GetSpecialization()` differs per group in
+  Forever (the dump records it).
