@@ -3,8 +3,9 @@ local _, ns = ...
 -- /sui diag: a read-only snapshot of Blizzard's bottom action bars and their
 -- Edit Mode state, written to StevioUIState.diag (the WTF SavedVariables file
 -- after a /reload), because the player can't copy text out of the game. It
--- takes one snapshot at once and one shortly after Edit Mode next opens.
--- Nothing here changes a frame or a setting.
+-- takes one snapshot at once, one shortly after Edit Mode next opens, and two
+-- at the next login (as the world appears and 3 s later), when Edit Mode lays
+-- the frames out for the first time. Nothing here changes a frame or a setting.
 
 local FRAMES = {
 	"MainActionBar",
@@ -30,7 +31,27 @@ local FRAMES = {
 	"ObjectiveTrackerFrame",
 	"MinimapCluster",
 	"QueueStatusButton",
+	-- Frames the player's own layout hangs other systems off (#118): bar 1 on
+	-- the main-hand swing timer, the player frame on the mirror timers.
+	"SwingTimerMainHandFrame",
+	"SwingTimerOffHandFrame",
+	"SwingTimerRangedFrame",
+	"MirrorTimerContainer",
+	"PlayerBottomManagedFrameContainer",
+	"UIParentBottomManagedFrameContainer",
+	"UIParentRightManagedFrameContainer",
 }
+
+local ADDONS = { "Blizzard_SwingTimer", "Blizzard_MirrorTimer", "Blizzard_EditMode", "Blizzard_ActionBar" }
+
+local function AddOns()
+	local result = {}
+	for _, name in ipairs(ADDONS) do
+		local ok, loaded = pcall(C_AddOns.IsAddOnLoaded, name)
+		result[name] = ok and loaded or ("error: " .. tostring(loaded))
+	end
+	return result
+end
 
 local function Name(region)
 	if region == nil then
@@ -238,6 +259,11 @@ local function Snapshot(label)
 	local savedOk, saved = pcall(SavedMainBar)
 	snapshot.savedMainBar = savedOk and saved or ("error: " .. tostring(saved))
 	snapshot.errors = Errors()
+	local addOnsOk, addOns = pcall(AddOns)
+	snapshot.addOns = addOnsOk and addOns or tostring(addOns)
+	if MainActionBar then
+		snapshot.mainBarGridCache = Plain(MainActionBar.oldGridSettings, 2)
+	end
 	return snapshot
 end
 
@@ -259,21 +285,38 @@ ns.RegisterSlashCommand("diag", function(input)
 		return
 	end
 	Record("command")
+	StevioUIState.diagAtLogin = true
 	if EventRegistry and not waitingForEditMode then
 		waitingForEditMode = true
 		EventRegistry:RegisterCallback("EditMode.Enter", function()
 			C_Timer.After(1, function()
 				Record("edit mode")
 				ns.Print(
-					ns.T("Edit Mode snapshot taken – now /reload", "Edit-Mode-Aufnahme gespeichert – jetzt /reload")
+					ns.T(
+						"Edit Mode snapshot taken – now /reload twice",
+						"Edit-Mode-Aufnahme gespeichert – jetzt zweimal /reload"
+					)
 				)
 			end)
 		end, StevioUIState)
 	end
 	ns.Print(
 		ns.T(
-			"snapshot taken – open Edit Mode once, then /reload",
-			"Aufnahme gespeichert – einmal den Edit Mode öffnen, dann /reload"
+			"snapshot taken – open Edit Mode once, then /reload twice",
+			"Aufnahme gespeichert – einmal den Edit Mode öffnen, dann zweimal /reload"
 		)
 	)
+end)
+
+-- Armed by /sui diag: the next login records the first layout pass. The first
+-- /reload saves these snapshots, the second writes them to the file.
+ns.RegisterEvent("PLAYER_ENTERING_WORLD", function()
+	if not (StevioUIState and StevioUIState.diagAtLogin) then
+		return
+	end
+	StevioUIState.diagAtLogin = nil
+	Record("login")
+	C_Timer.After(3, function()
+		Record("login + 3s")
+	end)
 end)
