@@ -3,39 +3,18 @@ local _, ns = ...
 local Rolls = ns.RegisterModule("rolls", {})
 
 -- Group loot rolls: a card below the notch for every roll the player is
--- offered (Cards.lua), in place of Blizzard's popup, and a history of every
--- decided roll (History.lua), opened from the notch island and saved per
--- character. Results come from the loot history (C_LootHistory); drops whose
--- names are secret during the chat lockdown are read again once it is over.
+-- offered (Cards.lua), in place of Blizzard's popup. Results come from the
+-- loot history (C_LootHistory); drops whose names are secret during the chat
+-- lockdown are read again once it is over.
 
 local Logic = ns.RollLogic
 local Cards = ns.RollCards
-local History = ns.RollHistory
 local config = ns.config.rolls
 local T = ns.T
 
 -- Drops ({ encounterID, lootListKey }) that couldn't be read yet, in the
 -- order they came, each once ("encounterID:lootListKey" -> true in `queued`).
 local pending, queued = {}, {}
--- The instance each encounter of this session was fought in, taken when its
--- first drop shows up (the player may have left when the roll ends).
-local instances = {}
-
-local function Saved()
-	StevioUIRollHistory = StevioUIRollHistory or {}
-	StevioUIRollHistory.records = StevioUIRollHistory.records or {}
-	return StevioUIRollHistory.records
-end
-
--- The drops recorded before, which the Clear button leaves alone (Logic.StoreRecord).
-local function Seen()
-	StevioUIRollHistory = StevioUIRollHistory or {}
-	StevioUIRollHistory.seen = StevioUIRollHistory.seen or {}
-	return StevioUIRollHistory.seen
-end
-
--- The loot history holds the current session only; older drops can't repeat.
-local SEEN_FOR = 2 * 24 * 60 * 60
 
 -- Whether any text of a drop is secret (can't be read, e.g. in encounters).
 local function HasSecrets(drop)
@@ -60,25 +39,6 @@ local function HasSecrets(drop)
 	return false
 end
 
--- The fight a drop belongs to: its name, instance and when it started (as
--- seconds since the epoch; the loot history counts from the session start).
--- Without encounter info all drops of the encounter share the time the
--- first of them was recorded, so they stay under one header.
-local fightTimes = {}
-
-local function Fight(encounterID)
-	local info = C_LootHistory.GetInfoForEncounter(encounterID)
-	local now = time()
-	fightTimes[encounterID] = fightTimes[encounterID] or now
-	local fight =
-		{ encounterID = encounterID, name = "", instance = instances[encounterID], time = fightTimes[encounterID] }
-	if info and not issecretvalue(info.encounterName) and not issecretvalue(info.startTime) then
-		fight.name = info.encounterName
-		fight.time = math.floor(now - (C_LootHistory.GetLootHistoryTime() - info.startTime) + 0.5)
-	end
-	return fight
-end
-
 local function ReadDrop(encounterID, lootListKey)
 	local drop = C_LootHistory.GetSortedInfoForDrop(encounterID, lootListKey)
 	if not drop then
@@ -96,22 +56,7 @@ local function ReadDrop(encounterID, lootListKey)
 	if not drop.itemHyperlink then
 		return
 	end
-	if not instances[encounterID] then
-		local instance = GetInstanceInfo()
-		instances[encounterID] = not issecretvalue(instance) and instance or nil
-	end
-	local summary = Logic.Summary(drop)
-	Cards.UpdateDrop(("%s:%s"):format(encounterID, lootListKey), summary)
-	if not summary.pending then
-		local record = Logic.Record(summary, Fight(encounterID), lootListKey, time())
-		-- The loot history repeats drops after a reload: only new ones go to
-		-- the player database (Modules/Players).
-		local isNew = Logic.StoreRecord(Saved(), Seen(), record)
-		History.Refresh()
-		if isNew and ns.PlayersRecordLoot then
-			ns.PlayersRecordLoot(record)
-		end
-	end
+	Cards.UpdateDrop(("%s:%s"):format(encounterID, lootListKey), Logic.Summary(drop))
 end
 
 local function OnDrop(_, encounterID, lootListKey)
@@ -233,8 +178,7 @@ local function SuppressBlizzard()
 	end
 end
 
--- /sui rolls: two made-up cards with an item from the bags and the history
--- with made-up entries, to check the look.
+-- /sui rolls: two made-up cards with an item from the bags, to check the look.
 local function Preview()
 	local link = Cards.BagItems()[1]
 	if not link then
@@ -244,46 +188,11 @@ local function Preview()
 		return
 	end
 	Cards.Preview(link)
-
-	local State = Logic.State
-	local me = UnitName("player")
-	local function Drop(winner, mine)
-		return Logic.Summary({
-			itemHyperlink = link,
-			winner = winner,
-			rollInfos = {
-				{ playerName = "Bob", playerClass = "MAGE", state = State.NeedMainSpec, roll = 98 },
-				{ playerName = "Ann", playerClass = "PRIEST", state = State.Greed, roll = 71 },
-				{ playerName = me, isSelf = true, state = mine, roll = mine ~= State.Pass and 87 or nil },
-				{ playerName = "Tom", playerClass = "WARRIOR", state = State.Pass },
-			},
-		})
-	end
-	local bob = { playerName = "Bob", playerClass = "MAGE", state = State.NeedMainSpec, roll = 98 }
-	local ann = { playerName = "Ann", playerClass = "PRIEST", state = State.Greed, roll = 71 }
-	local now = time()
-	local first = { encounterID = -1, name = "Lucifron", instance = "Molten Core", time = now - 3600 }
-	local second = { encounterID = -2, name = "Magmadar", instance = "Molten Core", time = now - 1800 }
-	History.Preview({
-		Logic.Record(Drop(bob, State.Greed), first, 1, now - 3500),
-		Logic.Record(Drop(ann, State.Pass), first, 2, now - 3500),
-		Logic.Record(Drop(bob, State.Pass), second, 1, now - 1700),
-		Logic.Record(
-			Drop({ playerName = me, isSelf = true, state = State.NeedMainSpec, roll = 87 }, State.NeedMainSpec),
-			second,
-			2,
-			now - 1700
-		),
-	})
 end
 
 function Rolls:OnEnable()
 	Cards.Setup()
-	History.SetRecords(Saved())
-	Logic.PruneSeen(Seen(), time() - SEEN_FOR)
 	SuppressBlizzard()
-	-- The players window's dice button opens the history (no notch button).
-	ns.OpenRollHistory = History.Toggle
 	-- The island would push the cards down while the cursor reaches for them.
 	ns.NotchBlocked = Cards.Shown
 

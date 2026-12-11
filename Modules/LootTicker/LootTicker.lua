@@ -193,14 +193,6 @@ local function Preview()
 	end
 end
 
--- Hides the ticker while the roll history takes its place (Modules/Rolls);
--- lines keep fading meanwhile.
-function ns.SetLootTickerShown(shown)
-	if holder then
-		holder:SetShown(shown)
-	end
-end
-
 function LootTicker:OnEnable()
 	rowHeight = config.iconSize + config.rowGap
 	feed = Feed.New(config.maxRows)

@@ -192,11 +192,6 @@ function C.ShowPlayerMenu(owner, fullName)
 		root:CreateButton(ns.T("Invite", "Einladen"), function()
 			C_PartyInfo.InviteUnit(ns.ChatHistory.SendName(fullName))
 		end)
-		if ns.Players and ns.Players.active then
-			root:CreateButton(ns.T("Player info", "Spielerinfo"), function()
-				ns.OpenPlayerNote(fullName)
-			end)
-		end
 	end)
 end
 
@@ -255,17 +250,6 @@ function ns.FocusChatInput()
 		C.Update()
 	end
 	C.RetargetTyping()
-end
-
--- Opens the whisper channel with `name` (a character on the own realm, as
--- whispers go to it: "First Last") for the Players window's "Whisper"; false
--- while the chat is off.
-function ns.OpenChatWhisper(name)
-	if not C.ui.input then
-		return false
-	end
-	C.OpenWhisper(ns.ChatHistory.FullName(name, ns.OwnRealm()))
-	return true
 end
 
 function ns.NextChatChannel()

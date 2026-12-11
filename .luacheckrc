@@ -14,9 +14,6 @@ globals = {
 	"StevioUIErrors",
 	"StevioUIChatHistory",
 	"StevioUIActionSets",
-	"StevioUINotes",
-	"StevioUIPlayers",
-	"StevioUIRollHistory",
 	"StevioUIRealms",
 	"StevioUIWardrobe",
 	-- Reached from Bindings.xml

@@ -5,8 +5,8 @@
 ## Version: @project-version@
 ## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
 ## X-License: MIT
-## SavedVariables: StevioUIState, StevioUIErrors, StevioUINotes, StevioUIPlayers, StevioUIRealms
-## SavedVariablesPerCharacter: StevioUIChatHistory, StevioUIActionSets, StevioUIRollHistory, StevioUIWardrobe
+## SavedVariables: StevioUIState, StevioUIErrors, StevioUIRealms
+## SavedVariablesPerCharacter: StevioUIChatHistory, StevioUIActionSets, StevioUIWardrobe
 ## X-Curse-Project-ID: 1739367
 
 Core\Init.lua
@@ -18,7 +18,6 @@ Core\Theme.lua
 Core\Layout.lua
 Core\Util.lua
 Core\Visibility.lua
-Core\Kit.lua
 Core\Realm.lua
 Core\TextWindow.lua
 Core\EditModeSystems.lua
@@ -105,7 +104,6 @@ Modules\LootTicker\LootTicker.lua
 Modules\Rolls\Config.lua
 Modules\Rolls\Logic.lua
 Modules\Rolls\Cards.lua
-Modules\Rolls\History.lua
 Modules\Rolls\Rolls.lua
 Modules\Rolls\Simulate.lua
 
@@ -120,12 +118,6 @@ Modules\Mailbox\Config.lua
 Modules\Mailbox\Total.lua
 Modules\Mailbox\Mailbox.lua
 
-Modules\Notes\Config.lua
-Modules\Notes\Store.lua
-Modules\Notes\Widgets.lua
-Modules\Notes\Window.lua
-Modules\Notes\ItemBox.lua
-Modules\Notes\Notes.lua
 
 Modules\Wardrobe\Config.lua
 Modules\Wardrobe\Slots.lua
@@ -137,15 +129,6 @@ Modules\Wardrobe\Bags.lua
 Modules\Wardrobe\Panel.lua
 Modules\Wardrobe\Wardrobe.lua
 
-Modules\Players\Config.lua
-Modules\Players\Store.lua
-Modules\Players\Stats.lua
-Modules\Players\Widgets.lua
-Modules\Players\Overview.lua
-Modules\Players\Page.lua
-Modules\Players\Window.lua
-Modules\Players\Popup.lua
-Modules\Players\Players.lua
 
 Modules\GroupFinder\Config.lua
 Modules\GroupFinder\GroupFinder.lua
