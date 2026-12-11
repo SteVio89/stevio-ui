@@ -29,9 +29,7 @@ Modules\AutoPush\AutoPush.lua
 
 
 
-Modules\Minimap\Config.lua
 Modules\Minimap\Mail.lua
-Modules\Minimap\Minimap.lua
 
 Modules\DamageMeter\Config.lua
 Modules\DamageMeter\DamageMeter.lua
