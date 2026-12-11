@@ -1,11 +1,13 @@
--- Run with: lua tests/action_auto_push_test.lua  (from the repo root)
--- AutoPush.lua: a spell the client pushes into a free slot is taken off again
--- while the AutoPushSpellToActionBar CVar is off, and left alone while it is on.
+-- Run with: lua tests/auto_push_test.lua  (from the repo root)
+-- AutoPush.lua: turns the AutoPushSpellToActionBar CVar off (only when it
+-- isn't already), and a spell the client still pushes into a free slot is
+-- taken off again while the CVar is off; left alone while the player has it on.
 local check, loadAddonFile = dofile("tests/helpers.lua")
 
 -- luacheck: globals GetActionInfo PickupAction ClearCursor GetCursorInfo C_CVar InCombatLockdown
 
-local slots, cursor, combat, cvar = {}, nil, false, nil
+local slots, cursor, combat, cvar = {}, nil, false, "1"
+local writes = 0
 
 function GetActionInfo(slot)
 	local entry = slots[slot]
@@ -26,6 +28,14 @@ function InCombatLockdown()
 	return combat
 end
 C_CVar = {
+	GetCVar = function(name)
+		assert(name == "AutoPushSpellToActionBar", name)
+		return cvar
+	end,
+	SetCVar = function(name, value)
+		assert(name == "AutoPushSpellToActionBar", name)
+		cvar, writes = value, writes + 1
+	end,
 	GetCVarBool = function(name)
 		assert(name == "AutoPushSpellToActionBar", name)
 		if cvar == nil then
@@ -58,6 +68,9 @@ local ns = {
 loadAddonFile("Modules/AutoPush/AutoPush.lua", ns)
 module:OnEnable()
 check(handler, "registered a handler")
+check(cvar == "0" and writes == 1, "turned off at login")
+module:OnEnable()
+check(writes == 1, "not written again while it is off")
 
 local function Push(spellID, slot)
 	slots[slot] = { type = "spell", id = spellID }

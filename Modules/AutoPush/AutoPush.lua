@@ -4,10 +4,10 @@ local AutoPush = ns.RegisterModule("autoPush", {})
 
 -- The game puts newly learned spells (a new rank, a talent, the spells of the
 -- other spec after a switch) into a free action slot, even when the spell is
--- already on a bar. The player turns that off with Blizzard's option (the
--- AutoPushSpellToActionBar CVar, which is only read here). Should the client
--- still push a spell while that option is off, the spell is taken off the
--- slot again. With the option on nothing is undone.
+-- already on a bar. The AutoPushSpellToActionBar CVar turns that off; the
+-- client has no option for it in its menus. It is the one setting the addon
+-- writes (#117, the player's choice), and only when it isn't off already.
+-- Should the client still push a spell, it is taken off the slot again.
 
 local CVAR = "AutoPushSpellToActionBar"
 
@@ -35,5 +35,8 @@ local function OnSpellPushed(_, spellID, slot)
 end
 
 function AutoPush:OnEnable()
+	if C_CVar.GetCVar(CVAR) ~= "0" then
+		C_CVar.SetCVar(CVAR, "0") -- allowed: tests/no_settings_writes_test.lua
+	end
 	ns.RegisterEvent("SPELL_PUSHED_TO_ACTIONBAR", OnSpellPushed)
 end

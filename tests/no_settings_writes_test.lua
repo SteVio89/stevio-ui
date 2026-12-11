@@ -3,6 +3,9 @@
 -- never writes game settings (CVars), saved keybindings or Edit Mode layouts.
 -- Its keys are override bindings, which last only for the session and are
 -- never saved. A call to any of these in the addon code fails here.
+--
+-- The one exception, the player's choice: AutoPushSpellToActionBar, which the
+-- client offers no option for (Modules/AutoPush). Only that exact line passes.
 local check, _, fake = dofile("tests/helpers.lua")
 
 -- Lua patterns of calls that change what the player set up.
@@ -26,6 +29,10 @@ local FORBIDDEN = {
 	{ "BattlefieldMapFrame:Toggle", "a CVar (showBattlefieldMinimap)" },
 }
 
+local ALLOWED = {
+	["Modules/AutoPush/AutoPush.lua"] = 'C_CVar.SetCVar(CVAR, "0") -- allowed: tests/no_settings_writes_test.lua',
+}
+
 local files = fake.Lines("git ls-files 'Core/*.lua' 'Modules/*.lua' 'Bindings.xml'")
 check(#files > 0, "found the addon code (run from the repo root)")
 
@@ -35,6 +42,9 @@ for _, path in ipairs(files) do
 	for line in fake.Read(path):gmatch("[^\n]*") do
 		number = number + 1
 		local code = line:gsub("%-%-.*$", "")
+		if ALLOWED[path] and line:match("^%s*(.-)%s*$") == ALLOWED[path] then
+			code = ""
+		end
 		for _, forbidden in ipairs(FORBIDDEN) do
 			if code:find(forbidden[1]) then
 				found[#found + 1] = ("%s:%d writes %s"):format(path, number, forbidden[2])
