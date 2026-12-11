@@ -65,6 +65,14 @@ local progress = {
 ns.config.chat = {
 	enabled = true,
 
+	-- Shows and hides the chat, and the damage meter with it; bound for the session only (Core/Keys.lua); "" for none.
+	toggleKey = ",",
+
+	-- Top left, as close to the top edge as Blizzard's buffs on the right.
+	position = { point = "TOPLEFT", x = 12, y = -10 },
+	-- The edge badge that shows the hidden chat.
+	badgePosition = { point = "LEFT", x = 0, y = 0 },
+
 	-- Width is a share of the screen (250-800) so it adapts to resolution and
 	-- UI scale (also when they change in game).
 	widthFraction = 1 / 3,

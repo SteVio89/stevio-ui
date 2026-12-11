@@ -62,5 +62,5 @@ function Tracker:OnEnable()
 			tracker:SetHidden(not shown)
 		end, Tracker)
 	end
-	ns.BindSessionKey(ns.config.keys.tracker, "STEVIOUI_TOGGLE_TRACKER")
+	ns.BindSessionKey(config.toggleKey, "STEVIOUI_TOGGLE_TRACKER")
 end

@@ -3,6 +3,9 @@ local _, ns = ...
 ns.config.lootTicker = {
 	enabled = true,
 
+	-- On top of Blizzard's bags bar (where Edit Mode puts it), growing upwards.
+	position = { point = "BOTTOMLEFT", relativePoint = "TOPLEFT", x = 0, y = 6 },
+
 	-- Newest loot enters at the bottom and pushes older lines up; once all
 	-- rows are taken the oldest line at the top drops out.
 	-- 13 rows end below the damage meter, which hangs from below the chat.

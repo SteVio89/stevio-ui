@@ -222,7 +222,7 @@ function LootTicker:OnEnable()
 	container:SetFrameStrata("LOW")
 	container:SetSize(config.width, config.maxRows * rowHeight - config.rowGap)
 	container:EnableMouse(false)
-	ns.SetPoint(container, ns.layout.lootTicker, BagsBar)
+	ns.SetPoint(container, config.position, BagsBar)
 	container:Hide()
 	container:SetScript("OnUpdate", OnUpdate)
 

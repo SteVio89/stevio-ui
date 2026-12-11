@@ -1,8 +1,8 @@
 local _, ns = ...
 
--- The addon's keys (ns.config.keys) are override bindings: they last for the
--- session only and are never saved, so the player's own keybindings stay as
--- they are in Blizzard's menu (#117). While the addon runs, they take
+-- The addon's keys (the modules' toggleKey, the healing's keys) are override
+-- bindings: they last for the session only and are never saved, so the
+-- player's own keybindings stay as they are in Blizzard's menu (#117). While the addon runs, they take
 -- precedence over a saved binding of the same key. The commands are also in
 -- Blizzard's keybinding menu (Bindings.xml) for other keys.
 

@@ -155,7 +155,7 @@ local function Session(saved, withZone)
 	button, placed, boundKey = nil, nil, nil
 	local module
 	local ns = {
-		config = { keys = { map = "." } },
+		config = { maps = { toggleKey = "." } },
 		layout = { marks = { point = "BOTTOMRIGHT" } },
 		RegisterModule = function(_, m)
 			module = m

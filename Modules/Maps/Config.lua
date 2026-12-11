@@ -1,10 +1,13 @@
 local _, ns = ...
 
 ns.config.maps = {
-	-- The map key (keys.map) switches between the minimap, Blizzard's zone
+	-- The map key (toggleKey) switches between the minimap, Blizzard's zone
 	-- map (the one Shift-M opens) and neither; the choice is kept across
 	-- sessions.
 	enabled = true,
+
+	-- Switches between the minimap, the zone map and neither; bound for the session only (Core/Keys.lua); "" for none.
+	toggleKey = ".",
 
 	-- The zone map, restyled: no frame art, the theme's border, this size.
 	-- Where it sits is Blizzard's (drag its tab once unlocked in its menu).

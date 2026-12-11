@@ -309,7 +309,7 @@ function Chat:OnEnable()
 	C.SetupInput()
 	C.SetupNotices()
 	C.SetupLockdown()
-	ns.BindSessionKey(ns.config.keys.chat, "STEVIOUI_TOGGLE_CHAT")
+	ns.BindSessionKey(config.toggleKey, "STEVIOUI_TOGGLE_CHAT")
 
 	C.Update()
 end

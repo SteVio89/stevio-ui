@@ -464,7 +464,7 @@ function C.CreateChannelView()
 	local ui = C.ui
 	local frame = CreateFrame("Frame", "StevioUI_Chat", UIParent)
 	frame:SetSize(C.ChatWidth(), config.height)
-	ns.SetPoint(frame, ns.layout.chat)
+	ns.SetPoint(frame, config.position)
 	frame:SetFrameStrata("MEDIUM")
 	frame:EnableMouse(true)
 	frame:Hide()

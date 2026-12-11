@@ -1,6 +1,6 @@
 -- Run with: lua tests/config_usage_test.lua  (from the repo root)
 -- Guards against config that outlived its code: every key of the Config.lua
--- and Layout.lua tables is read somewhere.
+-- tables is read somewhere.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 local Lines, Read = fake.Lines, fake.Read
 
@@ -21,7 +21,6 @@ local function LoadConfig(path)
 	end
 end
 LoadConfig("Core/Config.lua")
-loadAddonFile("Core/Layout.lua", ns)
 for _, path in ipairs(Lines("git ls-files 'Modules/*/Config.lua'")) do
 	LoadConfig(path)
 end
@@ -29,7 +28,7 @@ end
 -- The code that reads the config: everything but the config itself and the tests.
 local code = {}
 for _, path in ipairs(Lines("git ls-files '*.lua'")) do
-	local isConfig = path:match("Config%.lua$") or path == "Core/Layout.lua"
+	local isConfig = path:match("Config%.lua$")
 	if not isConfig and not path:match("^tests/") then
 		code[path] = Read(path)
 	end
@@ -46,13 +45,14 @@ local DATA = {
 }
 
 -- The code that can read a section: its module's files, the files naming it
--- (config.chat, ns.config.chat) and Init.lua, which reads every `enabled`.
+-- (config.chat, ns.config.chat) and the core, whose Init.lua reads every
+-- `enabled` and whose helpers read what is handed to them (ns.SetPoint a position).
 local function SectionCode(section)
-	local parts = { code["Core/Init.lua"] }
+	local parts = {}
 	local dir = sectionDir[section]
 	for path, text in pairs(code) do
 		local inDir = dir ~= "Core" and path:sub(1, #dir + 1) == dir .. "/"
-		if inDir or text:find("config%." .. section .. "%f[^%w_]") then
+		if inDir or path:match("^Core/") or text:find("config%." .. section .. "%f[^%w_]") then
 			parts[#parts + 1] = text
 		end
 	end
@@ -82,11 +82,6 @@ end
 for section, value in pairs(ns.config) do
 	Walk(SectionCode(section), { "config", section }, value)
 end
-local allCode = {}
-for _, text in pairs(code) do
-	allCode[#allCode + 1] = text
-end
-Walk(table.concat(allCode, "\n"), { "layout" }, ns.layout)
 table.sort(unused)
 check(#unused == 0, "config keys no code reads: " .. table.concat(unused, ", "))
 print("config keys read")

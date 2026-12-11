@@ -131,7 +131,7 @@ local function CreateButton()
 	button:HookScript("OnClick", function(self)
 		Apply(self:GetAttribute("mapState"))
 	end)
-	ns.BindSessionKeyClick(ns.config.keys.map, BUTTON_NAME)
+	ns.BindSessionKeyClick(ns.config.maps.toggleKey, BUTTON_NAME)
 end
 
 -- Anything else showing the zone map (another addon; Blizzard's own showing

@@ -42,7 +42,7 @@ local combat = fake.Combat()
 _G.InCombatLockdown = combat.InCombatLockdown
 local module, boundKey
 local ns = {
-	config = { tracker = { shownOnLogin = false }, keys = { tracker = "-" } },
+	config = { tracker = { shownOnLogin = false, toggleKey = "-" } },
 	BindSessionKey = function(key, command)
 		boundKey = key .. "=" .. command
 	end,

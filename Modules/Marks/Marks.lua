@@ -113,10 +113,10 @@ function ns.PlaceMarkBar(anchor)
 		return
 	end
 	anchor = anchor or MinimapCluster
-	local layout = ns.layout.marks
+	local layout = config.position
 	local top = anchor:GetTop()
 	if top and top + layout.y + bar:GetHeight() > UIParent:GetTop() then
-		layout = ns.layout.marksBelow
+		layout = config.positionBelow
 	end
 	ns.SetPoint(bar, layout, anchor)
 end

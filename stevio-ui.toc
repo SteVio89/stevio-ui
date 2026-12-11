@@ -16,7 +16,6 @@ Core\Keys.lua
 Core\ErrorLog.lua
 Core\Config.lua
 Core\Theme.lua
-Core\Layout.lua
 Core\Util.lua
 Core\Visibility.lua
 Core\Diag.lua

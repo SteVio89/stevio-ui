@@ -47,7 +47,7 @@ function C.UpdateBadge()
 end
 
 function C.CreateBadge()
-	local button = ns.CreateEdgeBadge("StevioUI_ChatBadge", ns.layout.chatBadge, ns.ToggleChat)
+	local button = ns.CreateEdgeBadge("StevioUI_ChatBadge", config.badgePosition, ns.ToggleChat)
 	local segments, gap = config.badge.segments, config.badge.segmentGap
 
 	local segmentHeight = (badgeStyle.height - gap * (#segments - 1)) / #segments
