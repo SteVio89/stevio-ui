@@ -59,10 +59,10 @@ ns.config.notch = {
 	-- addons often create theirs only once the world is shown.
 	buttonScanDelay = 2,
 
-	-- Blizzard's looking-for-group eye and mail icon move from the minimap
-	-- into the island's button grid (first, before other addons' buttons);
-	-- Blizzard shows each only while you are queued or have mail.
-	queueAndMail = true,
+	-- Blizzard's mail icon moves from the minimap into the island's button
+	-- grid (first, before other addons' buttons); Blizzard shows it only while
+	-- you have mail. The looking-for-group eye stays where Edit Mode puts it.
+	mail = true,
 
 	-- Blizzard's micro menu (character, spellbook, ..., game menu) as the
 	-- island's last row, at its Edit Mode size or shrunk to fit. Off: it

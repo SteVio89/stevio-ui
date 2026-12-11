@@ -121,8 +121,9 @@ way.
   again shortly after it leaves: level and XP bar with rested XP, the watched
   reputation, zone with coordinates, then a grid of gold, free bag slots,
   lowest durability (yellow/red when low), time, FPS and latency, online
-  friends and guild members. Below them sit Blizzard's looking-for-group eye
-  and mail icon (only while you are queued or have mail, `queueAndMail`), the
+  friends and guild members. Below them sit Blizzard's mail icon (only while
+  you have mail, `mail`; the looking-for-group eye stays where Edit Mode puts
+  it), the
   other addons' minimap buttons (muted until hovered, `minimapButtons`) and
   Blizzard's micro menu, shrunk to fit (`microMenu`). The time follows
   Blizzard's clock options.

@@ -556,8 +556,11 @@ function Notch:OnEnable()
 		C_Timer.After(0, UpdateGeometry)
 	end)
 
-	if config.queueAndMail then
-		Buttons.AddBlizzard(QueueStatusButton)
+	-- The looking-for-group eye stays where Edit Mode puts it: it is an Edit
+	-- Mode system, and in the island (no position while closed) it made Blizzard
+	-- error on every layout pass, which stopped the systems after it, such as
+	-- action bar 1, from being laid out (#118).
+	if config.mail then
 		local mailFrame = MinimapCluster.IndicatorFrame and MinimapCluster.IndicatorFrame.MailFrame
 		if mailFrame then
 			ns.MinimapMail.Keep(mailFrame)

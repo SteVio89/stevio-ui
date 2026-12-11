@@ -2,8 +2,9 @@ local addonName, ns = ...
 
 -- Moves the minimap buttons of other addons into the notch island, where they
 -- sit in a grid below the other rows and stay clickable. Of Blizzard's own
--- buttons only the looking-for-group eye and the mail icon move there
--- (Buttons.AddBlizzard); tracking stays with the map.
+-- buttons only the mail icon moves there (Buttons.AddBlizzard); tracking
+-- stays with the map, the looking-for-group eye (an Edit Mode system) where
+-- Edit Mode puts it.
 
 local Buttons = {}
 ns.NotchButtons = Buttons
@@ -143,8 +144,8 @@ local function Adopt(button, size)
 	button:SetParent(slot)
 	local scale = size / math.max(button:GetWidth(), button:GetHeight())
 	button:SetScale(scale)
-	-- Edit Mode sets its own systems' scale again on every layout pass (the
-	-- looking-for-group eye); ours is put back each time.
+	-- Blizzard or the button's addon may set its scale again; ours is put
+	-- back each time.
 	hooksecurefunc(button, "SetScale", function(frame)
 		if math.abs(frame:GetScale() - scale) > 0.001 then
 			frame:SetScale(scale)
@@ -242,8 +243,7 @@ function Buttons.AddOwn(button, windowName)
 	end
 end
 
--- Places one of Blizzard's buttons (the looking-for-group eye, the mail
--- icon) in the grid like one of stevio-ui's own. Blizzard keeps showing and
+-- Places one of Blizzard's buttons (the mail icon) in the grid like one of stevio-ui's own. Blizzard keeps showing and
 -- hiding it; a hidden one leaves no gap.
 function Buttons.AddBlizzard(button)
 	if button and not button:IsProtected() then
