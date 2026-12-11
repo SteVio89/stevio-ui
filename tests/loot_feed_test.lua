@@ -1,6 +1,6 @@
 -- Run with: lua tests/loot_feed_test.lua  (from the repo root)
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/LootTicker/Feed.lua")
+local ns = loadAddonFile("stevio-ui-loot/LootTicker/Feed.lua")
 local Feed = ns.LootFeed
 
 local link = "|cff0070dd|Hitem:2589::::::::80:::::|h[Linen Cloth]|h|r"

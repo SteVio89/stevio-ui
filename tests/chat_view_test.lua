@@ -1,5 +1,5 @@
 -- Run with: lua tests/chat_view_test.lua  (from the repo root)
--- What the channel view's message frame gets (Modules/Chat/View.lua): a line
+-- What the channel view's message frame gets (stevio-ui-chat/Chat/View.lua): a line
 -- appended to the open channel, a heading's view (#78) and date lines.
 local check, loadAddonFile = dofile("tests/helpers.lua")
 
@@ -15,10 +15,10 @@ local ns = {
 		return english
 	end,
 }
-loadAddonFile("Modules/Chat/Config.lua", ns)
-loadAddonFile("Modules/Chat/History.lua", ns)
-loadAddonFile("Modules/Chat/Shared.lua", ns)
-loadAddonFile("Modules/Chat/View.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Config.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/History.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Shared.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/View.lua", ns)
 local C, History = ns.ChatInternal, ns.ChatHistory
 local config = ns.config.chat
 

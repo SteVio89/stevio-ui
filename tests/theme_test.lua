@@ -3,8 +3,8 @@ local check, loadAddonFile = dofile("tests/helpers.lua")
 
 _G.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 local ns = { config = {} }
-loadAddonFile("Core/Config.lua", ns)
-loadAddonFile("Core/Theme.lua", ns)
+loadAddonFile("stevio-ui/Core/Config.lua", ns)
+loadAddonFile("stevio-ui/Core/Theme.lua", ns)
 local style = ns.config.style
 
 -- One theme, violet: the panel color is the background.

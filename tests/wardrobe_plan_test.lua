@@ -1,8 +1,8 @@
 -- Run with: lua tests/wardrobe_plan_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Wardrobe/Slots.lua")
-loadAddonFile("Modules/Wardrobe/Store.lua", ns)
-loadAddonFile("Modules/Wardrobe/Plan.lua", ns)
+local ns = loadAddonFile("stevio-ui-wardrobe/Wardrobe/Slots.lua")
+loadAddonFile("stevio-ui-wardrobe/Wardrobe/Store.lua", ns)
+loadAddonFile("stevio-ui-wardrobe/Wardrobe/Plan.lua", ns)
 local Plan, Store = ns.WardrobePlan, ns.WardrobeStore
 
 local places = {

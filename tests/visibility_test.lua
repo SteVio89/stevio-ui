@@ -1,5 +1,5 @@
 -- Run with: lua tests/visibility_test.lua  (from the repo root)
--- Core/Visibility.lua: ns.ManageShown hides frames by alpha at once and by
+-- stevio-ui/Core/Visibility.lua: ns.ManageShown hides frames by alpha at once and by
 -- Show/Hide once combat (and an optional wait) allows it, and undoes
 -- Blizzard showing them again.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
@@ -29,7 +29,7 @@ _G.InCombatLockdown = combat.InCombatLockdown
 local ns = {
 	RunAfterCombat = combat.RunAfterCombat,
 }
-loadAddonFile("Core/Visibility.lua", ns)
+loadAddonFile("stevio-ui/Core/Visibility.lua", ns)
 
 -- Nothing changes before the first SetHidden.
 local plain, secure = Frame(false), Frame(true)

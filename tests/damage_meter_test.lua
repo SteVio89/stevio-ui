@@ -116,7 +116,7 @@ local function Session(meter, options)
 		end,
 		RunAfterCombat = combat.RunAfterCombat,
 	}
-	loadAddonFile("Modules/DamageMeter/DamageMeter.lua", ns)
+	loadAddonFile("stevio-ui-chat/DamageMeter/DamageMeter.lua", ns)
 	module:OnEnable()
 	return function(hidden)
 		listener(hidden)

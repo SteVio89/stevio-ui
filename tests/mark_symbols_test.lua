@@ -1,7 +1,7 @@
 -- Run with: lua tests/mark_symbols_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
 
-local ns = loadAddonFile("Modules/Marks/Symbols.lua")
+local ns = loadAddonFile("stevio-ui-maps/Marks/Symbols.lua")
 local Symbols = ns.MarkSymbols
 
 -- All eight raid target indices, each once, skull first.

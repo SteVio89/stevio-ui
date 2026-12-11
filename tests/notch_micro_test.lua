@@ -1,5 +1,5 @@
 -- Run with: lua tests/notch_micro_test.lua  (from the repo root)
--- Blizzard's micro menu in the notch island (Modules/Notch/Micro.lua): taken
+-- Blizzard's micro menu in the notch island (stevio-ui-notch/Notch/Micro.lua): taken
 -- into a holder once and again after Blizzard takes it back, shown by
 -- opacity and mouse only, and shrunk to the island's row.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
@@ -122,8 +122,8 @@ local function Mouse()
 end
 
 local ns = { RunAfterCombat = combat.RunAfterCombat }
-loadAddonFile("Modules/Notch/Layout.lua", ns)
-loadAddonFile("Modules/Notch/Micro.lua", ns)
+loadAddonFile("stevio-ui-notch/Notch/Layout.lua", ns)
+loadAddonFile("stevio-ui-notch/Notch/Micro.lua", ns)
 local Micro = ns.NotchMicro
 
 -- Taken at setup, invisible and without mouse while the island is closed.

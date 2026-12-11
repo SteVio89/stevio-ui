@@ -29,15 +29,18 @@ local function check(cond, msg)
 	end
 end
 
--- Runs an addon file the way the client does, with the addon name and a
--- namespace table, and returns that namespace.
+-- Runs an addon file the way the client does, with its addon's name (the
+-- folder: stevio-ui or a part like stevio-ui-chat) and the namespace, and
+-- returns that namespace. The core gets it from the client, the parts from
+-- the global StevioUI the core sets, so the namespace is both.
 local function loadAddonFile(path, ns)
 	ns = ns or {}
-	-- The client loads Core/Text.lua's pure helpers before any module.
-	if path ~= "Core/Text.lua" and not ns.Trim then
-		assert(loadfile("Core/Text.lua"))("stevio-ui", ns)
+	_G.StevioUI = ns
+	-- The client loads the core's pure helpers (Text.lua) before any part.
+	if path ~= "stevio-ui/Core/Text.lua" and not ns.Trim then
+		assert(loadfile("stevio-ui/Core/Text.lua"))("stevio-ui", ns)
 	end
-	assert(loadfile(path))("stevio-ui", ns)
+	assert(loadfile(path))(path:match("^([^/]+)/"), ns)
 	return ns
 end
 
@@ -85,7 +88,7 @@ function fake.HookSecureFunc(target, name, hook)
 	end
 end
 
--- Combat lockdown and ns.RunAfterCombat as Core/Init.lua has them: in
+-- Combat lockdown and ns.RunAfterCombat as stevio-ui/Core/Init.lua has them: in
 -- combat a function waits, and one queued again only runs once, at its
 -- latest position. `combat.active` is the lockdown, `combat.queue` what
 -- waits, and End() leaves combat and runs it.

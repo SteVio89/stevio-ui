@@ -52,8 +52,8 @@ local ns = {
 	end,
 	RunAfterCombat = combat.RunAfterCombat,
 }
-loadAddonFile("Core/Visibility.lua", ns)
-loadAddonFile("Modules/Tracker/Tracker.lua", ns)
+loadAddonFile("stevio-ui/Core/Visibility.lua", ns)
+loadAddonFile("stevio-ui-maps/Tracker/Tracker.lua", ns)
 
 -- The key does nothing while the module isn't enabled.
 ns.ToggleTracker()

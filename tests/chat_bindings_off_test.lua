@@ -11,7 +11,7 @@ local ns = {
 	end,
 	RegisterModuleCommand = function() end,
 }
-loadAddonFile("Modules/Chat/Chat.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Chat.lua", ns)
 
 for _, name in ipairs({ "ToggleChat", "FocusChatInput", "NextChatChannel", "PreviousChatChannel" }) do
 	local ok, err = pcall(ns[name])

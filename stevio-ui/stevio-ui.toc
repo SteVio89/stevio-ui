@@ -1,0 +1,25 @@
+## Interface: 16001
+## Title: stevio-ui
+## Notes: The core of stevio-ui, needed by its parts (stevio-ui-chat, stevio-ui-notch, ...)
+## Notes-deDE: Der Kern von stevio-ui, den seine Teile brauchen (stevio-ui-chat, stevio-ui-notch, ...)
+## Author: stevio
+## Version: @project-version@
+## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
+## X-License: MIT
+## SavedVariables: StevioUIState, StevioUIErrors, StevioUIRealms
+## X-Curse-Project-ID: 1739367
+# Until #120 the chat history and the wardrobe's sets were saved here; the
+# chat and the wardrobe take them over at their first login (Chat.lua, Wardrobe.lua).
+## SavedVariablesPerCharacter: StevioUIChatHistory, StevioUIWardrobe
+
+Core\Init.lua
+Core\Text.lua
+Core\Keys.lua
+Core\ErrorLog.lua
+Core\Config.lua
+Core\Theme.lua
+Core\Util.lua
+Core\Visibility.lua
+Core\Diag.lua
+Core\Realm.lua
+Core\TextWindow.lua

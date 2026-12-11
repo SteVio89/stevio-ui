@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: stevio-ui-healing
+## Notes: Healing by keyboard on Blizzard's raid and party frames
+## Notes-deDE: Heilen per Tastatur auf Blizzards Schlachtzugs- und Gruppenrahmen
+## Author: stevio
+## Version: @project-version@
+## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
+## X-License: MIT
+## Dependencies: stevio-ui
+
+KeyboardHealing\Config.lua
+KeyboardHealing\Snippets.lua
+KeyboardHealing\KeyboardHealing.lua

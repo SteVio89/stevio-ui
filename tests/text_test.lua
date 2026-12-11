@@ -1,5 +1,5 @@
 -- Run with: lua tests/text_test.lua  (from the repo root)
--- Core/Text.lua: trimming, dates, item links and shortcut texts.
+-- stevio-ui/Core/Text.lua: trimming, dates, item links and shortcut texts.
 local check, loadAddonFile = dofile("tests/helpers.lua")
 
 _G.date = os.date
@@ -7,7 +7,7 @@ local ns = { isGerman = false }
 function ns.T(english, german)
 	return ns.isGerman and german or english
 end
-loadAddonFile("Core/Text.lua", ns)
+loadAddonFile("stevio-ui/Core/Text.lua", ns)
 
 -- IsOwnAddon: the core and its parts, nothing else.
 check(ns.IsOwnAddon("stevio-ui") and ns.IsOwnAddon("stevio-ui-chat"), "own addons")

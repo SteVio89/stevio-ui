@@ -1,0 +1,9 @@
+<Bindings>
+	<!-- The header attribute opens a section; following bindings join it and must not repeat it. -->
+	<Binding name="STEVIOUI_TOGGLE_TRACKER" header="STEVIOUI_MAPS" category="ADDONS">
+		StevioUI.ToggleTracker()
+	</Binding>
+	<Binding name="STEVIOUI_TOGGLE_MAP" category="ADDONS">
+		StevioUI.ToggleMap()
+	</Binding>
+</Bindings>

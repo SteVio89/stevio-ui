@@ -1,5 +1,5 @@
 -- Run with: lua tests/util_colors_test.lua  (from the repo root)
--- Core/Util.lua's ns.ItemColor and ns.ClassColored.
+-- stevio-ui/Core/Util.lua's ns.ItemColor and ns.ClassColored.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 function _G.CreateFrame()
@@ -27,7 +27,7 @@ _G.C_ClassColor = {
 }
 
 local ns = { config = { style = {} } }
-loadAddonFile("Core/Util.lua", ns)
+loadAddonFile("stevio-ui/Core/Util.lua", ns)
 
 -- ItemColor: the quality first, then the link's color, then white.
 local r, g, b = ns.ItemColor("|cffffffff|Hitem:1|h[X]|h|r", 3)

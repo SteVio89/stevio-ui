@@ -5,7 +5,7 @@
 -- never saved. A call to any of these in the addon code fails here.
 --
 -- The one exception, the player's choice: AutoPushSpellToActionBar, which the
--- client offers no option for (Modules/AutoPush). Only that exact line passes.
+-- client offers no option for (stevio-ui-tweaks/AutoPush). Only that exact line passes.
 local check, _, fake = dofile("tests/helpers.lua")
 
 -- Lua patterns of calls that change what the player set up.
@@ -30,10 +30,10 @@ local FORBIDDEN = {
 }
 
 local ALLOWED = {
-	["Modules/AutoPush/AutoPush.lua"] = 'C_CVar.SetCVar(CVAR, "0") -- allowed: tests/no_settings_writes_test.lua',
+	["stevio-ui-tweaks/AutoPush/AutoPush.lua"] = 'C_CVar.SetCVar(CVAR, "0") -- allowed: tests/no_settings_writes_test.lua',
 }
 
-local files = fake.Lines("git ls-files 'Core/*.lua' 'Modules/*.lua' 'Bindings.xml'")
+local files = fake.Lines("git ls-files 'stevio-ui*/*.lua' 'stevio-ui*/*.xml'")
 check(#files > 0, "found the addon code (run from the repo root)")
 
 local found = {}

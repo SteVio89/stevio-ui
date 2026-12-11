@@ -1,0 +1,28 @@
+## Interface: 16001
+## Title: stevio-ui-notch
+## Notes: The notch: an island with what is only needed now and then, the news band, minimal player frame and status bars
+## Notes-deDE: Die Notch: eine Insel mit dem, was man nur ab und zu braucht, das Nachrichtenband, minimaler Spielerrahmen und Statusleisten
+## Author: stevio
+## Version: @project-version@
+## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
+## X-License: MIT
+## Dependencies: stevio-ui
+
+Minimap\Mail.lua
+
+Notch\Config.lua
+Notch\Zone.lua
+Notch\Buttons.lua
+Notch\Layout.lua
+Notch\Micro.lua
+Notch\Notch.lua
+
+StatusBars\Config.lua
+StatusBars\StatusBars.lua
+
+PlayerFrame\Config.lua
+PlayerFrame\PlayerFrame.lua
+
+News\Config.lua
+News\Feed.lua
+News\News.lua

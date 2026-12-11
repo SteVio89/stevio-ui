@@ -20,8 +20,9 @@ local function LoadConfig(path)
 		end
 	end
 end
-LoadConfig("Core/Config.lua")
-for _, path in ipairs(Lines("git ls-files 'Modules/*/Config.lua'")) do
+-- The core's first: the parts' configs may read its style.
+LoadConfig("stevio-ui/Core/Config.lua")
+for _, path in ipairs(Lines("git ls-files 'stevio-ui-*/Config.lua'")) do
 	LoadConfig(path)
 end
 
@@ -51,8 +52,8 @@ local function SectionCode(section)
 	local parts = {}
 	local dir = sectionDir[section]
 	for path, text in pairs(code) do
-		local inDir = dir ~= "Core" and path:sub(1, #dir + 1) == dir .. "/"
-		if inDir or path:match("^Core/") or text:find("config%." .. section .. "%f[^%w_]") then
+		local inDir = dir ~= "stevio-ui/Core" and path:sub(1, #dir + 1) == dir .. "/"
+		if inDir or path:match("^stevio%-ui/Core/") or text:find("config%." .. section .. "%f[^%w_]") then
 			parts[#parts + 1] = text
 		end
 	end

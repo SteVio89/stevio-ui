@@ -56,7 +56,7 @@ local received = {}
 C.ReceiveLine = function(def, text, colorType)
 	received[#received + 1] = { key = def.key, text = text, colorType = colorType }
 end
-loadAddonFile("Modules/Chat/Notices.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Notices.lua", ns)
 C.SetupNotices()
 
 handlers.TIME_PLAYED_MSG("TIME_PLAYED_MSG", 10, 5)

@@ -1,5 +1,5 @@
 -- Run with: lua tests/mailbox_take_test.lua  (from the repo root)
--- The gold run of Modules/Mailbox/Mailbox.lua, with the inbox faked.
+-- The gold run of stevio-ui-tweaks/Mailbox/Mailbox.lua, with the inbox faked.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 -- The inbox: one { money = n } per letter. A take empties the letter; with
@@ -40,7 +40,7 @@ local inboxFrame = fake.CreateFrame("Frame")
 inboxFrame.Update = function() end
 _G.InboxFrame = inboxFrame
 
-local ns = loadAddonFile("Modules/Mailbox/Total.lua")
+local ns = loadAddonFile("stevio-ui-tweaks/Mailbox/Total.lua")
 local module
 ns.config = { mailbox = { fontSize = 12 } }
 ns.T = function(english)
@@ -63,7 +63,7 @@ _G.CreateFrame = function(...)
 	button = frame
 	return frame
 end
-loadAddonFile("Modules/Mailbox/Mailbox.lua", ns)
+loadAddonFile("stevio-ui-tweaks/Mailbox/Mailbox.lua", ns)
 module:OnEnable()
 
 -- Clicks the gold line and lets the run go until it stops.

@@ -1,0 +1,23 @@
+## Interface: 16001
+## Title: stevio-ui-tweaks
+## Notes: Small fixes: no auto-push, quest reward values, group finder language, mailbox gold
+## Notes-deDE: Kleine Verbesserungen: kein Auto-Push, Questbelohnungswerte, Gruppensuche-Sprache, Briefkasten-Gold
+## Author: stevio
+## Version: @project-version@
+## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
+## X-License: MIT
+## Dependencies: stevio-ui
+
+AutoPush\Config.lua
+AutoPush\AutoPush.lua
+
+QuestRewards\Config.lua
+QuestRewards\Choices.lua
+QuestRewards\QuestRewards.lua
+
+Mailbox\Config.lua
+Mailbox\Total.lua
+Mailbox\Mailbox.lua
+
+GroupFinder\Config.lua
+GroupFinder\GroupFinder.lua

@@ -1,7 +1,7 @@
 -- Run with: lua tests/init_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
 
--- The game API Core/Init.lua touches when it loads.
+-- The game API stevio-ui/Core/Init.lua touches when it loads.
 function _G.GetLocale()
 	return "enUS"
 end
@@ -21,7 +21,7 @@ function _G.CallErrorHandler(err)
 	return geterrorhandler()(err)
 end
 
-local ns = loadAddonFile("Core/Init.lua")
+local ns = loadAddonFile("stevio-ui/Core/Init.lua")
 
 -- ParseSlash: the command name lowercased, the rest trimmed.
 local function Parsed(input, name, rest)
@@ -51,6 +51,20 @@ check(ns.T("Yes", "Ja") == "Yes", "English client")
 ns.isGerman = true
 check(ns.T("Yes", "Ja") == "Ja", "German client")
 print("translations ok")
+
+-- TakeOverSaved: the core's saved data moves to the part once (#120).
+_G.OldSaved, _G.NewSaved = { sets = { "Heal" } }, nil
+local taken = ns.TakeOverSaved("NewSaved", "OldSaved")
+check(taken.sets[1] == "Heal" and _G.NewSaved == taken, "the old data becomes the part's")
+check(_G.OldSaved == nil, "the core no longer saves it")
+_G.OldSaved = { sets = { "Stale" } }
+check(ns.TakeOverSaved("NewSaved", "OldSaved").sets[1] == "Heal", "data the part has already wins")
+check(_G.OldSaved == nil, "a stale copy in the core is dropped")
+_G.OldSaved, _G.NewSaved = nil, nil
+taken = ns.TakeOverSaved("NewSaved", "OldSaved")
+check(next(taken) == nil and _G.NewSaved == taken, "a new character starts empty")
+_G.NewSaved = nil
+print("saved takeover ok")
 
 -- RunAfterCombat: immediate outside combat; in combat queued until it ends,
 -- a function queued again running once at its latest position.

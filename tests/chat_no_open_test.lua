@@ -2,7 +2,7 @@
 -- No addon code opens Blizzard's chat input box or writes its chat globals:
 -- that left ACTIVE_CHAT_EDIT_BOX and LAST_ACTIVE_CHAT_EDIT_BOX tainted for the
 -- session, and R then errored in boss fights on the secret sender of the last
--- whisper (see Modules/Chat/Input.lua). Only the game opens the box. Hooking
+-- whisper (see stevio-ui-chat/Chat/Input.lua). Only the game opens the box. Hooking
 -- these functions (hooksecurefunc with their name as a string) is fine.
 local check, _, fake = dofile("tests/helpers.lua")
 
@@ -32,7 +32,7 @@ local function Code(text)
 	return table.concat(lines, "\n")
 end
 
-local files = fake.Lines("git ls-files 'Core/*.lua' 'Modules/*.lua' 'Modules/*.xml' 'Bindings.xml'")
+local files = fake.Lines("git ls-files 'stevio-ui*/*.lua' 'stevio-ui*/*.xml'")
 check(#files > 0, "addon files are listed by git")
 for _, path in ipairs(files) do
 	local code = Code(fake.Read(path))

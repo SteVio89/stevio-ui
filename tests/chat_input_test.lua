@@ -87,7 +87,7 @@ local ns = {
 	config = { chat = {} },
 	ChatInternal = { state = {}, ui = {} },
 }
-loadAddonFile("Modules/Chat/History.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/History.lua", ns)
 C = ns.ChatInternal
 local selected = { key = "guild", kind = "guild", chatType = "GUILD" }
 C.Selected = function()
@@ -100,7 +100,7 @@ C.MainTarget = function()
 	return { key = "party", kind = "group", chatType = "PARTY" }
 end
 C.RefreshInput = Stub
-loadAddonFile("Modules/Chat/Input.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Input.lua", ns)
 C.SetupInput()
 
 -- What Enter does.

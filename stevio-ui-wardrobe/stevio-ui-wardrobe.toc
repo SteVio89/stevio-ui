@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: stevio-ui-wardrobe
+## Notes: Gear sets on a mannequin beside the bags
+## Notes-deDE: Ausrüstungssets an einer Puppe neben den Taschen
+## Author: stevio
+## Version: @project-version@
+## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
+## X-License: MIT
+## Dependencies: stevio-ui
+## SavedVariablesPerCharacter: StevioUIWardrobeStore
+
+Bindings.lua
+
+Wardrobe\Config.lua
+Wardrobe\Slots.lua
+Wardrobe\Store.lua
+Wardrobe\Plan.lua
+Wardrobe\Items.lua
+Wardrobe\Equip.lua
+Wardrobe\Bags.lua
+Wardrobe\Panel.lua
+Wardrobe\Wardrobe.lua

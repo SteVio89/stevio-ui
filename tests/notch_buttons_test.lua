@@ -1,6 +1,6 @@
 -- Run with: lua tests/notch_buttons_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Notch/Buttons.lua")
+local ns = loadAddonFile("stevio-ui-notch/Notch/Buttons.lua")
 local Buttons = ns.NotchButtons
 
 local function info(extra)

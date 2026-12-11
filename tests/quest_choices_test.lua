@@ -1,6 +1,6 @@
 -- Run with: lua tests/quest_choices_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/QuestRewards/Choices.lua")
+local ns = loadAddonFile("stevio-ui-tweaks/QuestRewards/Choices.lua")
 local Choices = ns.QuestChoices
 
 -- Strictly greater wins, so ties go to the first; nothing above zero, no pick.

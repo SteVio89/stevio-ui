@@ -174,8 +174,8 @@ local function Session(saved, withZone)
 			end,
 		},
 	}
-	loadAddonFile("Core/Visibility.lua", ns)
-	loadAddonFile("Modules/Maps/Maps.lua", ns)
+	loadAddonFile("stevio-ui/Core/Visibility.lua", ns)
+	loadAddonFile("stevio-ui-maps/Maps/Maps.lua", ns)
 	return ns, module, zone
 end
 
