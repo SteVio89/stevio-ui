@@ -1,6 +1,6 @@
 -- Run with: lua tests/history_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Chat/History.lua")
+local ns = loadAddonFile("stevio-ui-chat/Chat/History.lua")
 local History = ns.ChatHistory
 
 local store = History.New({}, 3)

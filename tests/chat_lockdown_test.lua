@@ -86,9 +86,9 @@ local ns = {
 	},
 	ChatInternal = { state = {}, hidden = true },
 }
-loadAddonFile("Core/Realm.lua", ns)
-loadAddonFile("Modules/Chat/History.lua", ns)
-loadAddonFile("Modules/Chat/Receive.lua", ns)
+loadAddonFile("stevio-ui/Core/Realm.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/History.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Receive.lua", ns)
 local C, History = ns.ChatInternal, ns.ChatHistory
 local config = ns.config.chat
 -- From Input.lua.
@@ -279,7 +279,7 @@ do
 	ns.RegisterEvent = function(event, handler)
 		handlers[event] = handler
 	end
-	-- As Core/Init.lua: both events, a frame later.
+	-- As stevio-ui/Core/Init.lua: both events, a frame later.
 	ns.OnRestrictionsChanged = function(fn)
 		local function Soon()
 			C_Timer.After(0, fn)

@@ -1,5 +1,5 @@
 -- Run with: lua tests/chat_format_test.lua  (from the repo root)
--- Finished lines worded like Blizzard's chat (Modules/Chat/Format.lua).
+-- Finished lines worded like Blizzard's chat (stevio-ui-chat/Chat/Format.lua).
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 -- The game's globals the formatters read.
@@ -38,13 +38,13 @@ end
 _G.UnitName = function()
 	return "Me"
 end
-local ns = loadAddonFile("Modules/Chat/History.lua", {
+local ns = loadAddonFile("stevio-ui-chat/Chat/History.lua", {
 	ChatInternal = {},
 	OwnRealm = function()
 		return "Home"
 	end,
 })
-loadAddonFile("Modules/Chat/Format.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Format.lua", ns)
 local C = ns.ChatInternal
 local f = C.formatters
 

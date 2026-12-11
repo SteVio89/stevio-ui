@@ -1,0 +1,6 @@
+<Bindings>
+	<!-- The header attribute opens a section; following bindings join it and must not repeat it. -->
+	<Binding name="STEVIOUI_WARDROBE_NEXT" header="STEVIOUI_WARDROBE" category="ADDONS">
+		StevioUI.NextWardrobeSet()
+	</Binding>
+</Bindings>

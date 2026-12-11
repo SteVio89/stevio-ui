@@ -1,6 +1,6 @@
 -- Run with: lua tests/news_feed_test.lua  (from the repo root)
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/News/Feed.lua")
+local ns = loadAddonFile("stevio-ui-notch/News/Feed.lua")
 local Feed = ns.NewsFeed
 
 -- Items run out after their time, but only while the band is visible.

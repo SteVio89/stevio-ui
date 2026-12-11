@@ -1,7 +1,7 @@
 -- Run with: lua tests/chat_route_test.lua  (from the repo root)
 -- Which channel a chat message goes to, and the entry stored for it.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Chat/History.lua")
+local ns = loadAddonFile("stevio-ui-chat/Chat/History.lua")
 local History = ns.ChatHistory
 
 local SECRET = fake.Secret("Trade")

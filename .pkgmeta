@@ -1,5 +1,18 @@
 package-as: stevio-ui
 
+# One zip with every addon of the repo as its own folder (#120): the core,
+# stevio-ui, and its parts. The core comes last, so its folder only holds its
+# own files once the parts have moved out of it.
+move-folders:
+  stevio-ui/stevio-ui-chat: stevio-ui-chat
+  stevio-ui/stevio-ui-notch: stevio-ui-notch
+  stevio-ui/stevio-ui-loot: stevio-ui-loot
+  stevio-ui/stevio-ui-wardrobe: stevio-ui-wardrobe
+  stevio-ui/stevio-ui-maps: stevio-ui-maps
+  stevio-ui/stevio-ui-tweaks: stevio-ui-tweaks
+  stevio-ui/stevio-ui-healing: stevio-ui-healing
+  stevio-ui/stevio-ui: stevio-ui
+
 ignore:
   - .github
   - .envrc
@@ -14,5 +27,5 @@ ignore:
   - .luacheckrc
   - tests
   - docs
-  - Media/Icon.svg
-  - Media/Icon.png
+  - stevio-ui/Media/Icon.svg
+  - stevio-ui/Media/Icon.png

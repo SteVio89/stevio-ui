@@ -75,7 +75,6 @@ _G.ChatFrameUtil = {
 local printed = {}
 local events = {}
 local ns = {
-	name = "stevio-ui",
 	T = function(english)
 		return english
 	end,
@@ -88,7 +87,7 @@ local ns = {
 	config = { chat = {} },
 	ChatInternal = { state = {}, ui = {} },
 }
-loadAddonFile("Modules/Chat/History.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/History.lua", ns)
 C = ns.ChatInternal
 local selected = { key = "guild", kind = "guild", chatType = "GUILD" }
 C.Selected = function()
@@ -101,7 +100,7 @@ C.MainTarget = function()
 	return { key = "party", kind = "group", chatType = "PARTY" }
 end
 C.RefreshInput = Stub
-loadAddonFile("Modules/Chat/Input.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Input.lua", ns)
 C.SetupInput()
 
 -- What Enter does.
@@ -215,7 +214,8 @@ check(#printed == 0, "outside the lockdown: not ours to explain")
 lockdown = true
 events.ADDON_ACTION_BLOCKED("ADDON_ACTION_BLOCKED", "other-addon", "Foo()")
 check(#printed == 0, "other addons' blocks: nothing")
-events.ADDON_ACTION_FORBIDDEN("ADDON_ACTION_FORBIDDEN", "stevio-ui", "SendChatMessage()")
+-- The client names the part whose code it blocked: the chat's own addon.
+events.ADDON_ACTION_FORBIDDEN("ADDON_ACTION_FORBIDDEN", "stevio-ui-chat", "SendChatMessage()")
 check(printed[1] and printed[1]:find("/p, /g or /w Name", 1, true), "blocked in the lockdown: how to send it")
 lockdown = false
 

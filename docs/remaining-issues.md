@@ -415,7 +415,7 @@ Go through each with `style.theme = "dusk"` and once more with `"violet"`
   instead of black cells, also right after joining, after a `/reload` in the
   group and after someone leaves or joins. If they stay black, `/sui errors`
   should now list why (heal bars or an aura container failing to build).
-- Notch island: round corners (Media/Corner.tga), no shadow or light rim, grid with and
+- Notch island: round corners (stevio-ui/Media/Corner.tga), no shadow or light rim, grid with and
   without rested XP and reputation, many addon buttons muted until hovered,
   accent edge on the notes/players/rolls button while its window is open;
   also without a notch (fallback).

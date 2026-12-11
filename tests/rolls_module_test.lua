@@ -1,5 +1,5 @@
 -- Run with: lua tests/rolls_module_test.lua  (from the repo root)
--- The roll module's glue (Modules/Rolls/Rolls.lua, #213): what is read from
+-- The roll module's glue (stevio-ui-loot/Rolls/Rolls.lua, #213): what is read from
 -- the loot history and what waits for the chat lockdown to end, with the
 -- game faked.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
@@ -57,7 +57,7 @@ _G.GroupLootContainer_RemoveAllRolls = function()
 end
 
 -- The rest of the addon.
-local ns = loadAddonFile("Modules/Rolls/Logic.lua")
+local ns = loadAddonFile("stevio-ui-loot/Rolls/Logic.lua")
 local module, restrictionsChanged
 local updates = {}
 ns.config = { rolls = { replaceBlizzardRolls = true } }
@@ -89,7 +89,7 @@ ns.RollCards = {
 		clicked[#clicked + 1] = rollID .. "=" .. rollType
 	end,
 }
-loadAddonFile("Modules/Rolls/Rolls.lua", ns)
+loadAddonFile("stevio-ui-loot/Rolls/Rolls.lua", ns)
 -- A /reload in combat enables the module after combat, when Blizzard's
 -- frames are already open: they are closed right away.
 blizzardShown = true

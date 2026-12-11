@@ -1,6 +1,6 @@
 -- Run with: lua tests/notch_buttons_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Notch/Buttons.lua")
+local ns = loadAddonFile("stevio-ui-notch/Notch/Buttons.lua")
 local Buttons = ns.NotchButtons
 
 local function info(extra)
@@ -12,12 +12,13 @@ local function info(extra)
 end
 
 -- Only named buttons another addon created count; Blizzard's (no owner) and ours stay.
-check(Buttons.IsAddonButton(info({}), "stevio-ui"), "addon button")
-check(not Buttons.IsAddonButton(info({ owner = false }), "stevio-ui"), "Blizzard button (secure global)")
-check(not Buttons.IsAddonButton(info({ owner = "stevio-ui" }), "stevio-ui"), "our own frame")
-check(not Buttons.IsAddonButton(info({ name = false }), "stevio-ui"), "unnamed frame")
-check(not Buttons.IsAddonButton(info({ isButton = false }), "stevio-ui"), "plain frame")
-check(not Buttons.IsAddonButton(info({ width = 12, height = 12 }), "stevio-ui"), "map pin")
+check(Buttons.IsAddonButton(info({})), "addon button")
+check(not Buttons.IsAddonButton(info({ owner = false })), "Blizzard button (secure global)")
+check(not Buttons.IsAddonButton(info({ owner = "stevio-ui" })), "our own frame")
+check(not Buttons.IsAddonButton(info({ owner = "stevio-ui-maps" })), "a frame of one of our parts")
+check(not Buttons.IsAddonButton(info({ name = false })), "unnamed frame")
+check(not Buttons.IsAddonButton(info({ isButton = false })), "plain frame")
+check(not Buttons.IsAddonButton(info({ width = 12, height = 12 })), "map pin")
 
 -- Grid: lines are centred, the last one holds the rest.
 local positions, height = Buttons.Grid(0, 100, 20, 5)

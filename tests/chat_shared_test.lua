@@ -1,6 +1,6 @@
 -- Run with: lua tests/chat_shared_test.lua  (from the repo root)
--- Helpers shared by the chat files (Modules/Chat/Shared.lua) and the Edit
--- Mode size of Blizzard's chat (Modules/Chat/Blizzard.lua).
+-- Helpers shared by the chat files (stevio-ui-chat/Chat/Shared.lua) and the Edit
+-- Mode size of Blizzard's chat (stevio-ui-chat/Chat/Blizzard.lua).
 local check, loadAddonFile = dofile("tests/helpers.lua")
 
 -- The game's globals the helpers read.
@@ -19,10 +19,10 @@ local ns = {
 		return english
 	end,
 }
-loadAddonFile("Modules/Chat/Config.lua", ns)
-loadAddonFile("Modules/Chat/History.lua", ns)
-loadAddonFile("Modules/Chat/Shared.lua", ns)
-loadAddonFile("Modules/Chat/Blizzard.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Config.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/History.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Shared.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Blizzard.lua", ns)
 local C, History = ns.ChatInternal, ns.ChatHistory
 local config = ns.config.chat
 

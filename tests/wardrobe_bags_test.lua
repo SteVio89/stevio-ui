@@ -1,6 +1,6 @@
 -- Run with: lua tests/wardrobe_bags_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Wardrobe/Bags.lua", {
+local ns = loadAddonFile("stevio-ui-wardrobe/Wardrobe/Bags.lua", {
 	WardrobeItems = {},
 	config = { wardrobe = {}, style = {} },
 })

@@ -1,5 +1,5 @@
 -- Run with: lua tests/status_bars_test.lua  (from the repo root)
--- Modules/StatusBars: Blizzard's XP and reputation bars fade out through
+-- stevio-ui-notch/StatusBars: Blizzard's XP and reputation bars fade out through
 -- their parent, stop taking the mouse, and come back while Edit Mode is open.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
@@ -65,9 +65,9 @@ local ns = {
 		return m
 	end,
 }
-loadAddonFile("Core/Visibility.lua", ns)
-loadAddonFile("Modules/StatusBars/Config.lua", ns)
-loadAddonFile("Modules/StatusBars/StatusBars.lua", ns)
+loadAddonFile("stevio-ui/Core/Visibility.lua", ns)
+loadAddonFile("stevio-ui-notch/StatusBars/Config.lua", ns)
+loadAddonFile("stevio-ui-notch/StatusBars/StatusBars.lua", ns)
 check(ns.config.statusBars.enabled, "on by default")
 
 module:OnEnable()

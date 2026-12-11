@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: stevio-ui-maps
+## Notes: Map key (minimap, zone map, none), raid marks and the objective tracker by key
+## Notes-deDE: Kartentaste (Minimap, Zonenkarte, keine), Zielmarkierungen und die Questverfolgung per Taste
+## Author: stevio
+## Version: @project-version@
+## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
+## X-License: MIT
+## Dependencies: stevio-ui
+
+Bindings.lua
+
+Tracker\Config.lua
+Tracker\Tracker.lua
+
+Marks\Config.lua
+Marks\Symbols.lua
+Marks\Marks.lua
+
+Maps\Config.lua
+Maps\ZoneMap.lua
+Maps\Maps.lua

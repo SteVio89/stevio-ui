@@ -34,7 +34,7 @@ end
 
 local failures = {}
 for _, path in ipairs(files) do
-	if path:match("^Core/") or path:match("^Modules/") then
+	if path:match("^stevio%-ui") then
 		for _, line in ipairs(Lines(("%s -l -p '%s'"):format(luac, path))) do
 			local name = line:match("GETGLOBAL.-; (.+)$")
 			if name and declared[name] and not GAME_GLOBALS[name] then

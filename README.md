@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Media/Icon.png" alt="stevio-ui" width="128">
+<img src="stevio-ui/Media/Icon.png" alt="stevio-ui" width="128">
 
 # stevio-ui
 
@@ -19,6 +19,23 @@ way.
 > bindings that last only while the addon runs, and Blizzard's frames stay
 > where Edit Mode puts them. `tests/no_settings_writes_test.lua` fails if code
 > that writes any of these comes back.
+
+## Addons
+
+stevio-ui comes as one download with several addons: the core `stevio-ui`,
+which every other part needs, and parts you can turn off one by one in the
+game's AddOns list.
+
+| Addon | What's in it |
+| --- | --- |
+| `stevio-ui` | The core: theme, `/sui`, error log, session keys. Shows nothing on its own |
+| `stevio-ui-chat` | Channel chat, the damage meter hiding with it |
+| `stevio-ui-notch` | Notch island, news band, XP and reputation bars, player frame |
+| `stevio-ui-loot` | Loot rolls, loot ticker, fast loot |
+| `stevio-ui-maps` | Maps, mark toolbar, objective tracker |
+| `stevio-ui-wardrobe` | Wardrobe |
+| `stevio-ui-healing` | Keyboard healing |
+| `stevio-ui-tweaks` | Mailbox, quest rewards, group finder, no auto-push |
 
 ## Features
 
@@ -250,16 +267,25 @@ way.
 
 ## Installation
 
-Install from CurseForge, or copy the `stevio-ui` folder into the
-`Interface/AddOns/` folder of your WoW Forever client.
+Install from CurseForge, or copy the `stevio-ui` folder and the `stevio-ui-*`
+parts you want into the `Interface/AddOns/` folder of your WoW Forever client.
+Every part needs `stevio-ui`.
+
+Up to version 0.0.6 stevio-ui was a single addon. When you update by hand,
+delete the old `stevio-ui` folder first: copied over it, its old key bindings
+would show up twice in Blizzard's menu. Each character's chat history and
+wardrobe sets move into `stevio-ui-chat` and `stevio-ui-wardrobe` the first
+time that character logs in with them.
 
 ## Keys
 
-The keys are set in `Core/Config.lua` (`keys`) and
-`Modules/KeyboardHealing/Config.lua` (`keys`). They are bound for the
+The keys are set in the configs of their modules: `toggleKey` in
+`stevio-ui-chat/Chat/Config.lua`, `stevio-ui-maps/Maps/Config.lua` and
+`stevio-ui-maps/Tracker/Config.lua`, and `keys` in
+`stevio-ui-healing/KeyboardHealing/Config.lua`. They are bound for the
 session only and never saved; while the addon runs they take precedence over
 your own bindings of the same keys. All commands but the arrow keys are also
-in Blizzard's keybinding menu under AddOns, for other keys.
+in Blizzard's keybinding menu under AddOns, in a section per part, for other keys.
 
 | Key | Action |
 | --- | --- |
@@ -288,16 +314,27 @@ so.
 ## Configuration
 
 The options live only in code: every module has a `Config.lua`
-(`enabled = false` turns it off), the global look and the keys live in
-`Core/Config.lua` and the places of stevio-ui's own frames in
-`Core/Layout.lua`. There is no settings window.
+(`enabled = false` turns it off) with its keys and the places of its own
+frames, and the global look lives in `stevio-ui/Core/Config.lua`. There is no
+settings window.
 
 ## Development
 
 `tests/run.sh` runs what CI runs on every push: a syntax check, luacheck,
 StyLua's format check and the unit tests in `tests/`. `nix develop` (or direnv)
-provides the tools. A new addon file goes into `stevio-ui.toc` too;
-`tests/toc_test.lua` fails otherwise. The tests share their fakes of the
+provides the tools.
+
+Each addon is a top-level folder: `stevio-ui` (the core, `Core/` and `Media/`)
+and the parts `stevio-ui-*`, each with its modules as subfolders, its toc
+and, if it has keys, its `Bindings.xml`. The parts depend on the core and
+share its namespace: their files start with `local ns = StevioUI` (the core's
+files get it from the client). A part loads in no known order to the other
+parts, so what one part uses of another is checked for nil. A new addon file
+goes into its addon's toc; `tests/toc_test.lua` fails otherwise.
+
+`deploy.sh [AddOns folder]` copies every addon into the game, the same files
+the release zip holds. A `v*` tag releases all addons together, in one zip
+under one version (`.pkgmeta`). The tests share their fakes of the
 client (widgets, `hooksecurefunc`, combat lockdown, secret values) through
 `tests/helpers.lua`.
 

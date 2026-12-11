@@ -1,6 +1,6 @@
 -- Run with: lua tests/wardrobe_store_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Wardrobe/Store.lua")
+local ns = loadAddonFile("stevio-ui-wardrobe/Wardrobe/Store.lua")
 local Store = ns.WardrobeStore
 
 -- New fills in a missing table and repairs the shown tab.

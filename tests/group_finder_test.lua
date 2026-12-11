@@ -1,7 +1,7 @@
 -- Run with: lua tests/group_finder_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
 local GroupFinder
-loadAddonFile("Modules/GroupFinder/GroupFinder.lua", {
+loadAddonFile("stevio-ui-tweaks/GroupFinder/GroupFinder.lua", {
 	config = { groupFinder = {} },
 	RegisterModule = function(_, module)
 		GroupFinder = module

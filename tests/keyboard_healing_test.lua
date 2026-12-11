@@ -3,7 +3,7 @@
 -- of Blizzard's raid and party frames: the arrow keys move by where the
 -- frames are on screen, whatever Blizzard's layout.
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/KeyboardHealing/Snippets.lua")
+local ns = loadAddonFile("stevio-ui-healing/KeyboardHealing/Snippets.lua")
 local Snippets = ns.KeyboardHealingSnippets
 
 local function Run(snippet, env)

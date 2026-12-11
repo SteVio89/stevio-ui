@@ -155,7 +155,7 @@ local function Session(saved, withZone)
 	button, placed, boundKey = nil, nil, nil
 	local module
 	local ns = {
-		config = { keys = { map = "." } },
+		config = { maps = { toggleKey = "." } },
 		layout = { marks = { point = "BOTTOMRIGHT" } },
 		RegisterModule = function(_, m)
 			module = m
@@ -174,8 +174,8 @@ local function Session(saved, withZone)
 			end,
 		},
 	}
-	loadAddonFile("Core/Visibility.lua", ns)
-	loadAddonFile("Modules/Maps/Maps.lua", ns)
+	loadAddonFile("stevio-ui/Core/Visibility.lua", ns)
+	loadAddonFile("stevio-ui-maps/Maps/Maps.lua", ns)
 	return ns, module, zone
 end
 

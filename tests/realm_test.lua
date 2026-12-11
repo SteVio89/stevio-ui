@@ -1,5 +1,5 @@
 -- Run with: lua tests/realm_test.lua  (from the repo root)
--- Core/Realm.lua: the own realm when the client answers GetRealmName() with
+-- stevio-ui/Core/Realm.lua: the own realm when the client answers GetRealmName() with
 -- "" (#93, since build 71037).
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
@@ -16,7 +16,7 @@ _G.UnitGUID = function(unit)
 	return unit == "player" and playerGUID or nil
 end
 _G.StevioUIRealms = nil
-local ns = loadAddonFile("Core/Realm.lua")
+local ns = loadAddonFile("stevio-ui/Core/Realm.lua")
 
 check(ns.ServerID("Player-1234-0ABC") == "1234", "server from a GUID")
 check(ns.ServerID("Creature-0-1-2-3-4") == nil and ns.ServerID(nil) == nil, "no server")

@@ -25,7 +25,7 @@ _G.C_EquipmentSet = {
 	end,
 }
 
-local ns = loadAddonFile("Modules/Wardrobe/Equip.lua", {
+local ns = loadAddonFile("stevio-ui-wardrobe/Wardrobe/Equip.lua", {
 	T = function(en)
 		return en
 	end,

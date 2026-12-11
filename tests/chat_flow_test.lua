@@ -3,9 +3,9 @@
 -- a Battle.net friend and where Blizzard's input box writes (#94).
 local check, loadAddonFile = dofile("tests/helpers.lua")
 local ns = { config = { chat = {} }, ChatInternal = { state = {} } }
-loadAddonFile("Modules/Chat/History.lua", ns)
-loadAddonFile("Modules/Chat/Receive.lua", ns)
-loadAddonFile("Modules/Chat/Input.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/History.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Receive.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Input.lua", ns)
 local C, History = ns.ChatInternal, ns.ChatHistory
 
 -- Delivering a message: unread, where it shows, opening and popping up.

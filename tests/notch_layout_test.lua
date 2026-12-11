@@ -1,6 +1,6 @@
 -- Run with: lua tests/notch_layout_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Notch/Layout.lua")
+local ns = loadAddonFile("stevio-ui-notch/Notch/Layout.lua")
 local Layout = ns.NotchLayout
 
 -- Rows: the first shown one gets no gap, even if it starts a group; hidden

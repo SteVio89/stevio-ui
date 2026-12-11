@@ -1,5 +1,5 @@
 -- Run with: lua tests/player_frame_test.lua  (from the repo root)
--- Modules/PlayerFrame: Blizzard's player frame keeps only its portrait. The
+-- stevio-ui-notch/PlayerFrame: Blizzard's player frame keeps only its portrait. The
 -- bars, the frame art, name, level and the class resources under it turn
 -- invisible (and stay so when Blizzard sets their alpha again); PlayerFrame
 -- itself and the portrait are left alone.
@@ -70,9 +70,9 @@ local ns = {
 		return m
 	end,
 }
-loadAddonFile("Core/Visibility.lua", ns)
-loadAddonFile("Modules/PlayerFrame/Config.lua", ns)
-loadAddonFile("Modules/PlayerFrame/PlayerFrame.lua", ns)
+loadAddonFile("stevio-ui/Core/Visibility.lua", ns)
+loadAddonFile("stevio-ui-notch/PlayerFrame/Config.lua", ns)
+loadAddonFile("stevio-ui-notch/PlayerFrame/PlayerFrame.lua", ns)
 check(ns.config.playerFrame.enabled, "on by default")
 
 module:OnEnable()

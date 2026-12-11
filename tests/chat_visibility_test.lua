@@ -63,7 +63,7 @@ local retargeted = 0
 C.RetargetTyping = function()
 	retargeted = retargeted + 1
 end
-loadAddonFile("Modules/Chat/Chat.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Chat.lua", ns)
 
 local function Reset()
 	state.manual, state.typing, state.autoTimer, state.selected = false, false, nil, "guild"

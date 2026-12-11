@@ -1,5 +1,5 @@
 -- Run with: lua tests/roll_cards_test.lua  (from the repo root)
--- The choice a roll card shows (Modules/Rolls/Cards.lua), without frames:
+-- The choice a roll card shows (stevio-ui-loot/Rolls/Cards.lua), without frames:
 -- what the player clicked, what the game asked to confirm and what the loot
 -- history says (#112, #114).
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
@@ -17,12 +17,12 @@ _G.GetTime = function()
 	return 100
 end
 
-local ns = loadAddonFile("Modules/Rolls/Logic.lua")
+local ns = loadAddonFile("stevio-ui-loot/Rolls/Logic.lua")
 ns.config = { rolls = { holdAfterWinner = 15 }, style = {} }
 ns.T = function(english)
 	return english
 end
-loadAddonFile("Modules/Rolls/Cards.lua", ns)
+loadAddonFile("stevio-ui-loot/Rolls/Cards.lua", ns)
 local Cards, Logic = ns.RollCards, ns.RollLogic
 local RollType, State = Logic.RollType, Logic.State
 local layouts = 0

@@ -1,6 +1,6 @@
 -- Run with: lua tests/mailbox_total_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Mailbox/Total.lua")
+local ns = loadAddonFile("stevio-ui-tweaks/Mailbox/Total.lua")
 local Total = ns.MailTotal
 
 local function English(english)

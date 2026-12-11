@@ -1,0 +1,29 @@
+## Interface: 16001
+## Title: stevio-ui-chat
+## Notes: Channel chat with history, and the damage meter hiding with it
+## Notes-deDE: Chat in Kanälen mit Verlauf, der Schadensmesser verschwindet mit ihm
+## Author: stevio
+## Version: @project-version@
+## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
+## X-License: MIT
+## Dependencies: stevio-ui
+## SavedVariablesPerCharacter: StevioUIChatStore
+
+Bindings.lua
+
+DamageMeter\Config.lua
+DamageMeter\DamageMeter.lua
+
+Chat\Config.lua
+Chat\History.lua
+Chat\Shared.lua
+Chat\Blizzard.lua
+Chat\View.lua
+Chat\Copy.lua
+Chat\Badge.lua
+Chat\Preview.lua
+Chat\Format.lua
+Chat\Notices.lua
+Chat\Receive.lua
+Chat\Input.lua
+Chat\Chat.lua

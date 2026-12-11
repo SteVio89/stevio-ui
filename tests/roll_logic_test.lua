@@ -1,6 +1,6 @@
 -- Run with: lua tests/roll_logic_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Rolls/Logic.lua")
+local ns = loadAddonFile("stevio-ui-loot/Rolls/Logic.lua")
 local Logic = ns.RollLogic
 local State = Logic.State
 

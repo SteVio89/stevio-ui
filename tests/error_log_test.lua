@@ -1,12 +1,12 @@
 -- Run with: lua tests/error_log_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
 
--- Core/ErrorLog.lua registers an event and a slash command when it loads.
+-- stevio-ui/Core/ErrorLog.lua registers an event and a slash command when it loads.
 local ns = {
 	RegisterEvent = function() end,
 	RegisterSlashCommand = function() end,
 }
-loadAddonFile("Core/ErrorLog.lua", ns)
+loadAddonFile("stevio-ui/Core/ErrorLog.lua", ns)
 local ErrorLog = ns.ErrorLog
 
 local function Entries(from, to)

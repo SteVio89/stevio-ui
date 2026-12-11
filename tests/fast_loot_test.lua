@@ -1,7 +1,7 @@
 -- Run with: lua tests/fast_loot_test.lua  (from the repo root)
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 local FastLoot
-loadAddonFile("Modules/FastLoot/FastLoot.lua", {
+loadAddonFile("stevio-ui-loot/FastLoot/FastLoot.lua", {
 	config = { fastLoot = {} },
 	RegisterModule = function(_, module)
 		FastLoot = module
@@ -125,7 +125,7 @@ end
 
 -- Loaded again with the events and the window in place.
 local module
-loadAddonFile("Modules/FastLoot/FastLoot.lua", {
+loadAddonFile("stevio-ui-loot/FastLoot/FastLoot.lua", {
 	config = { fastLoot = { revealDelay = 0.3 } },
 	RegisterModule = function(_, m)
 		module = m

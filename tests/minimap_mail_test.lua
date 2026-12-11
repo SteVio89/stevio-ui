@@ -3,7 +3,7 @@
 -- hidden while mail waits: the frame showing, after the mail event, and when
 -- an animation finishes or is stopped (#95, #101).
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local Mail = loadAddonFile("Modules/Minimap/Mail.lua").MinimapMail
+local Mail = loadAddonFile("stevio-ui-notch/Minimap/Mail.lua").MinimapMail
 
 local newMail = true
 _G.HasNewMail = function()

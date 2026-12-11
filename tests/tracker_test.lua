@@ -42,7 +42,7 @@ local combat = fake.Combat()
 _G.InCombatLockdown = combat.InCombatLockdown
 local module, boundKey
 local ns = {
-	config = { tracker = { shownOnLogin = false }, keys = { tracker = "-" } },
+	config = { tracker = { shownOnLogin = false, toggleKey = "-" } },
 	BindSessionKey = function(key, command)
 		boundKey = key .. "=" .. command
 	end,
@@ -52,8 +52,8 @@ local ns = {
 	end,
 	RunAfterCombat = combat.RunAfterCombat,
 }
-loadAddonFile("Core/Visibility.lua", ns)
-loadAddonFile("Modules/Tracker/Tracker.lua", ns)
+loadAddonFile("stevio-ui/Core/Visibility.lua", ns)
+loadAddonFile("stevio-ui-maps/Tracker/Tracker.lua", ns)
 
 -- The key does nothing while the module isn't enabled.
 ns.ToggleTracker()

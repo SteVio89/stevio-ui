@@ -93,7 +93,7 @@ local started = {}
 C.OnTypingStarted = function(box)
 	started[#started + 1] = box
 end
-loadAddonFile("Modules/Chat/Blizzard.lua", ns)
+loadAddonFile("stevio-ui-chat/Chat/Blizzard.lua", ns)
 
 C.hidden = true
 C.SetupBlizzardChat()

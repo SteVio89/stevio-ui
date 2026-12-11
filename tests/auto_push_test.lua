@@ -65,7 +65,7 @@ local ns = {
 		end
 	end,
 }
-loadAddonFile("Modules/AutoPush/AutoPush.lua", ns)
+loadAddonFile("stevio-ui-tweaks/AutoPush/AutoPush.lua", ns)
 module:OnEnable()
 check(handler, "registered a handler")
 check(cvar == "0" and writes == 1, "turned off at login")

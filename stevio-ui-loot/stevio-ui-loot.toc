@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: stevio-ui-loot
+## Notes: Loot roll cards, a loot ticker and fast looting
+## Notes-deDE: Würfelkarten für Beute, eine Beuteliste und schnelles Plündern
+## Author: stevio
+## Version: @project-version@
+## IconTexture: Interface\AddOns\stevio-ui\Media\Icon
+## X-License: MIT
+## Dependencies: stevio-ui
+
+FastLoot\Config.lua
+FastLoot\FastLoot.lua
+
+LootTicker\Config.lua
+LootTicker\Feed.lua
+LootTicker\LootTicker.lua
+
+Rolls\Config.lua
+Rolls\Logic.lua
+Rolls\Cards.lua
+Rolls\Rolls.lua
+Rolls\Simulate.lua

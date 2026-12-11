@@ -1,7 +1,7 @@
 # Loot ticker and roll widget (#72)
 
-Decisions from the brainstorm in #72, built in `Modules/LootTicker` and
-`Modules/Rolls`. What still needs a check in game is listed in
+Decisions from the brainstorm in #72, built in `stevio-ui-loot/LootTicker` and
+`stevio-ui-loot/Rolls`. What still needs a check in game is listed in
 `docs/remaining-issues.md`.
 
 How Blizzard's popup is replaced: Blizzard opens it from its game event
@@ -28,7 +28,7 @@ Hidden loot (while the game's chat lockdown is on, e.g. boss encounters):
 - Own loot, currency and money messages that arrive secret are no longer
   dropped. They are remembered by chat line id and read with
   `C_ChatInfo.GetChatLineText` once the lockdown ends (as the chat module
-  does, `Modules/Chat/Receive.lua`), then shown and merged as usual, so a
+  does, `stevio-ui-chat/Chat/Receive.lua`), then shown and merged as usual, so a
   long lockdown ends in one burst of lines.
 
 Removed:

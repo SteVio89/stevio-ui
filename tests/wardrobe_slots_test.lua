@@ -1,6 +1,6 @@
 -- Run with: lua tests/wardrobe_slots_test.lua  (from the repo root)
 local check, loadAddonFile = dofile("tests/helpers.lua")
-local ns = loadAddonFile("Modules/Wardrobe/Slots.lua")
+local ns = loadAddonFile("stevio-ui-wardrobe/Wardrobe/Slots.lua")
 local Slots = ns.WardrobeSlots
 
 -- No shirt or tabard; the main hand comes before the off hand.
