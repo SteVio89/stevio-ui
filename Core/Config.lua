@@ -72,13 +72,7 @@ ns.config.style = {
 		},
 	},
 
-	-- Used when class/reaction can't be determined (e.g. secret identity).
-	fallbackHealthColor = { 0.2, 0.75, 0.2 },
-	deadColor = { 0.35, 0.35, 0.35 },
-	offlineColor = { 0.35, 0.35, 0.35 },
-	tappedColor = { 0.5, 0.5, 0.5 },
-
-	-- Edge badges that toggle hidden-by-default elements (chat, tracker).
+	-- Edge badges that toggle hidden-by-default elements (the chat).
 	-- Segments that light up (new whispers) glow in their color away from the edge.
 	badge = {
 		width = 3,
