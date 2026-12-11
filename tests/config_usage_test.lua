@@ -41,6 +41,8 @@ local DATA = {
 	["config/chat/events"] = true,
 	["config/chat/kindOrder"] = true,
 	["config/chat/main/channels"] = true,
+	-- Direction -> key; the directions reach the snippets as mouse buttons.
+	["config/keyboardHealing/keys"] = true,
 }
 
 -- The code that can read a section: its module's files, the files naming it

@@ -63,6 +63,9 @@ Modules\Chat\Chat.lua
 Modules\Marks\Config.lua
 Modules\Marks\Symbols.lua
 Modules\Marks\Marks.lua
+Modules\KeyboardHealing\Config.lua
+Modules\KeyboardHealing\Snippets.lua
+Modules\KeyboardHealing\KeyboardHealing.lua
 
 Modules\Maps\Config.lua
 Modules\Maps\ZoneMap.lua
