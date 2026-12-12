@@ -5,6 +5,7 @@
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
 
 _G.hooksecurefunc = fake.HookSecureFunc
+_G.issecretvalue = fake.IsSecret
 
 local function Frame(protected)
 	local frame = { shown = true, alpha = 1, setShownCalls = 0 }
@@ -112,5 +113,51 @@ hasContent = true
 controller:SetHidden(false)
 check(empty.shown, "shown once it has content")
 print("can show ok")
+
+-- FadeAndMute: children stop taking the mouse while hidden and get it back
+-- once shown. A frame whose mouse state is secret is left alone, and the
+-- walk goes on past it.
+local function MouseFrame(mouse, wheel, children)
+	local frame = { mouse = mouse, wheel = wheel, children = children or {}, alpha = 1, enableCalls = 0 }
+	function frame:IsMouseEnabled()
+		return self.mouse
+	end
+	function frame:IsMouseWheelEnabled()
+		return self.wheel
+	end
+	function frame:EnableMouse(value)
+		self.mouse = value
+		self.enableCalls = self.enableCalls + 1
+	end
+	function frame:EnableMouseWheel(value)
+		self.wheel = value
+	end
+	function frame:GetChildren()
+		return unpack(self.children)
+	end
+	function frame:IsProtected()
+		return false
+	end
+	function frame:SetAlpha(alpha)
+		self.alpha = alpha
+	end
+	return frame
+end
+_G.C_Timer = {
+	NewTicker = function()
+		return { Cancel = function() end }
+	end,
+}
+local secretBar = MouseFrame(fake.Secret(true), fake.Secret(false))
+local clickable = MouseFrame(true, false)
+local root = MouseFrame(false, false, { secretBar, clickable })
+local fader = ns.FadeAndMute(root)
+fader:SetHidden(true)
+check(root.alpha == 0 and clickable.mouse == false, "muted while hidden")
+check(secretBar.enableCalls == 0, "secret mouse state left alone")
+fader:SetHidden(false)
+check(root.alpha == 1 and clickable.mouse == true and clickable.wheel == false, "mouse back once shown")
+check(secretBar.enableCalls == 0, "secret mouse state still left alone")
+print("fade and mute ok")
 
 print("visibility tests passed")

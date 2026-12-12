@@ -2,6 +2,7 @@
 -- stevio-ui-notch/StatusBars: Blizzard's XP and reputation bars fade out through
 -- their parent, stop taking the mouse, and come back while Edit Mode is open.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
+_G.issecretvalue = fake.IsSecret
 
 local tick
 _G.C_Timer = {

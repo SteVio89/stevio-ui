@@ -4,6 +4,7 @@
 -- and hides with neither (in combat too, through the secure button), and
 -- Blizzard's own zone map key and re-showing stay in step with it.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
+_G.issecretvalue = fake.IsSecret
 
 _G.hooksecurefunc = function(target, method, hook)
 	if type(target) == "string" then
