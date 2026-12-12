@@ -4,6 +4,7 @@
 -- invisible (and stay so when Blizzard sets their alpha again); PlayerFrame
 -- itself and the portrait are left alone.
 local check, loadAddonFile, fake = dofile("tests/helpers.lua")
+_G.issecretvalue = fake.IsSecret
 
 _G.hooksecurefunc = fake.HookSecureFunc
 _G.C_Timer = {

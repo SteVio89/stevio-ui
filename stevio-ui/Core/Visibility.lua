@@ -85,7 +85,9 @@ end
 -- While hidden, root and everything in it stops taking the mouse (tooltips,
 -- clicks); again every `interval` seconds (default 1), for parts that come
 -- later (other addons' pins). Parts that left it meanwhile get the mouse back.
--- Frames that are protected keep the mouse in combat.
+-- Frames that are protected keep the mouse in combat, and so do frames whose
+-- mouse state is secret (the player frame's health bar while its values
+-- are): what to give back later can't be read.
 --
 -- `opts`:
 -- - interval: seconds between the re-mutes.
@@ -99,6 +101,9 @@ function ns.FadeAndMute(root, opts)
 			return
 		end
 		local mouse, wheel = frame:IsMouseEnabled(), frame:IsMouseWheelEnabled()
+		if issecretvalue(mouse) or issecretvalue(wheel) then
+			return
+		end
 		if mouse or wheel then
 			muted[frame] = { mouse, wheel }
 			frame:EnableMouse(false)
