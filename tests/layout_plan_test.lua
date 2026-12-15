@@ -187,4 +187,11 @@ for key, entry in pairs(all) do
 	check(entry.default or entry.point, key .. " has a place")
 end
 
+-- No action bar hides in combat (visible setting 0 = always, #124).
+for index = 1, 8 do
+	local bar = all["0/" .. index]
+	local visible = bar.settings[5]
+	check(visible == nil or visible == 0, "action bar " .. index .. " stays visible in combat")
+end
+
 print("layout plan tests passed")

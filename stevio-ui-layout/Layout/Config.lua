@@ -52,9 +52,8 @@ ns.config.layout = {
 	},
 
 	-- All action bars in one block at the bottom centre: bar 1 at the bottom,
-	-- then stance and pet bar side by side, then the other shown bars. Bars 2
-	-- to 8 only out of combat (Edit Mode offers no such setting for bar 1,
-	-- stance and pet bar).
+	-- then stance and pet bar side by side, then the other shown bars. All of
+	-- them stay visible in combat too.
 	bars = {
 		bottom = 4,
 		gap = 4,
@@ -71,19 +70,19 @@ ns.config.layout = {
 	--   settings: [Enum.EditMode...Setting] = the value as Edit Mode saves it
 	--     (see Blizzard_EditMode/Shared/EditModeSettingDisplayInfo.lua).
 	systems = {
-		-- Action bars: horizontal, one row each. Visible setting 2 = only out of combat.
+		-- Action bars: horizontal, one row each. Visible setting 0 = always (also in combat).
 		{
 			system = 0,
 			systemIndex = 1,
 			settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [6] = 1, [8] = 0, [9] = 1 },
 		},
-		{ system = 0, systemIndex = 2, settings = { [0] = 0, [1] = 1, [2] = 8, [3] = 5, [4] = 2, [5] = 2, [9] = 1 } },
-		{ system = 0, systemIndex = 3, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 2, [9] = 1 } },
-		{ system = 0, systemIndex = 4, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 2, [9] = 1 } },
-		{ system = 0, systemIndex = 5, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 2, [9] = 1 } },
-		{ system = 0, systemIndex = 6, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 2, [9] = 1 } },
-		{ system = 0, systemIndex = 7, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 2, [9] = 1 } },
-		{ system = 0, systemIndex = 8, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 2, [9] = 1 } },
+		{ system = 0, systemIndex = 2, settings = { [0] = 0, [1] = 1, [2] = 8, [3] = 5, [4] = 2, [5] = 0, [9] = 1 } },
+		{ system = 0, systemIndex = 3, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 0, [9] = 1 } },
+		{ system = 0, systemIndex = 4, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 0, [9] = 1 } },
+		{ system = 0, systemIndex = 5, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 0, [9] = 1 } },
+		{ system = 0, systemIndex = 6, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 0, [9] = 1 } },
+		{ system = 0, systemIndex = 7, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 0, [9] = 1 } },
+		{ system = 0, systemIndex = 8, settings = { [0] = 0, [1] = 1, [2] = 12, [3] = 5, [4] = 2, [5] = 0, [9] = 1 } },
 		{ system = 0, systemIndex = 11, settings = { [0] = 0, [1] = 1, [3] = 3, [4] = 10 } }, -- stance bar
 		{ system = 0, systemIndex = 12, settings = { [0] = 0, [1] = 1, [3] = 5, [4] = 2, [9] = 0 } }, -- pet bar
 		{

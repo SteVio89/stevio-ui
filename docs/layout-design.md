@@ -95,8 +95,7 @@ eyes on the centre.
   the top centre by their top left corner, party frames stacked vertically
   (placed by hand in Edit Mode and taken over into the config, 2026-12-12).
 - Action bars: one block at the bottom centre, bar 1, stance + pet, bars
-  2–8; bars 2–8 only out of combat. Bar 1, stance and pet bar have no
-  visible setting in Edit Mode, so they stay visible. The spine moves up
+  2–8; all of them stay visible in combat too. The spine moves up
   when the block would reach the column.
 - Hidden elements (a swing timer without the weapon, an empty Utility bar)
   take no room; the layout is rewritten when they show.
