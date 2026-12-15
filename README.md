@@ -295,9 +295,8 @@ game's AddOns list.
   Player and target frame sit beside the column, mirrored, with the external
   defensives under the player frame and the tracked buff bars under the
   target frame; party and raid frames sit up left of the screen's middle. All action bars form one
-  block at the bottom centre: bar 1, stance and pet bar, then bars 2–8, which
-  show only out of combat (Edit Mode has no such option for bar 1, stance
-  and pet bar). The rest keeps the places of the layout it started from.
+  block at the bottom centre: bar 1, stance and pet bar, then bars 2–8, all
+  of them visible in combat too. The rest keeps the places of the layout it started from.
   The layout is a character layout named "stevio-ui", written at login and
   again whenever what it is measured from changes (Cooldown Manager bars,
   weapons, stance/pet bar, shown action bars, screen size), only out of
