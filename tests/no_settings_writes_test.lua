@@ -45,9 +45,7 @@ local ALLOWED = {
 	},
 	["stevio-ui-layout/Layout/Layout.lua"] = {
 		"C_EditMode.SaveLayouts({ layouts = allLayouts, activeLayout = activeIndex }) -- allowed: tests/no_settings_writes_test.lua",
-		"C_EditMode.OnLayoutAdded(activeIndex, true, false) -- allowed: tests/no_settings_writes_test.lua",
-		"C_EditMode.SetActiveLayout(1) -- allowed: tests/no_settings_writes_test.lua",
-		"C_EditMode.SetActiveLayout(activeIndex) -- allowed: tests/no_settings_writes_test.lua",
+		"C_EditMode.OnLayoutAdded(activeIndex, false, false) -- allowed: tests/no_settings_writes_test.lua",
 	},
 	["stevio-ui-layout/CooldownProfiles/Profiles.lua"] = {
 		"CooldownViewerSettings:UseDefaultLayout() -- allowed: tests/no_settings_writes_test.lua",

@@ -10,7 +10,9 @@ local Profiles = ns.RegisterModule("cooldownProfiles", {})
 -- own dropdown does, which also saves the Cooldown Manager data. A #117
 -- exception the player chose (tests/no_settings_writes_test.lua). As it sets
 -- Blizzard's memory for the specialization too, Blizzard's own update after
--- the switch keeps the pick.
+-- the switch keeps the pick. A switch from addon code leaves the Cooldown
+-- Manager bars tainted until a reload (#125), so it asks for one; after it
+-- Blizzard starts with the picked profile and nothing needs switching.
 
 -- The starter layout Blizzard's dropdown offers ("use the default layout").
 local STARTER = 0
@@ -37,6 +39,16 @@ function ns.CooldownProfilePick(group)
 	return Saved()[group]
 end
 
+local function AskForReload()
+	ns.RequestLayoutReload(
+		"cooldownProfile",
+		ns.T(
+			"The Cooldown Manager switched to the profile of this talent group. Reload before the next fight, or its bars fail in combat.",
+			"Der Cooldown-Manager hat zum Profil dieser Talentgruppe gewechselt. Lade vor dem nächsten Kampf neu, sonst versagen seine Leisten im Kampf."
+		)
+	)
+end
+
 local function Apply()
 	local manager = ns.CooldownProfileManager()
 	if not manager then
@@ -51,6 +63,7 @@ local function Apply()
 			return
 		end
 		CooldownViewerSettings:UseDefaultLayout() -- allowed: tests/no_settings_writes_test.lua
+		AskForReload()
 	else
 		local layout = manager:GetLayout(id)
 		if not (layout and manager:CanActivateLayout(layout)) then
@@ -62,6 +75,7 @@ local function Apply()
 			return
 		end
 		CooldownViewerSettings:SetActiveLayoutByID(id) -- allowed: tests/no_settings_writes_test.lua
+		AskForReload()
 	end
 end
 

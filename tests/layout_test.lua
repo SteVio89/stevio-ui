@@ -2,8 +2,9 @@
 -- stevio-ui-layout/Layout: the character layout "stevio-ui" is built from a
 -- preset, the config and the measured sizes (code always wins), added after
 -- the player's own layouts without moving them, written only when it
--- differs, made active, and never written while Edit Mode is open, there is
--- no room, or the Cooldown Manager isn't laid out yet. Writes wait until the
+-- differs, saved as the active layout but never applied (that taints the
+-- Cooldown Manager, #125: a reload applies it), and never written while Edit
+-- Mode is open, there is no room, or the Cooldown Manager isn't laid out yet. Writes wait until the
 -- events that change the sizes are quiet, and for the end of combat. The
 -- player's layouts are backed up once before the first write.
 local check, loadAddonFile = dofile("tests/helpers.lua")
@@ -205,6 +206,7 @@ function MultiActionBar_Update() end
 local events = {}
 local module
 local notices = {}
+local reloads = {}
 local ns = {
 	config = {},
 	T = function(english)
@@ -234,6 +236,9 @@ local ns = {
 		notices[#notices + 1] = text
 	end,
 	RegisterModuleCommand = function() end,
+	RequestLayoutReload = function(key)
+		reloads[#reloads + 1] = key
+	end,
 }
 loadAddonFile("stevio-ui-layout/Layout/Config.lua", ns)
 loadAddonFile("stevio-ui-layout/Layout/Systems.lua", ns)
@@ -285,11 +290,14 @@ check(#calls == 0, "waits a moment after login")
 check(PendingTimers() == 1, "one write pending")
 check(hooked.MultiActionBar_Update and dataChanged and events.PLAYER_EQUIPMENT_CHANGED, "listens for size changes")
 
--- First write: added after the player's layouts, saved, reported, activated.
+-- First write: added after the player's layouts, saved as active, reported
+-- without activating, a reload asked for.
 FireTimers()
 check(server.layouts[1].layoutName == "Test" and server.layouts[2].layoutName == "Alt", "own layouts kept in place")
 check(server.layouts[3].layoutName == "stevio-ui", "added after them")
-check(calls[1] == "save" and calls[2] == "added 5 true" and calls[3] == "active 5", "saved, reported, activated")
+check(#calls == 2 and calls[1] == "save" and calls[2] == "added 5 false", "saved and reported, not applied")
+check(server.activeLayout == 5, "saved as the active layout")
+check(#reloads == 1 and reloads[1] == "layout", "a reload asked for")
 check(StevioUILayoutBackup["Stevio-Forever"].activeLayout == 3, "backup has the active layout")
 check(StevioUILayoutBackup["Stevio-Forever"].layouts[1].export == "export:Test", "backup has export strings")
 local resource = Systems.Find(server.layouts[3], 21, nil)
@@ -300,9 +308,11 @@ check(#notices == 1 and notices[1]:find("places in the layout config"), "missing
 
 -- Unchanged and active: nothing happens.
 calls = {}
+reloads = {}
 ns.UpdateLayout()
 FireTimers()
 check(#calls == 0, "unchanged active layout isn't written")
+check(#reloads == 0, "no reload asked for without a change")
 
 -- Several events in a row: one write once they are quiet.
 dataChanged()
@@ -311,12 +321,13 @@ hooked.MultiActionBar_Update()
 check(PendingTimers() == 1, "events in a row make one write")
 FireTimers()
 
--- A narrower Essential bar (another profile): rewritten, re-applied.
+-- A narrower Essential bar (another profile): rewritten, not applied.
 EssentialCooldownViewer.width = 242
 calls = {}
 dataChanged()
 FireTimers()
-check(calls[1] == "save" and calls[2] == "active 1" and calls[3] == "active 5", "rewritten and re-applied")
+check(#calls == 1 and calls[1] == "save", "rewritten, not applied")
+check(#reloads == 1, "a reload asked for")
 local player = Systems.Find(server.layouts[3], 3, 1)
 check(player.anchorInfo.point == "TOPRIGHT" and player.anchorInfo.offsetX > -200, "player frame moved in")
 check(#server.layouts == 3, "not added twice")
@@ -329,12 +340,12 @@ FireTimers()
 check(Systems.Find(server.layouts[3], 0, 1).anchorInfo.offsetX == 0, "code wins")
 
 -- Edit Mode switched to the layout it remembers for the specialization:
--- ours becomes active again, unchanged.
+-- ours is saved as the active one again, unchanged.
 server.activeLayout = 3
 calls = {}
 events.PLAYER_SPECIALIZATION_CHANGED("PLAYER_SPECIALIZATION_CHANGED", "player")
 FireTimers()
-check(#calls == 1 and calls[1] == "active 5", "only activated")
+check(#calls == 1 and calls[1] == "save" and server.activeLayout == 5, "saved as active again")
 calls = {}
 events.PLAYER_SPECIALIZATION_CHANGED("PLAYER_SPECIALIZATION_CHANGED", "party1")
 check(PendingTimers() == 0, "other units' changes ignored")
