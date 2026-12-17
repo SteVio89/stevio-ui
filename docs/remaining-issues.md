@@ -661,3 +661,27 @@ Written without a client to test in.
 - Bar 1, the micro menu and the loot ticker (still above the invisible bar)
   stay where they were; no Lua error after `/reload`, entering and leaving a
   vehicle or opening and closing Edit Mode.
+
+### Cooldown Manager taint (#125)
+Written without a client to test in. The layout part no longer applies its
+Edit Mode layout itself; it saves it and asks for a reload.
+- First login after updating: the window "The stevio-ui Edit Mode layout
+  changed ..." may show once (the layout config changed). "Reload now"
+  reloads; afterwards the column is in place and `/sui layout` says it is
+  active. "Later" closes the window; `/sui layout` then says it applies after
+  `/reload`.
+- After that reload: fights with the Cooldown Manager (Essential, Utility,
+  tracked buffs) show no error tainted by `stevio-ui-layout`
+  (CooldownViewer.lua:984 'startTime', CooldownViewerItemData.lua:837
+  'hasTotem', GetUnitAuras(), CooldownViewer.lua:1691/1700/1873).
+- Equip or remove a ranged weapon or off hand, summon or dismiss a pet:
+  the window asks for a reload; after it the column fits again. Nothing
+  moves before the reload.
+- Switch the talent group with a profile picked for the new group: the
+  Cooldown Manager switches and the window asks for a reload; after it the
+  picked profile is active and the window doesn't come back.
+- Check that the layout saved without activating is the active one after the
+  reload (`C_EditMode.SaveLayouts` with `activeLayout`, and
+  `C_EditMode.OnLayoutAdded(index, false, false)` for a new one), also on a
+  character without the layout yet. If it isn't, the writer has to activate
+  it another way.
