@@ -3,7 +3,8 @@
 -- the active talent group is switched to through Blizzard's settings frame,
 -- only when it isn't active already, out of combat, and once Blizzard has
 -- read the profiles. A group without a pick, a deleted profile or one of
--- another class is left alone.
+-- another class is left alone. A switch asks for a reload: from addon code
+-- it leaves the Cooldown Manager tainted (#125).
 local check, loadAddonFile = dofile("tests/helpers.lua")
 
 -- luacheck: globals C_SpecializationInfo CooldownViewerSettings C_Timer StevioUILayoutCharacter
@@ -81,6 +82,7 @@ CooldownViewerSettings = {
 	end,
 }
 
+local reloads = 0
 local combat = false
 local queued = {}
 local events = {}
@@ -109,6 +111,10 @@ local ns = {
 		return true
 	end,
 	CreateCooldownProfileView = function() end,
+	RequestLayoutReload = function(key)
+		check(key == "cooldownProfile", "reload asked for the profile switch")
+		reloads = reloads + 1
+	end,
 }
 loadAddonFile("stevio-ui-layout/CooldownProfiles/Config.lua", ns)
 loadAddonFile("stevio-ui-layout/CooldownProfiles/Profiles.lua", ns)
@@ -127,10 +133,12 @@ check(#calls == 0, "waits until Blizzard has read the profiles")
 loaded = true
 events.COOLDOWN_VIEWER_DATA_LOADED()
 check(calls[1] == "set 3" and active == 3, "switched once the profiles are read")
+check(reloads == 1, "a reload asked for after the switch")
 
 -- Already active: nothing more.
 events.PLAYER_ENTERING_WORLD()
 check(#calls == 1, "already active profile isn't switched again")
+check(reloads == 1, "no reload asked for without a switch")
 
 -- A pick for the other group doesn't switch now; the group switch does.
 ns.SetCooldownProfilePick(2, 4)
@@ -161,6 +169,7 @@ check(calls[3] == "set 3", "switched after combat")
 -- The starter layout.
 ns.SetCooldownProfilePick(1, 0)
 check(calls[4] == "starter" and active == nil, "starter layout used")
+check(reloads == 4, "a reload asked for after each switch")
 ns.SetCooldownProfilePick(1, 0)
 check(#calls == 4, "starter not used again while active")
 

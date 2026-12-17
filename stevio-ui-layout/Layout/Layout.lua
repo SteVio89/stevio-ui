@@ -6,9 +6,10 @@ local Layout = ns.RegisterModule("layout", {})
 -- Edit Mode saved, which depends on how it was dropped or snapped (#122).
 -- So the places come from code: a character layout, rebuilt from the config
 -- and the measured sizes (Plan.lua) at every login and whenever those sizes
--- change, and made the active layout. The code always wins; the player's own
--- layouts are never changed, and turning this part off gives Edit Mode back
--- to them. These writes are #117 exceptions the player chose
+-- change, and saved as the active layout, which Blizzard applies at the next
+-- reload (applying it from here taints the Cooldown Manager, #125; see
+-- Reload.lua). The code always wins; the player's own layouts are never
+-- changed, and turning this part off gives Edit Mode back to them. These writes are #117 exceptions the player chose
 -- (tests/no_settings_writes_test.lua).
 
 local Systems = ns.LayoutSystems
@@ -179,27 +180,30 @@ local function Write()
 
 	-- Blizzard counts its presets first, then the saved layouts.
 	local activeIndex = #presets + index
-	local wasActive = saved.activeLayout == activeIndex
-	if not changed and wasActive then
+	if not changed and saved.activeLayout == activeIndex then
 		return true
 	end
 
-	if changed then
-		local allLayouts = presets
-		tAppendAll(allLayouts, customLayouts)
-		C_EditMode.SaveLayouts({ layouts = allLayouts, activeLayout = activeIndex }) -- allowed: tests/no_settings_writes_test.lua
-		-- How Blizzard reports a new layout (MakeNewLayout), so the layouts
-		-- other characters and specializations remember keep their place.
-		if not own then
-			C_EditMode.OnLayoutAdded(activeIndex, true, false) -- allowed: tests/no_settings_writes_test.lua
-		end
+	-- Only saved, never applied: applying a layout (C_EditMode.SetActiveLayout)
+	-- runs Edit Mode's update of every frame from here, which leaves the
+	-- Cooldown Manager bars tainted and failing in combat (#125). Blizzard
+	-- applies the saved layout itself at the next reload.
+	local allLayouts = presets
+	tAppendAll(allLayouts, customLayouts)
+	C_EditMode.SaveLayouts({ layouts = allLayouts, activeLayout = activeIndex }) -- allowed: tests/no_settings_writes_test.lua
+	-- How Blizzard reports a new layout (MakeNewLayout), so the layouts
+	-- other characters and specializations remember keep their place; not
+	-- activated now, for the same reason.
+	if not own then
+		C_EditMode.OnLayoutAdded(activeIndex, false, false) -- allowed: tests/no_settings_writes_test.lua
 	end
-	-- Blizzard re-reads a layout only when the active one changes, so an
-	-- already active one is left for a moment to make the new places apply.
-	if wasActive then
-		C_EditMode.SetActiveLayout(1) -- allowed: tests/no_settings_writes_test.lua
-	end
-	C_EditMode.SetActiveLayout(activeIndex) -- allowed: tests/no_settings_writes_test.lua
+	ns.RequestLayoutReload(
+		"layout",
+		ns.T(
+			"The stevio-ui Edit Mode layout changed. It applies after a reload.",
+			"Das stevio-ui-Layout im Bearbeitungsmodus hat sich geändert. Es gilt nach dem Neuladen."
+		)
+	)
 	return true
 end
 
@@ -256,11 +260,18 @@ local function Status()
 	local saved = C_EditMode.GetLayouts()
 	local presets = #EditModePresetLayoutManager:GetCopyOfPresetLayouts()
 	local index = Systems.FindOwn(saved.layouts, config.name)
-	if index and saved.activeLayout == presets + index then
-		ns.Print(ns.T("the %s layout is active", "das %s-Layout ist aktiv"):format(config.name))
+	local text
+	if index and saved.activeLayout == presets + index and ns.LayoutReloadRequested("layout") then
+		text = ns.T(
+			"the %s layout is saved and applies after /reload",
+			"das %s-Layout ist gespeichert und gilt nach /reload"
+		)
+	elseif index and saved.activeLayout == presets + index then
+		text = ns.T("the %s layout is active", "das %s-Layout ist aktiv")
 	else
-		ns.Print(ns.T("the %s layout is not active", "das %s-Layout ist nicht aktiv"):format(config.name))
+		text = ns.T("the %s layout is not active", "das %s-Layout ist nicht aktiv")
 	end
+	ns.Print(text:format(config.name))
 end
 
 local function OnPlayerEvent(_, unit)

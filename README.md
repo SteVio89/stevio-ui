@@ -17,8 +17,8 @@ way.
 > Blizzard's tools stays as it is. The exceptions are
 > `AutoPushSpellToActionBar` (see No auto-push), which the game offers no
 > option for, and the optional `stevio-ui-layout` part, which switches the
-> Cooldown Manager profile with the talent group and writes (and activates)
-> an Edit Mode layout of its own, "stevio-ui"; turn that part off to get
+> Cooldown Manager profile with the talent group and writes (and saves as
+> active) an Edit Mode layout of its own, "stevio-ui"; turn that part off to get
 > Edit Mode back as you left it. Its own keys (`,` `.` `-` and the arrow
 > keys) are override bindings that last only while the addon runs.
 > `tests/no_settings_writes_test.lua` fails if code that writes any of these
@@ -279,7 +279,9 @@ game's AddOns list.
   label is bright. On a talent-group switch, and at login, the picked profile
   is activated the way Blizzard's own dropdown does it (out of combat;
   this saves the Cooldown Manager data, an exception to "never write the
-  player's settings" the player chose). "Don't switch" leaves a group alone;
+  player's settings" the player chose). A switch from an addon leaves
+  Blizzard's bars failing in combat until a reload, so a small window asks
+  for one ("Reload now"); after it Blizzard starts with the picked profile. "Don't switch" leaves a group alone;
   a deleted profile or one of another class is never switched to. Picks are
   stored per character.
 - **Edit Mode layout from code** (`stevio-ui-layout`) – one calm column for
@@ -300,7 +302,10 @@ game's AddOns list.
   The layout is a character layout named "stevio-ui", written at login and
   again whenever what it is measured from changes (Cooldown Manager bars,
   weapons, stance/pet bar, shown action bars, screen size), only out of
-  combat, only when something moved, and never while Edit Mode is open. The
+  combat, only when something moved, and never while Edit Mode is open. It
+  is only saved: Blizzard applies it at the next reload (applying it from an
+  addon leaves the Cooldown Manager failing in combat), so a small window
+  asks for one ("Reload now"; `/sui layout` says whether one is due). The
   code always wins: changes made to it in Edit Mode are overwritten. Your own
   layouts are never changed and are saved as export strings before the first
   write (`StevioUILayoutBackup`). Places and sizes:

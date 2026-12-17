@@ -33,7 +33,8 @@ same every time and works for (nearly) every class.
 1. A new part, **stevio-ui-layout**: turning it off in the addon list gives
    Blizzard's Edit Mode back as it was.
 2. It writes a **character layout named "stevio-ui"** on each character, at
-   every login, and makes it the active layout. **The code always wins**:
+   every login, and saves it as the active layout (applied by Blizzard at
+   the next reload, see "Taint" below). **The code always wins**:
    changes made in Edit Mode to this layout are overwritten at the next
    write. The player's own layouts are never changed.
 3. **Everything** (every Edit Mode element) gets its place from the code
@@ -62,14 +63,34 @@ same every time and works for (nearly) every class.
 8. **Cooldown Manager profile per talent group**: two dropdowns ("Primary",
    "Secondary") under Blizzard's Cooldown Manager window; the choice is saved
    per character. On a group switch (out of combat) the mapped profile is
-   activated the way Blizzard's own dropdown does it. Nothing is mapped: no
-   switch.
+   activated the way Blizzard's own dropdown does it, then a reload is
+   asked for (see "Taint" below). Nothing is mapped: no switch.
 9. A **backup** of all the player's Edit Mode layouts (export strings) is
    saved before the first write.
 10. These writes are exceptions to #117's rule, allow-listed one by one in
     `tests/no_settings_writes_test.lua`: the Cooldown Manager profile switch
-    (built), and later `C_EditMode.SaveLayouts`, `C_EditMode.OnLayoutAdded`,
-    `C_EditMode.SetActiveLayout` (writer).
+    (built), and later `C_EditMode.SaveLayouts`, `C_EditMode.OnLayoutAdded`
+    (writer). `C_EditMode.SetActiveLayout` is no longer called (#125).
+
+## Taint (#125)
+
+Applying a layout (`C_EditMode.SetActiveLayout`) and switching a Cooldown
+Manager profile (`CooldownViewerSettings:SetActiveLayoutByID`) run
+Blizzard's own Lua. Called from an addon, that Lua runs tainted, and what it
+writes into the Cooldown Manager bars stays tainted. From then on the bars'
+event handlers run tainted and fail on secret values in combat ("attempt to
+perform arithmetic on field 'startTime' (a secret number value, while
+execution tainted by 'stevio-ui-layout')", "GetUnitAuras(): Auras cannot be
+accessed when secret while tainted", ...), until the next reload. So:
+
+- The layout writer only saves (`C_EditMode.SaveLayouts` with our layout as
+  the active one, `C_EditMode.OnLayoutAdded` without activating). Blizzard
+  applies it at the next reload or login, in its own untainted code. A
+  change asks for that reload (Reload.lua: a chat line once per session and
+  a small window with "Reload now").
+- The profile switch has no data-only path, so it still switches, then asks
+  for a reload. After it, Blizzard starts with the picked profile and no
+  further switch is needed.
 
 ## The centre column (with the player, 2026-12-11)
 
@@ -119,7 +140,7 @@ id reads correctly. Essential bar widths seen: 98 (Rogue 1), 242
    of every Edit Mode element, screen size, UI scale, class, talent group,
    class power, and the Cooldown Manager profiles and viewer sizes.
 3. Cooldown Manager profile per talent group, with the dropdowns.
-4. Layout writer: the "stevio-ui" character layout, backup, activation,
+4. Layout writer: the "stevio-ui" character layout, backup, saved as active,
    rewrite whenever a measured size changes (Layout/Layout.lua,
    Layout/Systems.lua).
 5. The config imported from the dump, and the computed centre column

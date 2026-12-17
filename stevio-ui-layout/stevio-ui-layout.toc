@@ -10,6 +10,8 @@
 ## SavedVariables: StevioUILayoutDump, StevioUILayoutBackup
 ## SavedVariablesPerCharacter: StevioUILayoutCharacter
 
+Reload.lua
+
 Layout\Config.lua
 Layout\Systems.lua
 Layout\Plan.lua
